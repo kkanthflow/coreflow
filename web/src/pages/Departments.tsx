@@ -201,7 +201,6 @@ export default function Departments() {
       }
     } catch (e: any) {
       console.error('Failed to load departments:', e);
-      toast.error('Failed to load departments');
     } finally {
       setLoading(false);
     }
@@ -957,16 +956,16 @@ export default function Departments() {
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="bg-surface-1 border border-border-strong rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-text-primary"
+              className="bg-white dark:bg-[#0c0d12] border border-slate-200 dark:border-white/10 rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-slate-900 dark:text-white"
             >
               {/* Wizard Modal Header */}
-              <div className="px-6 py-4 border-b border-border-subtle flex items-center justify-between bg-surface-2 shrink-0">
+              <div className="px-6 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between bg-slate-50 dark:bg-[#151822] shrink-0">
                 <div>
-                  <h2 className="text-lg font-semibold text-text-primary flex items-center gap-2">
+                  <h2 className="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                     <Sparkles className="w-5 h-5 text-accent" />
                     <span>{editingDept ? `Edit Department: ${editingDept.name}` : 'Add New Department'}</span>
                   </h2>
-                  <p className="text-xs text-text-muted mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Step {wizardStep} of 6 — {
                       wizardStep === 1 ? 'Department Details' :
                       wizardStep === 2 ? 'Responsibilities & Expected Outcomes' :
@@ -980,14 +979,14 @@ export default function Departments() {
 
                 <button
                   onClick={() => setIsWizardOpen(false)}
-                  className="p-1.5 text-text-muted hover:text-text-primary rounded-lg hover:bg-surface-3 transition-colors"
+                  className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-lg hover:bg-slate-200/60 dark:hover:bg-white/10 transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
               {/* Wizard Steps Progress Indicator */}
-              <div className="grid grid-cols-6 border-b border-border-subtle bg-surface-1 text-center text-xs shrink-0">
+              <div className="grid grid-cols-6 border-b border-slate-200 dark:border-white/10 bg-white dark:bg-[#0c0d12] text-center text-xs shrink-0">
                 {[
                   { step: 1, label: 'Identity' },
                   { step: 2, label: 'Responsibilities' },
@@ -1007,8 +1006,8 @@ export default function Departments() {
                       wizardStep === item.step
                         ? 'border-accent text-accent bg-accent/5'
                         : wizardStep > item.step
-                        ? 'border-emerald-500 text-emerald-400 cursor-pointer hover:bg-surface-2'
-                        : 'border-transparent text-text-muted opacity-60 cursor-not-allowed'
+                        ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 cursor-pointer hover:bg-slate-50 dark:hover:bg-white/5'
+                        : 'border-transparent text-slate-400 dark:text-slate-500 opacity-60 cursor-not-allowed'
                     }`}
                   >
                     <span className="hidden sm:inline">{item.step}. </span>{item.label}
@@ -1017,12 +1016,12 @@ export default function Departments() {
               </div>
 
               {/* Wizard Body (Scrollable) */}
-              <div className="p-6 overflow-y-auto space-y-6 flex-1 bg-surface-1">
+              <div className="p-6 overflow-y-auto space-y-6 flex-1 bg-white dark:bg-[#0c0d12]">
                 {/* STEP 1: Department Information */}
                 {wizardStep === 1 && (
                   <div className="space-y-5 animate-fade-in">
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
                         Department Name *
                       </label>
                       <input
@@ -1030,16 +1029,16 @@ export default function Departments() {
                         placeholder="e.g. Finance & Treasury, Software Development, Growth & Marketing, Operations"
                         value={name}
                         onChange={e => setName(e.target.value)}
-                        className="w-full px-4 py-2.5 bg-surface-2 border border-border-subtle rounded-xl text-sm text-text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+                        className="w-full px-4 py-2.5 bg-slate-50 dark:bg-[#151822] border border-slate-200 dark:border-white/10 rounded-xl text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-accent"
                         autoFocus
                       />
-                      <p className="text-[11px] text-text-muted mt-1">
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                         Isolated to your organization. Multiple organizations can safely create identical department names.
                       </p>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
                         Description & Mission
                       </label>
                       <textarea
@@ -1047,14 +1046,14 @@ export default function Departments() {
                         placeholder="Brief overview of what this department accomplishes and its core mission..."
                         value={description}
                         onChange={e => setDescription(e.target.value)}
-                        className="w-full px-4 py-2 bg-surface-2 border border-border-subtle rounded-xl text-sm text-text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+                        className="w-full px-4 py-2 bg-slate-50 dark:bg-[#151822] border border-slate-200 dark:border-white/10 rounded-xl text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-accent"
                       />
                     </div>
 
                     {/* Color Picker & MNC Parent Department */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-2">
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
                           Accent Color
                         </label>
                         <div className="flex items-center gap-2 flex-wrap">
@@ -1064,7 +1063,7 @@ export default function Departments() {
                               type="button"
                               onClick={() => setColor(c)}
                               className={`w-7 h-7 rounded-full transition-transform ${
-                                color === c ? 'scale-125 ring-2 ring-accent ring-offset-2 ring-offset-surface-1' : 'hover:scale-110'
+                                color === c ? 'scale-125 ring-2 ring-accent ring-offset-2 ring-offset-white dark:ring-offset-[#0c0d12]' : 'hover:scale-110'
                               }`}
                               style={{ backgroundColor: c }}
                             />
@@ -1073,13 +1072,13 @@ export default function Departments() {
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
                           Optional Parent Department (Sub-Departments)
                         </label>
                         <select
                           value={parentDeptId}
                           onChange={e => setParentDeptId(e.target.value)}
-                          className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-xl text-sm text-text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+                          className="w-full px-3 py-2 bg-slate-50 dark:bg-[#151822] border border-slate-200 dark:border-white/10 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-accent"
                         >
                           <option value="">None (Top-Level Department)</option>
                           {departments
@@ -1621,14 +1620,14 @@ export default function Departments() {
               </div>
 
               {/* Wizard Modal Footer (Navigation Controls) */}
-              <div className="px-6 py-4 border-t border-border-subtle flex items-center justify-between bg-surface-2 shrink-0">
+              <div className="px-6 py-4 border-t border-slate-200 dark:border-white/10 flex items-center justify-between bg-slate-50 dark:bg-[#151822] shrink-0">
                 <button
                   type="button"
                   onClick={() => {
                     if (wizardStep === 1) setIsWizardOpen(false);
                     else setWizardStep((wizardStep - 1) as any);
                   }}
-                  className="px-4 py-2 text-xs font-semibold text-text-muted hover:text-text-primary hover:bg-surface-3 rounded-xl transition-colors"
+                  className="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/10 rounded-xl transition-colors"
                 >
                   {wizardStep === 1 ? 'Cancel' : 'Back'}
                 </button>

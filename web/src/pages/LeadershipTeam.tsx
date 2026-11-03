@@ -242,7 +242,6 @@ export default function LeadershipTeam() {
 
     } catch (e) {
       console.error('Failed to load leadership team data:', e);
-      toast.error('Failed to load leadership management data.');
     } finally {
       setLoading(false);
     }
