@@ -46,45 +46,6 @@ interface DeptMember {
   user?: { id: string; full_name: string; email: string; role: string; job_title?: string; avatar_url?: string };
 }
 
-interface DeptTask {
-  id: string;
-  title: string;
-  description: string | null;
-  status: string;
-  priority: string;
-  due_date: string | null;
-  assignee_id: string | null;
-  created_at: string;
-  assignee?: { id: string; full_name: string };
-}
-
-interface DeptProject {
-  id: string;
-  title: string;
-  description: string | null;
-  status: string;
-  priority: string;
-  project_type?: string;
-  workflow_stage?: string;
-  due_date: string | null;
-  cover_color: string | null;
-}
-
-interface CollabRequest {
-  id: string;
-  requesting_department_id: string;
-  target_department_id: string;
-  request_type: string;
-  title: string;
-  description: string | null;
-  priority: string;
-  status: string;
-  created_at: string;
-  requester?: { id: string; full_name: string; email: string };
-  requesting_department?: { id: string; name: string };
-  target_department?: { id: string; name: string };
-}
-
 const DEPT_COLORS = [
   '#FF6B4A', '#60A5FA', '#34D399', '#FBBF24',
   '#A78BFA', '#F472B6', '#22D3EE', '#FB923C'
@@ -99,9 +60,6 @@ export default function DepartmentWorkspace() {
   const [department, setDepartment] = useState<DepartmentDetail | null>(null);
   const [activeCapabilities, setActiveCapabilities] = useState<string[]>([]);
   const [members, setMembers] = useState<DeptMember[]>([]);
-  const [tasks, setTasks] = useState<DeptTask[]>([]);
-  const [projects, setProjects] = useState<DeptProject[]>([]);
-  const [collabRequests, setCollabRequests] = useState<CollabRequest[]>([]);
   const [allOrgDepartments, setAllOrgDepartments] = useState<{ id: string; name: string }[]>([]);
   const [availableOrgMembers, setAvailableOrgMembers] = useState<{ id: string; full_name: string; email: string }[]>([]);
 
@@ -255,57 +213,7 @@ export default function DepartmentWorkspace() {
         console.warn('Members query exception:', err);
       }
 
-      // 5. Fetch Department Tasks (graceful)
-      try {
-        const { data: tasksData, error: tasksErr } = await supabase
-          .from('tasks')
-          .select(`
-            id, title, description, status, priority, due_date, assignee_id, created_at,
-            assignee:assignee_id(id, full_name)
-          `)
-          .eq('department_id', deptId)
-          .order('created_at', { ascending: false });
-
-        if (tasksErr) console.warn('Error loading tasks:', tasksErr);
-        setTasks((tasksData as any) || []);
-      } catch (err) {
-        console.warn('Tasks query exception:', err);
-      }
-
-      // 6. Fetch Department Projects (graceful)
-      try {
-        const { data: projData, error: projErr } = await supabase
-          .from('projects')
-          .select('id, title, description, status, priority, project_type, workflow_stage, due_date, cover_color')
-          .eq('department_id', deptId)
-          .order('created_at', { ascending: false });
-
-        if (projErr) console.warn('Error loading projects:', projErr);
-        setProjects(projData || []);
-      } catch (err) {
-        console.warn('Projects query exception:', err);
-      }
-
-      // 7. Fetch Cross-Department Collaboration Requests (graceful)
-      try {
-        const { data: collabData, error: collabErr } = await supabase
-          .from('department_collaboration_requests')
-          .select(`
-            *,
-            requester:requester_id(id, full_name, email),
-            requesting_department:requesting_department_id(id, name),
-            target_department:target_department_id(id, name)
-          `)
-          .or(`requesting_department_id.eq.${deptId},target_department_id.eq.${deptId}`)
-          .order('created_at', { ascending: false });
-
-        if (collabErr) console.warn('Error loading collab requests:', collabErr);
-        setCollabRequests((collabData as any) || []);
-      } catch (err) {
-        console.warn('Collab query exception:', err);
-      }
-
-      // 8. Fetch other org departments for parent selection & collaboration (graceful)
+      // 5. Fetch other org departments for parent selection & collaboration (graceful)
       if (effectiveOrgId) {
         try {
           const { data: deptsList, error: deptsErr } = await supabase
