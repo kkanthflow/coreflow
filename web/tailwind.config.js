@@ -8,7 +8,13 @@ export default {
   theme: {
     extend: {
       colors: {
-        border: "hsl(var(--border))",
+        border: {
+          DEFAULT: "hsl(var(--border))",
+          subtle: "var(--border-subtle)",
+          strong: "var(--border-strong)",
+        },
+        "border-subtle": "var(--border-subtle)",
+        "border-strong": "var(--border-strong)",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
@@ -31,9 +37,24 @@ export default {
         },
         // Design Tokens
         bg: "var(--bg)",
-        surface: "var(--surface)",
+        surface: {
+          DEFAULT: "var(--surface)",
+          1: "var(--surface-1)",
+          2: "var(--surface-2)",
+          3: "var(--surface-3)",
+          elevated: "var(--surface-1)",
+        },
+        "surface-1": "var(--surface-1)",
         "surface-2": "var(--surface-2)",
-        text: "var(--text)",
+        "surface-3": "var(--surface-3)",
+        "surface-elevated": "var(--surface-1)",
+        text: {
+          DEFAULT: "var(--text)",
+          primary: "var(--text-primary)",
+          muted: "var(--text-muted)",
+        },
+        "text-primary": "var(--text-primary)",
+        "text-muted": "var(--text-muted)",
         line: "var(--line)",
         accent: {
           DEFAULT: "var(--accent)",
@@ -72,4 +93,3 @@ export default {
   },
   plugins: [],
 }
- 

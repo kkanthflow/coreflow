@@ -26,10 +26,16 @@
     /* Auvryn Design Tokens (Light Mode Default) */
     --bg: #f8fafc;
     --surface: #ffffff;
+    --surface-1: #ffffff;
     --surface-2: #f1f5f9;
+    --surface-3: #e2e8f0;
     --text: #0f172a;
+    --text-primary: #0f172a;
     --muted: #64748b;
+    --text-muted: #64748b;
     --line: #e2e8f0;
+    --border-subtle: #e2e8f0;
+    --border-strong: #cbd5e1;
     --accent: #ff5a36;
     --accent-soft: rgba(255, 90, 54, 0.12);
     --success: #10b981;
@@ -69,10 +75,16 @@
     /* Auvryn Design Tokens (Dark Mode) */
     --bg: #07070b;
     --surface: #0c0d12;
+    --surface-1: #0c0d12;
     --surface-2: #151822;
+    --surface-3: #1e2230;
     --text: #ffffff;
+    --text-primary: #ffffff;
     --muted: #a1a1aa;
+    --text-muted: #a1a1aa;
     --line: rgba(255, 255, 255, 0.08);
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.18);
     --accent: #ff5a36;
     --accent-soft: rgba(255, 90, 54, 0.15);
     --success: #10b981;

@@ -952,15 +952,15 @@ export default function Departments() {
       {/* ── 6-STEP CREATION & CONFIGURATION WIZARD MODAL ── */}
       <AnimatePresence>
         {isWizardOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm">
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="bg-surface-1 border border-border-strong rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden"
+              className="bg-surface-1 border border-border-strong rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-text-primary"
             >
               {/* Wizard Modal Header */}
-              <div className="px-6 py-4 border-b border-border-subtle flex items-center justify-between bg-surface-2">
+              <div className="px-6 py-4 border-b border-border-subtle flex items-center justify-between bg-surface-2 shrink-0">
                 <div>
                   <h2 className="text-lg font-semibold text-text-primary flex items-center gap-2">
                     <Sparkles className="w-5 h-5 text-accent" />
@@ -987,7 +987,7 @@ export default function Departments() {
               </div>
 
               {/* Wizard Steps Progress Indicator */}
-              <div className="grid grid-cols-6 border-b border-border-subtle bg-surface-1 text-center text-xs">
+              <div className="grid grid-cols-6 border-b border-border-subtle bg-surface-1 text-center text-xs shrink-0">
                 {[
                   { step: 1, label: 'Identity' },
                   { step: 2, label: 'Responsibilities' },
@@ -1017,7 +1017,7 @@ export default function Departments() {
               </div>
 
               {/* Wizard Body (Scrollable) */}
-              <div className="p-6 overflow-y-auto space-y-6 flex-1">
+              <div className="p-6 overflow-y-auto space-y-6 flex-1 bg-surface-1">
                 {/* STEP 1: Department Information */}
                 {wizardStep === 1 && (
                   <div className="space-y-5 animate-fade-in">
@@ -1621,7 +1621,7 @@ export default function Departments() {
               </div>
 
               {/* Wizard Modal Footer (Navigation Controls) */}
-              <div className="px-6 py-4 border-t border-border-subtle flex items-center justify-between bg-surface-2">
+              <div className="px-6 py-4 border-t border-border-subtle flex items-center justify-between bg-surface-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
