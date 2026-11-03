@@ -71,7 +71,14 @@ export function EngineeringWorkspace({
         .eq('department_id', deptId);
 
       if (recordsErr) {
-        console.warn('Error loading department_records:', recordsErr);
+        console.warn('Error loading department_records with relation, attempting fallback:', recordsErr);
+        const { data: fallbackRecords } = await supabase
+          .from('department_records')
+          .select('*')
+          .eq('department_id', deptId);
+        const allRecords = fallbackRecords || [];
+        setSprints(allRecords.filter(r => r.module_key === 'sprint_board'));
+        setBugs(allRecords.filter(r => r.module_key === 'bug_tracker'));
       } else {
         const allRecords = recordsData || [];
         setSprints(allRecords.filter(r => r.module_key === 'sprint_board'));

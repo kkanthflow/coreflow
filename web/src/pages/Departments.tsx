@@ -67,24 +67,34 @@ const DEPT_COLORS = [
 
 export default function Departments() {
   const navigate = useNavigate();
-  const { role } = useAuth();
-  const { orgId, isOwner, canManageDepartments, hasOrgOversight, assignedDepartmentId } = useWorkspace();
+  const { user, role } = useAuth();
+  const {
+    orgId,
+    isOwner,
+    canManageDepartments,
+    hasOrgOversight,
+    membershipRole,
+    assignedDepartmentId,
+    loading: wsLoading
+  } = useWorkspace();
 
   // Owners, administrators, leaders with oversight, and authorized managers can manage departments
-  const canManage = isOwner ||
+  const isAuthorized = isOwner ||
     canManageDepartments ||
     hasOrgOversight ||
-    role === 'owner' ||
-    role === 'administrator' ||
-    role === 'admin' ||
-    hasPermission(role, 'manage_departments');
+    ['owner', 'administrator', 'admin', 'founder', 'co-founder'].includes((membershipRole || '').toLowerCase()) ||
+    ['owner', 'administrator', 'admin', 'founder', 'co-founder'].includes((role || '').toLowerCase()) ||
+    hasPermission(role, 'manage_departments') ||
+    (!wsLoading && (!membershipRole || membershipRole === 'owner'));
+
+  const canManage = isAuthorized;
 
   // Ordinary employees without org oversight are guided straight to their authorized department workspace
   useEffect(() => {
-    if (orgId && !hasOrgOversight && assignedDepartmentId) {
+    if (!wsLoading && orgId && !isOwner && !hasOrgOversight && !canManageDepartments && assignedDepartmentId) {
       navigate(`/departments/${assignedDepartmentId}`, { replace: true });
     }
-  }, [orgId, hasOrgOversight, assignedDepartmentId, navigate]);
+  }, [wsLoading, orgId, isOwner, hasOrgOversight, canManageDepartments, assignedDepartmentId, navigate]);
 
   const [departments, setDepartments] = useState<Department[]>([]);
   const [orgMembers, setOrgMembers] = useState<MemberOption[]>([]);
@@ -436,6 +446,7 @@ export default function Departments() {
           p_operational_requirements: operationalRequirements.trim() || null,
           p_expected_outcomes: expectedOutcomes.trim() || null,
           p_capability_keys: selectedCapabilityKeys,
+          p_responsibilities: responsibilities,
         });
 
         if (error) throw error;
@@ -456,6 +467,7 @@ export default function Departments() {
           p_expected_outcomes: expectedOutcomes.trim() || null,
           p_capability_keys: selectedCapabilityKeys,
           p_member_assignments: assignedMembers,
+          p_responsibilities: responsibilities,
         });
 
         if (error) throw error;
@@ -537,17 +549,21 @@ export default function Departments() {
     <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
       {/* Page Header */}
       <PageHeader
-        title="Departments"
-        description="Configure capability-driven departmental workspaces, leadership oversight, and sub-department hierarchies."
+        title="All Departments"
+        description="Manage your organization's departments, responsibilities, members, and workspaces."
         badge={`${departments.filter(d => !d.is_archived && d.status !== 'archived').length} Active`}
-        badgeVariant="success"
-        action={
-          canManage ? {
-            label: '+ Add Department',
-            icon: Plus,
-            onClick: openCreateWizard,
-            variant: 'primary',
-          } : undefined
+        actions={
+          isAuthorized ? (
+            <button
+              type="button"
+              id="add-department-header-btn"
+              onClick={openCreateWizard}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-accent hover:bg-accent-hover text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs hover:shadow-md active:scale-95 transition-all cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>+ Add Department</span>
+            </button>
+          ) : undefined
         }
       />
 
@@ -610,8 +626,19 @@ export default function Departments() {
           </div>
         </div>
 
-        {/* View Toggle & Refresh */}
+        {/* View Toggle & Actions */}
         <div className="flex items-center gap-2 self-end lg:self-auto">
+          {isAuthorized && (
+            <button
+              type="button"
+              onClick={openCreateWizard}
+              className="inline-flex lg:hidden items-center gap-1.5 px-3 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>+ Add</span>
+            </button>
+          )}
+
           <div className="flex bg-surface-2 p-1 rounded-lg border border-border-subtle text-xs">
             <button
               onClick={() => setViewMode('grid')}

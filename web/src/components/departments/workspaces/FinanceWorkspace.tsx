@@ -72,7 +72,15 @@ export function FinanceWorkspace({
         .eq('department_id', deptId);
 
       if (recordsErr) {
-        console.warn('Error loading finance department_records:', recordsErr);
+        console.warn('Error loading finance department_records with relation, attempting fallback:', recordsErr);
+        const { data: fallbackRecords } = await supabase
+          .from('department_records')
+          .select('*')
+          .eq('department_id', deptId);
+        const allRecords = fallbackRecords || [];
+        setBudgets(allRecords.filter(r => r.module_key === 'budgets'));
+        setExpenses(allRecords.filter(r => r.module_key === 'expenses'));
+        setPayables(allRecords.filter(r => r.module_key === 'payables'));
       } else {
         const allRecords = recordsData || [];
         setBudgets(allRecords.filter(r => r.module_key === 'budgets'));

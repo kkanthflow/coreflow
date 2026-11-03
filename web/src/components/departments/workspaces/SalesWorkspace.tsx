@@ -68,7 +68,14 @@ export function SalesWorkspace({
         .eq('department_id', deptId);
 
       if (error) {
-        console.warn('Error loading sales department_records:', error);
+        console.warn('Error loading sales department_records with relation, attempting fallback:', error);
+        const { data: fallbackRecords } = await supabase
+          .from('department_records')
+          .select('*')
+          .eq('department_id', deptId);
+        const allRecords = fallbackRecords || [];
+        setLeads(allRecords.filter(r => r.module_key === 'leads'));
+        setCampaigns(allRecords.filter(r => r.module_key === 'campaigns'));
       } else {
         const allRecords = data || [];
         setLeads(allRecords.filter(r => r.module_key === 'leads'));

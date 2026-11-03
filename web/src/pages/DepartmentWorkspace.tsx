@@ -157,15 +157,16 @@ export default function DepartmentWorkspace() {
 
   // Fetch full workspace data
   const fetchWorkspaceData = useCallback(async () => {
-    if (!deptId || !orgId || !user) {
+    if (!deptId || !user) {
       setLoading(false);
       return;
     }
     setLoading(true);
 
     try {
-      // 1. Fetch Department Details
-      const { data: deptData, error: deptErr } = await supabase
+      // 1. Fetch Department Details (resilient primary lookup by department ID)
+      let deptData: any = null;
+      const { data: dData, error: deptErr } = await supabase
         .from('departments')
         .select(`
           *,
@@ -173,14 +174,26 @@ export default function DepartmentWorkspace() {
           parent_department:parent_department_id(id, name)
         `)
         .eq('id', deptId)
-        .eq('org_id', orgId)
         .single();
 
-      if (deptErr || !deptData) {
-        toast.error('Department not found or inaccessible.');
-        setHasAccess(false);
-        setLoading(false);
-        return;
+      if (deptErr || !dData) {
+        // Fallback: basic select without relational joins if schema cache or join hitch
+        const { data: fallbackDept, error: fallbackErr } = await supabase
+          .from('departments')
+          .select('*')
+          .eq('id', deptId)
+          .single();
+
+        if (fallbackErr || !fallbackDept) {
+          console.error('Department fetch error:', deptErr || fallbackErr);
+          toast.error('Department not found or inaccessible.');
+          setHasAccess(false);
+          setLoading(false);
+          return;
+        }
+        deptData = fallbackDept;
+      } else {
+        deptData = dData;
       }
 
       setDepartment(deptData);
@@ -192,102 +205,144 @@ export default function DepartmentWorkspace() {
       setEditOutcomes(deptData.expected_outcomes || '');
       setEditRequirements(deptData.operational_requirements || '');
 
-      // 2. Verify backend authorization via RPC
-      const { data: accessGranted } = await supabase.rpc('can_access_department', {
-        p_user_id: user.id,
-        p_dept_id: deptId,
-      });
+      // 2. Verify backend authorization via RPC with role bypass
+      let accessGranted = isOwner || hasOrgOversight || canManageDepartments;
+      if (!accessGranted) {
+        const { data: rpcAccess } = await supabase.rpc('can_access_department', {
+          p_user_id: user.id,
+          p_dept_id: deptId,
+        });
+        accessGranted = !!rpcAccess;
+      }
 
-      if (!accessGranted && !isOwner && !hasOrgOversight) {
+      if (!accessGranted) {
         setHasAccess(false);
         setLoading(false);
         return;
       }
       setHasAccess(true);
 
-      // 3. Fetch Capabilities
-      const { data: capsData } = await supabase
-        .from('department_capabilities')
-        .select('capability_key')
-        .eq('department_id', deptId)
-        .eq('is_active', true);
+      const effectiveOrgId = deptData.org_id || orgId;
 
-      setActiveCapabilities((capsData || []).map(c => c.capability_key));
+      // 3. Fetch Capabilities (graceful)
+      try {
+        const { data: capsData, error: capsErr } = await supabase
+          .from('department_capabilities')
+          .select('capability_key')
+          .eq('department_id', deptId)
+          .eq('is_active', true);
 
-      // 4. Fetch Department Members
-      const { data: membersData } = await supabase
-        .from('department_members')
-        .select(`
-          *,
-          user:user_id(id, full_name, email, role, job_title, avatar_url)
-        `)
-        .eq('department_id', deptId)
-        .order('department_role', { ascending: true });
+        if (capsErr) console.warn('Error loading department_capabilities:', capsErr);
+        setActiveCapabilities((capsData || []).map(c => c.capability_key));
+      } catch (err) {
+        console.warn('Capabilities query exception:', err);
+      }
 
-      setMembers(membersData || []);
+      // 4. Fetch Department Members (graceful)
+      try {
+        const { data: membersData, error: membersErr } = await supabase
+          .from('department_members')
+          .select(`
+            *,
+            user:user_id(id, full_name, email, role, job_title, avatar_url)
+          `)
+          .eq('department_id', deptId)
+          .order('department_role', { ascending: true });
 
-      // 5. Fetch Department Tasks
-      const { data: tasksData } = await supabase
-        .from('tasks')
-        .select(`
-          id, title, description, status, priority, due_date, assignee_id, created_at,
-          assignee:assignee_id(id, full_name)
-        `)
-        .eq('department_id', deptId)
-        .order('created_at', { ascending: false });
+        if (membersErr) console.warn('Error loading department_members:', membersErr);
+        setMembers(membersData || []);
+      } catch (err) {
+        console.warn('Members query exception:', err);
+      }
 
-      setTasks((tasksData as any) || []);
+      // 5. Fetch Department Tasks (graceful)
+      try {
+        const { data: tasksData, error: tasksErr } = await supabase
+          .from('tasks')
+          .select(`
+            id, title, description, status, priority, due_date, assignee_id, created_at,
+            assignee:assignee_id(id, full_name)
+          `)
+          .eq('department_id', deptId)
+          .order('created_at', { ascending: false });
 
-      // 6. Fetch Department Projects
-      const { data: projData } = await supabase
-        .from('projects')
-        .select('id, title, description, status, priority, project_type, workflow_stage, due_date, cover_color')
-        .eq('department_id', deptId)
-        .order('created_at', { ascending: false });
+        if (tasksErr) console.warn('Error loading tasks:', tasksErr);
+        setTasks((tasksData as any) || []);
+      } catch (err) {
+        console.warn('Tasks query exception:', err);
+      }
 
-      setProjects(projData || []);
+      // 6. Fetch Department Projects (graceful)
+      try {
+        const { data: projData, error: projErr } = await supabase
+          .from('projects')
+          .select('id, title, description, status, priority, project_type, workflow_stage, due_date, cover_color')
+          .eq('department_id', deptId)
+          .order('created_at', { ascending: false });
 
-      // 7. Fetch Cross-Department Collaboration Requests
-      const { data: collabData } = await supabase
-        .from('department_collaboration_requests')
-        .select(`
-          *,
-          requester:requester_id(id, full_name, email),
-          requesting_department:requesting_department_id(id, name),
-          target_department:target_department_id(id, name)
-        `)
-        .or(`requesting_department_id.eq.${deptId},target_department_id.eq.${deptId}`)
-        .order('created_at', { ascending: false });
+        if (projErr) console.warn('Error loading projects:', projErr);
+        setProjects(projData || []);
+      } catch (err) {
+        console.warn('Projects query exception:', err);
+      }
 
-      setCollabRequests((collabData as any) || []);
+      // 7. Fetch Cross-Department Collaboration Requests (graceful)
+      try {
+        const { data: collabData, error: collabErr } = await supabase
+          .from('department_collaboration_requests')
+          .select(`
+            *,
+            requester:requester_id(id, full_name, email),
+            requesting_department:requesting_department_id(id, name),
+            target_department:target_department_id(id, name)
+          `)
+          .or(`requesting_department_id.eq.${deptId},target_department_id.eq.${deptId}`)
+          .order('created_at', { ascending: false });
 
-      // 8. Fetch other org departments for parent selection & collaboration
-      const { data: deptsList } = await supabase
-        .from('departments')
-        .select('id, name')
-        .eq('org_id', orgId)
-        .eq('is_deleted', false)
-        .neq('id', deptId)
-        .order('name');
+        if (collabErr) console.warn('Error loading collab requests:', collabErr);
+        setCollabRequests((collabData as any) || []);
+      } catch (err) {
+        console.warn('Collab query exception:', err);
+      }
 
-      setAllOrgDepartments(deptsList || []);
+      // 8. Fetch other org departments for parent selection & collaboration (graceful)
+      if (effectiveOrgId) {
+        try {
+          const { data: deptsList, error: deptsErr } = await supabase
+            .from('departments')
+            .select('id, name')
+            .eq('org_id', effectiveOrgId)
+            .eq('is_deleted', false)
+            .neq('id', deptId)
+            .order('name');
 
-      // 10. Fetch org members for assignment
-      const { data: uData } = await supabase
-        .from('user_organizations')
-        .select('users:user_id(id, full_name, email)')
-        .eq('org_id', orgId);
+          if (deptsErr) console.warn('Error loading org departments:', deptsErr);
+          setAllOrgDepartments(deptsList || []);
+        } catch (err) {
+          console.warn('Org depts query exception:', err);
+        }
 
-      if (uData) {
-        setAvailableOrgMembers(uData.map((d: any) => d.users).filter(Boolean));
+        // 10. Fetch org members for assignment (graceful)
+        try {
+          const { data: uData, error: uErr } = await supabase
+            .from('user_organizations')
+            .select('users:user_id(id, full_name, email)')
+            .eq('org_id', effectiveOrgId);
+
+          if (uErr) console.warn('Error loading org members:', uErr);
+          if (uData) {
+            setAvailableOrgMembers(uData.map((d: any) => d.users).filter(Boolean));
+          }
+        } catch (err) {
+          console.warn('User organizations query exception:', err);
+        }
       }
     } catch (e: any) {
       console.error('Failed to load department workspace:', e);
-      toast.error('Failed to load department workspace.');
     } finally {
       setLoading(false);
     }
-  }, [deptId, orgId, user, isOwner, hasOrgOversight]);
+  }, [deptId, orgId, user, isOwner, hasOrgOversight, canManageDepartments]);
 
   useEffect(() => {
     fetchWorkspaceData();

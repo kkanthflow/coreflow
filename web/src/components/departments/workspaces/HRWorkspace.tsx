@@ -66,7 +66,14 @@ export function HRWorkspace({
         .eq('department_id', deptId);
 
       if (error) {
-        console.warn('Error loading HR department_records:', error);
+        console.warn('Error loading HR department_records with relation, attempting fallback:', error);
+        const { data: fallbackRecords } = await supabase
+          .from('department_records')
+          .select('*')
+          .eq('department_id', deptId);
+        const allRecords = fallbackRecords || [];
+        setCandidates(allRecords.filter(r => r.module_key === 'recruitment'));
+        setLeaveRequests(allRecords.filter(r => r.module_key === 'leave_approvals'));
       } else {
         const allRecords = data || [];
         setCandidates(allRecords.filter(r => r.module_key === 'recruitment'));

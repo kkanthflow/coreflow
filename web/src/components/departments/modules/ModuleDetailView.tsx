@@ -134,7 +134,14 @@ export function ModuleDetailView({
           .order('created_at', { ascending: false });
 
         if (error) {
-          console.warn('Error loading module records:', error);
+          console.warn('Error loading module records with relation, attempting fallback:', error);
+          const { data: fallbackRecords } = await supabase
+            .from('department_records')
+            .select('*')
+            .eq('department_id', deptId)
+            .eq('module_key', module.id)
+            .order('created_at', { ascending: false });
+          setRecords(fallbackRecords || []);
         } else {
           setRecords(data || []);
         }
