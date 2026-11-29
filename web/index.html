@@ -1,13 +1,29 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
     <script>
       (function() {
         try {
-          var saved = localStorage.getItem('app-theme') || 'system';
+          // Light by default. Earlier builds saved 'system' automatically, so 'system' only counts
+          // when the person picked it themselves (app-theme-chosen).
+          var saved = localStorage.getItem('app-theme');
+          if (!saved || (saved === 'system' && !localStorage.getItem('app-theme-chosen'))) saved = 'light';
           var isDark = saved === 'dark' || (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           var doc = document.documentElement;
+          var p = location.pathname;
+          var marketing = p === '/' || /^\/(landing|pricing|contact|privacy|privacy-policy|terms|terms-and-conditions|terms-of-service)\/?$/.test(p);
+          if (!marketing) doc.setAttribute('data-zone', 'app');
+          // The homepage ships pre-built HTML. When the brand intro is about to play (the first page
+          // of a browser session, same rule as BrandIntro.tsx), cover that HTML until the intro
+          // mounts, so visitors see the intro first rather than the page flashing beneath it.
+          // BrandIntro removes the class; the timeout is a fallback if the app never starts.
+          var intro = p === '/' && !sessionStorage.getItem('auvryn_intro_session') &&
+            !/access_token|error_description|type=recovery/.test(location.hash + location.search);
+          if (intro) {
+            doc.classList.add('intro-pending');
+            setTimeout(function () { doc.classList.remove('intro-pending'); }, 5000);
+          }
           if (isDark) {
             doc.classList.add('dark');
             doc.setAttribute('data-theme', 'dark');
@@ -18,23 +34,48 @@
         } catch (e) {}
       })();
     </script>
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" type="image/png" href="/favicon.png" />
+    <!-- The brand intro and hero use this fox; fetch it alongside the app bundle -->
+    <link rel="preload" as="image" type="image/webp" href="/auvryn-fox-presenting-520.webp" imagesrcset="/auvryn-fox-presenting-520.webp 520w, /auvryn-fox-presenting-880.webp 880w" imagesizes="(min-width: 1280px) 288px, 160px" fetchpriority="high" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Auvryn keeps every client project on the record: agreed scope, approved changes, proof of delivery and GST invoices, with a client portal. Free to start." />
+    <meta name="robots" content="index, follow" />
     <meta name="google-site-verification" content="googlea386bc9f3a7f7f04" />
-    <title>Auvryn</title>
+    <meta name="theme-color" content="#5D866C" />
+    <title>Auvryn — client portal, change requests and GST invoices</title>
+    <link rel="canonical" href="https://www.auvryn.in/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Auvryn" />
+    <meta property="og:title" content="Auvryn — client portal, change requests and GST invoices" />
+    <meta property="og:description" content="Scope, approved changes, proof of delivery and invoices on one record per project, in the workspace your team already uses." />
+    <meta property="og:url" content="https://www.auvryn.in/" />
+    <meta property="og:image" content="https://www.auvryn.in/auvryn-og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The Auvryn fox beside the line: Client work, kept on the record." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Auvryn — client portal, change requests and GST invoices" />
+    <meta name="twitter:image" content="https://www.auvryn.in/auvryn-og.jpg" />
+    <meta name="twitter:description" content="Scope, approved changes, proof of delivery and invoices on one record per project." />
+    <!-- Plans and prices mirror src/lib/plans.ts: update both together. -->
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.auvryn.in/#org","name":"Skavelon Technologies","brand":{"@type":"Brand","name":"Auvryn"},"url":"https://www.auvryn.in/","logo":"https://www.auvryn.in/favicon.png"},{"@type":"WebSite","@id":"https://www.auvryn.in/#website","name":"Auvryn","url":"https://www.auvryn.in/","publisher":{"@id":"https://www.auvryn.in/#org"},"inLanguage":"en-IN"},{"@type":"SoftwareApplication","name":"Auvryn","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://www.auvryn.in/","description":"A workspace for client work: projects with agreed scope and change requests, a client portal, tasks, meetings, encrypted chat, departments, invoices and rule-based workflow automation.","publisher":{"@id":"https://www.auvryn.in/#org"},"offers":{"@type":"AggregateOffer","priceCurrency":"INR","lowPrice":"0","highPrice":"599","offerCount":"6","offers":[{"@type":"Offer","name":"Free (freelancer)","price":"0","priceCurrency":"INR","url":"https://www.auvryn.in/pricing"},{"@type":"Offer","name":"Starter (freelancer, per user per month)","price":"299","priceCurrency":"INR","url":"https://www.auvryn.in/pricing"},{"@type":"Offer","name":"Pro (freelancer, per user per month)","price":"599","priceCurrency":"INR","url":"https://www.auvryn.in/pricing"},{"@type":"Offer","name":"Business Free (up to 3 members)","price":"0","priceCurrency":"INR","url":"https://www.auvryn.in/pricing"},{"@type":"Offer","name":"Business Starter (up to 5 members, per organisation per month)","price":"399","priceCurrency":"INR","url":"https://www.auvryn.in/pricing"},{"@type":"Offer","name":"Business Pro (unlimited members, per organisation per month)","price":"499","priceCurrency":"INR","url":"https://www.auvryn.in/pricing"}]}}]}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Manrope, the product typeface: only the four weights the UI uses (400 body, 500 labels/nav, 600 headings, 700 emphasis) -->
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
       :root {
-        --bg-init: #f8fafc;
-        --text-init: #0f172a;
-        --accent-init: #ff5a36;
+        --bg-init: #F5F5F0;
+        --text-init: #1E2420;
+        --accent-init: #5D866C;
       }
       [data-theme="dark"], html.dark {
-        --bg-init: #07070b;
-        --text-init: #ffffff;
-        --accent-init: #ff5a36;
+        --bg-init: #121614;
+        --text-init: #EEECE4;
+        --accent-init: #6A9479;
       }
       html, body {
         background-color: var(--bg-init);
@@ -44,13 +85,26 @@
         min-height: 100vh;
       }
       @keyframes spin { to { transform: rotate(360deg); } }
+      html.intro-pending::after { content: ''; position: fixed; inset: 0; z-index: 999; background-color: var(--bg-init); }
     </style>
   </head>
-  <body class="bg-bg text-text min-h-screen">
+  <body class="bg-bg text-main min-h-screen">
     <div id="root">
+      <!-- Shown until the app starts (and to crawlers that don't run JavaScript). React replaces it on mount. -->
       <div style="display:flex;min-height:100vh;align-items:center;justify-content:center;background-color:var(--bg-init);">
-        <div style="width:36px;height:36px;border:2px solid var(--accent-init);border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;"></div>
+        <div style="width:22px;height:22px;border:2px solid var(--accent-init);border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;" aria-hidden="true"></div>
       </div>
+      <main style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;">
+        <h1>Auvryn — client work, kept on the record</h1>
+        <p>Auvryn keeps a record for every client project: the agreed scope, every change the client approves with its cost and schedule impact, who the project is waiting on, proof of what was delivered, and the invoice that follows.</p>
+        <h2>Client portal</h2>
+        <p>Invite a client with a single-use link that expires after seven days. They follow progress, decide on change requests, see their invoices, upload payment proof and sign final acceptance.</p>
+        <h2>Workflow automation</h2>
+        <p>Rule-based workflows: a trigger, conditions and actions such as assigning tasks, requesting approval and sending notifications. No AI model or API keys required.</p>
+        <h2>For teams</h2>
+        <p>Departments you define, leadership with more than one owner, roles and permissions, project oversight, tasks, video meetings, encrypted chat, invoices with GST details and analytics.</p>
+        <p><a href="/pricing">Pricing in Indian rupees</a> · <a href="/register">Create a free account</a> · <a href="/login">Sign in</a> · <a href="/contact">Contact</a></p>
+      </main>
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

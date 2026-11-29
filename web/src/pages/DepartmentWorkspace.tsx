@@ -47,8 +47,8 @@ interface DeptMember {
 }
 
 const DEPT_COLORS = [
-  '#FF6B4A', '#60A5FA', '#34D399', '#FBBF24',
-  '#A78BFA', '#F472B6', '#22D3EE', '#FB923C'
+  '#5D866C', '#A08266', '#2C4E3C', '#7D5F45',
+  '#527C88', '#8A7F4E', '#6B716C', '#B4876A'
 ];
 
 export default function DepartmentWorkspace() {
@@ -540,10 +540,10 @@ export default function DepartmentWorkspace() {
   if (hasAccess === false) {
     return (
       <div className="max-w-2xl mx-auto py-16 px-4 text-center space-y-5 animate-fade-in">
-        <div className="w-16 h-16 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-500 flex items-center justify-center mx-auto">
+        <div className="w-16 h-16 rounded-2xl bg-danger/10 border border-danger/20 text-danger flex items-center justify-center mx-auto">
           <Shield className="w-8 h-8" />
         </div>
-        <h2 className="text-xl font-bold text-text-primary">Department Access Restricted</h2>
+        <h2 className="text-xl font-semibold text-text-primary">Department Access Restricted</h2>
         <p className="text-xs text-text-muted leading-relaxed max-w-md mx-auto">
           You are not assigned to this department workspace. Ordinary employees can only view their authorized department.
         </p>
@@ -551,7 +551,7 @@ export default function DepartmentWorkspace() {
           {assignedDepartmentId ? (
             <Link
               to={`/departments/${assignedDepartmentId}`}
-              className="px-4 py-2 bg-accent text-white text-xs font-semibold rounded-xl shadow-xs"
+              className="btn btn-primary"
             >
               Go to My Department
             </Link>
@@ -569,7 +569,7 @@ export default function DepartmentWorkspace() {
   }
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+    <div className="space-y-6">
       {/* Department-Specific Dynamic Operational Workspaces */}
       {activeTab !== 'settings' && (
         <>
@@ -660,7 +660,7 @@ export default function DepartmentWorkspace() {
         <div className="space-y-6">
           <div className="flex items-center justify-between pb-4 border-b border-border-subtle">
             <div>
-              <h2 className="text-lg font-bold text-text-primary">Department Settings & Capabilities</h2>
+              <h2 className="text-lg font-semibold text-text-primary">Department Settings & Capabilities</h2>
               <p className="text-xs text-text-muted">Configure identity, objectives, and capability engine</p>
             </div>
             <button
@@ -676,10 +676,10 @@ export default function DepartmentWorkspace() {
             <h3 className="text-sm font-semibold text-text-primary">Workspace Configuration</h3>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+              <label htmlFor="departmentworkspace-department-name" className="block text-xs font-semibold text-text-muted mb-1.5">
                 Department Name *
               </label>
-              <input
+              <input id="departmentworkspace-department-name"
                 type="text"
                 value={editName}
                 onChange={e => setEditName(e.target.value)}
@@ -688,10 +688,10 @@ export default function DepartmentWorkspace() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+              <label htmlFor="departmentworkspace-description" className="block text-xs font-semibold text-text-muted mb-1.5">
                 Description
               </label>
-              <textarea
+              <textarea id="departmentworkspace-description"
                 rows={2}
                 value={editDesc}
                 onChange={e => setEditDesc(e.target.value)}
@@ -701,17 +701,17 @@ export default function DepartmentWorkspace() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-2">
+                <label className="block text-xs font-semibold text-text-muted mb-2">
                   Accent Color
                 </label>
                 <div className="flex items-center gap-2">
                   {DEPT_COLORS.map(c => (
-                    <button
+                    <button aria-label={`Colour ${c}`}
                       key={c}
                       type="button"
                       onClick={() => setEditColor(c)}
                       className={`w-7 h-7 rounded-full transition-transform ${
-                        editColor === c ? 'scale-125 ring-2 ring-accent ring-offset-2 ring-offset-surface-1' : 'hover:scale-110'
+ editColor === c ? 'scale-125 ring-2 ring-accent ring-offset-2 ring-offset-surface-1' : 'hover:scale-110'
                       }`}
                       style={{ backgroundColor: c }}
                     />
@@ -720,10 +720,10 @@ export default function DepartmentWorkspace() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+                <label htmlFor="departmentworkspace-parent-department-mnc-hierarchy" className="block text-xs font-semibold text-text-muted mb-1.5">
                   Parent Department (MNC Hierarchy)
                 </label>
-                <select
+                <select id="departmentworkspace-parent-department-mnc-hierarchy"
                   value={editParentId}
                   onChange={e => setEditParentId(e.target.value)}
                   className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-xl text-sm text-text-primary"
@@ -738,7 +738,7 @@ export default function DepartmentWorkspace() {
 
             {/* Strategic Objectives */}
             <div className="space-y-2">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted">
+              <label className="block text-xs font-semibold text-text-muted">
                 Strategic Objectives
               </label>
               <div className="flex gap-2">
@@ -779,7 +779,7 @@ export default function DepartmentWorkspace() {
                     <button
                       type="button"
                       onClick={() => setEditObjectives(editObjectives.filter((_, idx) => idx !== i))}
-                      className="text-text-muted hover:text-rose-400"
+                      className="text-text-muted hover:text-danger"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -792,7 +792,7 @@ export default function DepartmentWorkspace() {
               <button
                 type="submit"
                 disabled={savingSettings}
-                className="px-5 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl shadow-xs transition-colors disabled:opacity-50"
+                className="btn btn-primary"
               >
                 {savingSettings ? 'Saving...' : 'Save Configuration'}
               </button>
@@ -801,7 +801,7 @@ export default function DepartmentWorkspace() {
                 <button
                   type="button"
                   onClick={() => setIsArchiveConfirmOpen(true)}
-                  className="px-4 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs font-semibold rounded-xl transition-colors"
+                  className="px-4 py-2 bg-danger/10 hover:bg-danger/20 text-danger border border-danger/20 text-xs font-semibold rounded-xl transition-colors"
                 >
                   Archive Workspace
                 </button>
@@ -815,15 +815,15 @@ export default function DepartmentWorkspace() {
       {/* ── CREATE TASK MODAL ── */}
       <AnimatePresence>
         {isTaskModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/75 backdrop-blur-xs">
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="bg-surface-1 border border-border-strong rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4"
+              className="bg-elevated border border-border-strong rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4"
             >
               <div className="flex items-center justify-between border-b border-border-subtle pb-3">
-                <h3 className="text-base font-bold text-text-primary">Create Department Task</h3>
+                <h3 className="text-base font-semibold text-text-primary">Create Department Task</h3>
                 <button onClick={() => setIsTaskModalOpen(false)} className="text-text-muted hover:text-text-primary">
                   <X className="w-5 h-5" />
                 </button>
@@ -831,10 +831,10 @@ export default function DepartmentWorkspace() {
 
               <form onSubmit={handleCreateTask} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">
+                  <label htmlFor="departmentworkspace-title" className="block text-xs font-semibold text-text-muted mb-1">
                     Title *
                   </label>
-                  <input
+                  <input id="departmentworkspace-title"
                     type="text"
                     required
                     placeholder="Task summary..."
@@ -845,10 +845,10 @@ export default function DepartmentWorkspace() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">
+                  <label htmlFor="departmentworkspace-description-2" className="block text-xs font-semibold text-text-muted mb-1">
                     Description
                   </label>
-                  <textarea
+                  <textarea id="departmentworkspace-description-2"
                     rows={2}
                     placeholder="Details or deliverables..."
                     value={taskDesc}
@@ -859,10 +859,10 @@ export default function DepartmentWorkspace() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">
+                    <label htmlFor="departmentworkspace-priority" className="block text-xs font-semibold text-text-muted mb-1">
                       Priority
                     </label>
-                    <select
+                    <select id="departmentworkspace-priority"
                       value={taskPriority}
                       onChange={e => setTaskPriority(e.target.value)}
                       className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-xl text-xs text-text-primary"
@@ -875,10 +875,10 @@ export default function DepartmentWorkspace() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">
+                    <label htmlFor="departmentworkspace-due-date" className="block text-xs font-semibold text-text-muted mb-1">
                       Due Date
                     </label>
-                    <input
+                    <input id="departmentworkspace-due-date"
                       type="date"
                       value={taskDueDate}
                       onChange={e => setTaskDueDate(e.target.value)}
@@ -888,10 +888,10 @@ export default function DepartmentWorkspace() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">
+                  <label htmlFor="departmentworkspace-assignee" className="block text-xs font-semibold text-text-muted mb-1">
                     Assignee
                   </label>
-                  <select
+                  <select id="departmentworkspace-assignee"
                     value={taskAssigneeId}
                     onChange={e => setTaskAssigneeId(e.target.value)}
                     className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-xl text-xs text-text-primary"
@@ -916,7 +916,7 @@ export default function DepartmentWorkspace() {
                   <button
                     type="submit"
                     disabled={savingTask}
-                    className="px-5 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl shadow-xs"
+                    className="btn btn-primary"
                   >
                     {savingTask ? 'Creating...' : 'Create Task'}
                   </button>
@@ -930,16 +930,16 @@ export default function DepartmentWorkspace() {
       {/* ── DISPATCH COLLABORATION MODAL ── */}
       <AnimatePresence>
         {isCollabModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/75 backdrop-blur-xs">
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="bg-surface-1 border border-border-strong rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4"
+              className="bg-elevated border border-border-strong rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4"
             >
               <div className="flex items-center justify-between border-b border-border-subtle pb-3">
-                <h3 className="text-base font-bold text-text-primary flex items-center gap-2">
-                  <ArrowLeftRight className="w-4 h-4 text-accent" />
+                <h3 className="text-base font-semibold text-text-primary flex items-center gap-2">
+                  <ArrowLeftRight className="w-4 h-4 text-muted" />
                   <span>Cross-Department Request</span>
                 </h3>
                 <button onClick={() => setIsCollabModalOpen(false)} className="text-text-muted hover:text-text-primary">
@@ -949,10 +949,10 @@ export default function DepartmentWorkspace() {
 
               <form onSubmit={handleCreateCollabRequest} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">
+                  <label htmlFor="departmentworkspace-target-department" className="block text-xs font-semibold text-text-muted mb-1">
                     Target Department *
                   </label>
-                  <select
+                  <select id="departmentworkspace-target-department"
                     required
                     value={collabTargetDeptId}
                     onChange={e => setCollabTargetDeptId(e.target.value)}
@@ -967,10 +967,10 @@ export default function DepartmentWorkspace() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">
+                    <label htmlFor="departmentworkspace-request-type" className="block text-xs font-semibold text-text-muted mb-1">
                       Request Type
                     </label>
-                    <select
+                    <select id="departmentworkspace-request-type"
                       value={collabType}
                       onChange={e => setCollabType(e.target.value)}
                       className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-xl text-xs text-text-primary"
@@ -983,10 +983,10 @@ export default function DepartmentWorkspace() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">
+                    <label htmlFor="departmentworkspace-priority-2" className="block text-xs font-semibold text-text-muted mb-1">
                       Priority
                     </label>
-                    <select
+                    <select id="departmentworkspace-priority-2"
                       value={collabPriority}
                       onChange={e => setCollabPriority(e.target.value)}
                       className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-xl text-xs text-text-primary"
@@ -1000,10 +1000,10 @@ export default function DepartmentWorkspace() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">
+                  <label htmlFor="departmentworkspace-title-2" className="block text-xs font-semibold text-text-muted mb-1">
                     Title *
                   </label>
-                  <input
+                  <input id="departmentworkspace-title-2"
                     type="text"
                     required
                     placeholder="e.g. Design review for Q4 landing page"
@@ -1014,10 +1014,10 @@ export default function DepartmentWorkspace() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">
+                  <label htmlFor="departmentworkspace-description-specifications" className="block text-xs font-semibold text-text-muted mb-1">
                     Description & Specifications
                   </label>
-                  <textarea
+                  <textarea id="departmentworkspace-description-specifications"
                     rows={2}
                     placeholder="Details of what is requested from the target department..."
                     value={collabDesc}
@@ -1037,7 +1037,7 @@ export default function DepartmentWorkspace() {
                   <button
                     type="submit"
                     disabled={savingCollab}
-                    className="px-5 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl shadow-xs"
+                    className="btn btn-primary"
                   >
                     {savingCollab ? 'Dispatching...' : 'Dispatch Request'}
                   </button>
@@ -1051,15 +1051,15 @@ export default function DepartmentWorkspace() {
       {/* ── ASSIGN MEMBER MODAL ── */}
       <AnimatePresence>
         {isAddMemberOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/75 backdrop-blur-xs">
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="bg-surface-1 border border-border-strong rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4"
+              className="bg-elevated border border-border-strong rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4"
             >
               <div className="flex items-center justify-between border-b border-border-subtle pb-3">
-                <h3 className="text-base font-bold text-text-primary">Assign Member to Department</h3>
+                <h3 className="text-base font-semibold text-text-primary">Assign Member to Department</h3>
                 <button onClick={() => setIsAddMemberOpen(false)} className="text-text-muted hover:text-text-primary">
                   <X className="w-5 h-5" />
                 </button>
@@ -1067,10 +1067,10 @@ export default function DepartmentWorkspace() {
 
               <form onSubmit={handleAddMember} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">
+                  <label htmlFor="departmentworkspace-select-member" className="block text-xs font-semibold text-text-muted mb-1">
                     Select Member *
                   </label>
-                  <select
+                  <select id="departmentworkspace-select-member"
                     required
                     value={selectedAddUserId}
                     onChange={e => setSelectedAddUserId(e.target.value)}
@@ -1088,10 +1088,10 @@ export default function DepartmentWorkspace() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">
+                  <label htmlFor="departmentworkspace-department-role" className="block text-xs font-semibold text-text-muted mb-1">
                     Department Role
                   </label>
-                  <select
+                  <select id="departmentworkspace-department-role"
                     value={selectedAddRole}
                     onChange={e => setSelectedAddRole(e.target.value as any)}
                     className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-xl text-xs text-text-primary"
@@ -1126,7 +1126,7 @@ export default function DepartmentWorkspace() {
                   <button
                     type="submit"
                     disabled={addingMember}
-                    className="px-5 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl shadow-xs"
+                    className="btn btn-primary"
                   >
                     {addingMember ? 'Assigning...' : 'Assign Member'}
                   </button>

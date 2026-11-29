@@ -70,11 +70,11 @@ export default function ChipGrid<T = string>({
             onClick={() => !isItemDisabled && onChange(item.value)}
             title={isItemDisabled && disabledTooltip ? disabledTooltip : undefined}
             className={`
-              relative flex flex-col justify-between p-3 rounded-[10px] border text-left transition-all duration-150 cursor-pointer select-none h-full min-h-[72px]
+ relative flex flex-col justify-between p-3 rounded-[10px] border text-left transition-all duration-150 cursor-pointer select-none h-full min-h-[72px]
               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring
               ${
                 isSelected
-                  ? 'border-accent bg-accent text-white shadow-2xs'
+                  ? 'border-accent bg-accent/[0.06] text-main ring-1 ring-accent shadow-2xs'
                   : 'border-line bg-surface hover:bg-surface-2 text-muted hover:text-text'
               }
               ${isItemDisabled ? 'opacity-40 cursor-not-allowed' : ''}
@@ -84,22 +84,22 @@ export default function ChipGrid<T = string>({
             <div className="flex items-center justify-between w-full mb-1">
               <div className="flex items-center gap-1.5 min-w-0">
                 {item.symbol && (
-                  <span className={`text-xs font-mono font-bold ${isSelected ? 'text-white' : 'text-text'}`}>
+                  <span className={`text-xs tabular-nums font-semibold text-text`}>
                     {item.symbol}
                   </span>
                 )}
-                <span className={`font-mono font-bold text-xs tracking-wide truncate ${isSelected ? 'text-white' : 'text-text'}`}>
+                <span className={`tabular-nums font-semibold text-xs tracking-wide truncate text-text`}>
                   {item.label}
                 </span>
               </div>
 
               <div className="shrink-0 ml-1.5">
                 {isSelected ? (
-                  <div className="w-4 h-4 rounded-full bg-white text-accent flex items-center justify-center">
+                  <div className="w-4 h-4 rounded-full bg-accent text-accent-fg flex items-center justify-center">
                     <Check size={10} strokeWidth={3} />
                   </div>
                 ) : isItemDisabled ? (
-                  <Lock size={12} className="text-muted/60" />
+                  <Lock size={12} className="text-faint" />
                 ) : (
                   <div className="w-4 h-4 rounded-full border border-line bg-surface-2" />
                 )}
@@ -108,14 +108,14 @@ export default function ChipGrid<T = string>({
 
             {/* Sublabel / Full Name */}
             {item.sublabel && (
-              <span className={`text-[11px] truncate w-full leading-tight ${isSelected ? 'text-white/85' : 'text-muted'}`}>
+              <span className={`text-2xs truncate w-full leading-tight text-muted`}>
                 {item.sublabel}
               </span>
             )}
 
             {/* Optional badge */}
             {item.badge && !isSelected && (
-              <span className="mt-1.5 px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold bg-surface-2 border border-line text-muted">
+              <span className="mt-1.5 px-1.5 py-0.5 rounded text-2xs tabular-nums font-semibold bg-surface-2 border border-line text-muted">
                 {item.badge}
               </span>
             )}

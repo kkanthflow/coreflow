@@ -187,9 +187,9 @@ export function BrandLogoUploader({
     setErrorMessage(null);
   };
 
-  const cardBg = isDark ? 'border-zinc-800 bg-[#12131A]' : 'border-zinc-200 bg-zinc-50/90';
-  const labelColor = isDark ? 'text-[#A1A1AA]' : 'text-zinc-600';
-  const textPrimary = isDark ? 'text-[#F5F5F5]' : 'text-zinc-900';
+  const cardBg = isDark ? 'border-line-strong bg-surface' : 'border-line bg-surface-2/90';
+  const labelColor = isDark ? 'text-muted' : 'text-muted';
+  const textPrimary = isDark ? 'text-main' : 'text-main';
 
   return (
     <div className="space-y-3">
@@ -205,7 +205,7 @@ export function BrandLogoUploader({
       {logoUrl ? (
         <div className={`p-3 rounded-xl border ${cardBg} space-y-3`}>
           <div className="flex items-center justify-between">
-            <span className={`text-[11px] font-mono font-bold uppercase tracking-wider ${labelColor}`}>
+            <span className={`text-2xs font-medium ${labelColor}`}>
               Active Brand Logo
             </span>
             <div className="flex items-center gap-1.5">
@@ -213,23 +213,23 @@ export function BrandLogoUploader({
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 className={`p-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1 transition-all ${
-                  isDark
-                    ? 'border-zinc-700 bg-zinc-800 hover:bg-zinc-700 text-zinc-200'
-                    : 'border-zinc-300 bg-white hover:bg-zinc-100 text-zinc-700 shadow-2xs'
+ isDark
+                    ? 'border-line-strong bg-surface-2 hover:bg-surface-3 text-main'
+                    : 'border-line-strong bg-white hover:bg-surface-2 text-main shadow-2xs'
                 }`}
                 title="Replace Brand Logo"
               >
-                <RefreshCw size={12} className="text-[#FF6B4A]" />
-                <span className="text-[10px]">Replace</span>
+                <RefreshCw size={12} className="text-accent" />
+                <span className="text-2xs">Replace</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleRemove}
                 className={`p-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1 transition-all ${
-                  isDark
-                    ? 'border-zinc-800 hover:border-red-500/50 hover:bg-red-500/10 text-zinc-400 hover:text-red-400'
-                    : 'border-zinc-200 hover:border-red-300 hover:bg-red-50 text-zinc-500 hover:text-red-600'
+ isDark
+                    ? 'border-line-strong hover:border-danger/50 hover:bg-danger/10 text-muted hover:text-danger'
+                    : 'border-line hover:border-danger/30 hover:bg-danger/10 text-muted hover:text-danger'
                 }`}
                 title="Remove Brand Logo"
               >
@@ -241,7 +241,7 @@ export function BrandLogoUploader({
           {/* Logo Thumbnail Container with Transparency Grid */}
           <div
             className={`w-full h-24 rounded-lg border flex items-center justify-center p-3 relative overflow-hidden ${
-              isDark ? 'border-zinc-800 bg-[#090A0F]' : 'border-zinc-200 bg-white'
+ isDark ? 'border-line-strong bg-surface-3' : 'border-line bg-white'
             }`}
             style={{
               backgroundImage:
@@ -258,14 +258,14 @@ export function BrandLogoUploader({
           </div>
 
           {/* Controls: Size Presets & Slider */}
-          <div className="space-y-2 pt-1 border-t border-zinc-700/40">
-            <div className="flex items-center justify-between text-[11px] font-mono">
+          <div className="space-y-2 pt-1 border-t border-line-strong/40">
+            <div className="flex items-center justify-between text-2xs tabular-nums">
               <span className={labelColor}>Logo Display Height:</span>
-              <span className="font-bold text-[#FF6B4A]">{currentHeight}px</span>
+              <span className="font-semibold text-accent">{currentHeight}px</span>
             </div>
 
             {/* Quick Size Presets */}
-            <div className="grid grid-cols-3 gap-1.5 text-xs font-mono">
+            <div className="grid grid-cols-3 gap-1.5 text-xs tabular-nums">
               {[
                 { label: 'Small', h: 48, id: 'sm' as const },
                 { label: 'Medium', h: 72, id: 'md' as const },
@@ -276,11 +276,11 @@ export function BrandLogoUploader({
                   type="button"
                   onClick={() => onUpdateSize && onUpdateSize(s.h)}
                   className={`py-1 px-2 rounded-md border text-center transition-all ${
-                    currentHeight === s.h
-                      ? 'border-[#FF6B4A] bg-[#FF6B4A]/15 text-[#FF6B4A] font-bold ring-1 ring-[#FF6B4A]/30'
+ currentHeight === s.h
+                      ? 'border-accent bg-accent/15 text-accent font-semibold ring-1 ring-accent/30'
                       : isDark
-                      ? 'border-zinc-800 bg-[#0A0B10] text-zinc-400 hover:text-zinc-200'
-                      : 'border-zinc-200 bg-white text-zinc-600 hover:text-zinc-900 shadow-2xs'
+                      ? 'border-line-strong bg-bg text-muted hover:text-main'
+                      : 'border-line bg-white text-muted hover:text-main shadow-2xs'
                   }`}
                 >
                   {s.label}
@@ -295,17 +295,17 @@ export function BrandLogoUploader({
               max="160"
               value={currentHeight}
               onChange={(e) => onUpdateSize && onUpdateSize(parseInt(e.target.value) || 72)}
-              className="w-full accent-[#FF6B4A] cursor-pointer"
+              className="w-full accent-[rgb(var(--c-accent))] cursor-pointer"
             />
           </div>
 
           {/* Controls: Alignment (Left, Center, Right) */}
           {onUpdatePosition && (
-            <div className="space-y-1.5 pt-1 border-t border-zinc-700/40">
-              <span className={`text-[10px] font-mono uppercase font-bold block ${labelColor}`}>
+            <div className="space-y-1.5 pt-1 border-t border-line-strong/40">
+              <span className={`text-2xs font-medium block ${labelColor}`}>
                 Logo Alignment in Header
               </span>
-              <div className="grid grid-cols-3 gap-1.5 text-xs font-mono">
+              <div className="grid grid-cols-3 gap-1.5 text-xs tabular-nums">
                 {[
                   { pos: 'left' as const, label: 'Left', icon: AlignLeft },
                   { pos: 'center' as const, label: 'Center', icon: AlignCenter },
@@ -319,11 +319,11 @@ export function BrandLogoUploader({
                       type="button"
                       onClick={() => onUpdatePosition(p.pos)}
                       className={`py-1.5 px-2 rounded-md border flex items-center justify-center gap-1.5 transition-all ${
-                        isSelected
-                          ? 'border-[#FF6B4A] bg-[#FF6B4A]/15 text-[#FF6B4A] font-bold ring-1 ring-[#FF6B4A]/30'
+ isSelected
+                          ? 'border-accent bg-accent/15 text-accent font-semibold ring-1 ring-accent/30'
                           : isDark
-                          ? 'border-zinc-800 bg-[#0A0B10] text-zinc-400 hover:text-zinc-200'
-                          : 'border-zinc-200 bg-white text-zinc-600 hover:text-zinc-900 shadow-2xs'
+                          ? 'border-line-strong bg-bg text-muted hover:text-main'
+                          : 'border-line bg-white text-muted hover:text-main shadow-2xs'
                       }`}
                     >
                       <Icon size={12} />
@@ -343,30 +343,30 @@ export function BrandLogoUploader({
           onDragLeave={handleDragLeave}
           onClick={() => fileInputRef.current?.click()}
           className={`border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all ${
-            isDragging
-              ? 'border-[#FF6B4A] bg-[#FF6B4A]/10 scale-[1.01]'
+ isDragging
+              ? 'border-accent bg-accent/10 scale-[1.01]'
               : isDark
-              ? 'border-zinc-800 hover:border-zinc-700 bg-[#12131A]/60 hover:bg-[#12131A]'
-              : 'border-zinc-300 hover:border-[#FF6B4A]/60 bg-zinc-50/80 hover:bg-zinc-50'
+              ? 'border-line-strong hover:border-line-strong bg-surface/60 hover:bg-surface'
+              : 'border-line-strong hover:border-accent/60 bg-surface-2/80 hover:bg-surface-2'
           }`}
         >
           <div className="flex flex-col items-center justify-center space-y-2">
             <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-              isDark ? 'bg-zinc-800/80 text-[#FF6B4A]' : 'bg-[#FF6B4A]/10 text-[#FF6B4A]'
+ isDark ? 'bg-ink/80 text-accent' : 'bg-accent/10 text-accent'
             }`}>
               <UploadCloud size={20} />
             </div>
 
             <div>
-              <span className={`text-xs font-bold block ${textPrimary}`}>
+              <span className={`text-xs font-semibold block ${textPrimary}`}>
                 Upload Brand Logo
               </span>
-              <span className={`text-[11px] block mt-0.5 ${labelColor}`}>
-                Drag and drop image here, or <strong className="text-[#FF6B4A] underline font-semibold">browse</strong>
+              <span className={`text-2xs block mt-0.5 ${labelColor}`}>
+                Drag and drop image here, or <strong className="text-accent underline font-semibold">browse</strong>
               </span>
             </div>
 
-            <span className={`text-[10px] font-mono block ${labelColor} opacity-80`}>
+            <span className={`text-2xs tabular-nums block ${labelColor} opacity-80`}>
               PNG, JPG, WEBP, SVG (Max 2 MB)
             </span>
           </div>
@@ -375,15 +375,15 @@ export function BrandLogoUploader({
 
       {/* Inline Validation / Success Feedback */}
       {errorMessage && (
-        <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 flex items-start gap-2 text-xs text-red-400 animate-fadeIn">
-          <AlertCircle size={14} className="shrink-0 mt-0.5 text-red-400" />
+        <div className="p-2.5 rounded-lg bg-danger/10 border border-danger/30 flex items-start gap-2 text-xs text-danger animate-fadeIn">
+          <AlertCircle size={14} className="shrink-0 mt-0.5 text-danger" />
           <span>{errorMessage}</span>
         </div>
       )}
 
       {isSuccess && (
-        <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center gap-2 text-xs text-emerald-400 animate-fadeIn">
-          <Check size={14} className="shrink-0 text-emerald-400" />
+        <div className="p-2.5 rounded-lg bg-success/10 border border-success/30 flex items-center gap-2 text-xs text-success animate-fadeIn">
+          <Check size={14} className="shrink-0 text-success" />
           <span>Logo uploaded and saved to business profile!</span>
         </div>
       )}

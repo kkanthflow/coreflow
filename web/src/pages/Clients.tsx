@@ -16,6 +16,7 @@ import { toast } from '../components/ui/Toast';
 import {
   PageHeader, MetricStrip, ContextInspector, EmptyState, SkeletonRow, type MetricItem
 } from '../components/ui/ObsidianPrimitives';
+import { fmtDate } from '../lib/dates';
 
 interface Client {
   id: string;
@@ -329,38 +330,38 @@ export default function Clients() {
   const portalActiveCount = clients.filter(c => c.portal_status === 'active' || c.portal_status === 'pending_login').length;
 
   const metrics: MetricItem[] = useMemo(() => [
-    { label: 'ACTIVE ACCOUNTS', value: clients.length < 10 ? `0${clients.length}` : clients.length, isOrange: true },
-    { label: 'PORTAL ENABLED', value: portalActiveCount < 10 ? `0${portalActiveCount}` : portalActiveCount, indicator: 'Clients Linked' },
-    { label: 'CORPORATE ENTITIES', value: corporateCount < 10 ? `0${corporateCount}` : corporateCount },
-    { label: 'GST VERIFIED', value: clients.filter(c => c.gst_number).length },
+    { label: 'ACTIVE ACCOUNTS', value: clients.length, isOrange: true },
+    { label: 'PORTAL ENABLED', value: portalActiveCount, indicator: 'Clients Linked' },
+    { label: 'CORPORATE ENTITIES', value: corporateCount },
+    { label: 'GST number on file', value: clients.filter(c => c.gst_number && !/^(nil|na|n\/a|none|-+)$/i.test(c.gst_number.trim())).length },
   ], [clients, portalActiveCount, corporateCount]);
 
   const renderPortalBadge = (status?: string) => {
     switch (status) {
       case 'active':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-            <CheckCircle2 size={11} className="text-emerald-400" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-2xs tabular-nums font-semibold bg-success/10 text-success border border-success/20">
+            <CheckCircle2 size={11} className="text-success" />
             <span>Active Portal</span>
           </span>
         );
       case 'pending_login':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/20">
-            <Clock size={11} className="text-amber-400" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-2xs tabular-nums font-semibold bg-warning/10 text-warning border border-warning/20">
+            <Clock size={11} className="text-warning" />
             <span>Pending Login</span>
           </span>
         );
       case 'disabled':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-rose-500/10 text-rose-300 border border-rose-500/20">
-            <Ban size={11} className="text-rose-400" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-2xs tabular-nums font-semibold bg-danger/10 text-danger border border-danger/20">
+            <Ban size={11} className="text-danger" />
             <span>Disabled</span>
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono text-muted bg-white/[0.03] border border-divider">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-2xs tabular-nums text-muted bg-ink/[0.03] border border-divider">
             <span>No Access</span>
           </span>
         );
@@ -372,8 +373,8 @@ export default function Clients() {
       
       {/* ── Page Header Standard ── */}
       <PageHeader
-        title="Clients CRM & Accounts"
-        description="Customer relationship governance, verified client portal access, and billing telemetry."
+        title="Clients"
+        description="The companies and people you work for, and who has access to the client portal."
         actions={
           <div className="flex items-center gap-2">
             <button
@@ -386,7 +387,7 @@ export default function Clients() {
             {canManage && (
               <button
                 onClick={openCreateModal}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#FF6B4A] hover:bg-[#FF552B] text-main text-xs font-semibold transition-colors shadow-sm"
+                className="btn btn-primary btn-sm"
               >
                 <Plus size={14} />
                 <span>Add Client</span>
@@ -403,12 +404,12 @@ export default function Clients() {
       <div className="flex items-center justify-between gap-3 bg-card-bg border border-divider rounded-lg p-2.5 max-w-md">
         <div className="relative w-full">
           <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-          <input
+          <input aria-label="Search clients by name, company, or email"
             type="text"
             placeholder="Search clients by name, company, or email..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full pl-8 pr-7 py-1.5 bg-app border border-divider focus:border-[#FF6B4A]/40 rounded text-xs text-main placeholder-zinc-500 focus:outline-none transition-colors"
+            className="w-full pl-8 pr-7 py-1.5 bg-app border border-divider focus:border-accent/40 rounded text-xs text-main placeholder-muted focus:outline-none transition-colors"
           />
           {search && (
             <button onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-main">
@@ -424,13 +425,13 @@ export default function Clients() {
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={Building}
-          title="No client accounts registered"
+          title="No clients yet"
           description={search ? "No accounts match this query." : "Add client companies and contacts to streamline invoice generation and verified portal access."}
           action={canManage && !search ? { label: "Add First Client", onClick: openCreateModal } : undefined}
         />
       ) : (
         <div className="bg-card-bg border border-divider rounded-lg overflow-hidden">
-          <div className="grid grid-cols-12 gap-3 px-4 py-2.5 border-b border-divider text-[10px] font-mono font-bold text-muted uppercase tracking-wider bg-card-bg">
+          <div className="grid grid-cols-12 gap-3 px-4 py-2.5 border-b border-divider text-2xs font-medium text-muted uppercase tracking-wide bg-card-bg">
             <div className="col-span-3">Client & Company</div>
             <div className="col-span-3">Contact Email</div>
             <div className="col-span-2">Phone</div>
@@ -439,7 +440,7 @@ export default function Clients() {
             <div className="col-span-1 text-right">Actions</div>
           </div>
 
-          <div className="divide-y divide-white/[0.03]">
+          <div className="divide-y divide-ink/[0.03]">
             {filtered.map((client, idx) => (
               <motion.div
                 initial={{ opacity: 0, x: 10 }}
@@ -447,14 +448,14 @@ export default function Clients() {
                 transition={{ duration: 0.25, delay: idx * 0.04, ease: [0.16, 1, 0.3, 1] }}
                 key={client.id}
                 onClick={() => setInspectingClient(client)}
-                className="grid grid-cols-12 gap-3 px-4 py-3 hover:bg-white/[0.025] transition-colors cursor-pointer items-center text-xs group"
+                className="grid grid-cols-12 gap-3 px-4 py-3 hover:bg-ink/[0.025] transition-colors cursor-pointer items-center text-xs group"
               >
                 <div className="col-span-3 min-w-0 pr-2">
-                  <div className="font-semibold text-main group-hover:text-[#FF6B4A] transition-colors truncate">
+                  <div className="font-semibold text-main group-hover:text-accent transition-colors truncate">
                     {client.company_name || client.name}
                   </div>
                   {client.company_name && (
-                    <div className="text-[11px] text-muted truncate mt-0.5">{client.name}</div>
+                    <div className="text-2xs text-muted truncate mt-0.5">{client.name}</div>
                   )}
                 </div>
 
@@ -462,7 +463,7 @@ export default function Clients() {
                   {client.email || '—'}
                 </div>
 
-                <div className="col-span-2 text-muted font-mono text-[11px]">
+                <div className="col-span-2 text-muted tabular-nums text-2xs">
                   {client.phone || '—'}
                 </div>
 
@@ -470,7 +471,7 @@ export default function Clients() {
                   {renderPortalBadge(client.portal_status)}
                 </div>
 
-                <div className="col-span-1 text-muted font-mono text-[11px] truncate">
+                <div className="col-span-1 text-muted tabular-nums text-2xs truncate">
                   {client.gst_number || '—'}
                 </div>
 
@@ -479,14 +480,14 @@ export default function Clients() {
                     <div className="flex items-center justify-end gap-1 opacity-60 group-hover:opacity-100 transition-opacity">
                       <button
                         onClick={() => openEditModal(client)}
-                        className="p-1 rounded hover:bg-white/[0.05] text-muted hover:text-main transition-colors"
+                        className="p-1 rounded hover:bg-ink/[0.05] text-muted hover:text-main transition-colors"
                         title="Edit Account & Portal Access"
                       >
                         <Edit2 size={12} />
                       </button>
                       <button
                         onClick={() => setDeleteClientId(client.id)}
-                        className="p-1 rounded hover:bg-red-500/10 text-muted hover:text-red-400 transition-colors"
+                        className="p-1 rounded hover:bg-danger/10 text-muted hover:text-danger transition-colors"
                         title="Delete"
                       >
                         <Trash2 size={12} />
@@ -513,12 +514,12 @@ export default function Clients() {
                 onClick={() => navigate('/projects')}
                 className="px-3 py-1.5 bg-hover hover:bg-hover text-muted hover:text-main border border-divider text-xs font-semibold rounded transition-colors flex items-center gap-1.5"
               >
-                <ExternalLink size={12} className="text-[#FF6B4A]" />
+                <ExternalLink size={12} className="text-accent" />
                 <span>Associated Projects</span>
               </button>
               <button
                 onClick={() => { openEditModal(inspectingClient); setInspectingClient(null); }}
-                className="px-3 py-1.5 bg-[#FF6B4A] hover:bg-[#FF552B] text-main text-xs font-semibold rounded transition-colors"
+                className="btn btn-primary btn-sm"
               >
                 Edit Account Details
               </button>
@@ -529,31 +530,31 @@ export default function Clients() {
             {/* Primary Details Card */}
             <div className="bg-card-bg p-3.5 rounded border border-divider space-y-2">
               <div>
-                <span className="text-[10px] font-mono text-muted block mb-0.5">Primary Contact</span>
+                <span className="text-2xs tabular-nums text-muted block mb-0.5">Primary Contact</span>
                 <span className="text-main font-medium">{inspectingClient.name}</span>
               </div>
               {inspectingClient.company_name && (
                 <div>
-                  <span className="text-[10px] font-mono text-muted block mb-0.5">Organization Entity</span>
+                  <span className="text-2xs tabular-nums text-muted block mb-0.5">Organization Entity</span>
                   <span className="text-main font-medium">{inspectingClient.company_name}</span>
                 </div>
               )}
               {inspectingClient.email && (
                 <div>
-                  <span className="text-[10px] font-mono text-muted block mb-0.5">Email</span>
-                  <span className="text-muted font-mono text-[11px]">{inspectingClient.email}</span>
+                  <span className="text-2xs tabular-nums text-muted block mb-0.5">Email</span>
+                  <span className="text-muted tabular-nums text-2xs">{inspectingClient.email}</span>
                 </div>
               )}
               {inspectingClient.phone && (
                 <div>
-                  <span className="text-[10px] font-mono text-muted block mb-0.5">Phone</span>
-                  <span className="text-muted font-mono text-[11px]">{inspectingClient.phone}</span>
+                  <span className="text-2xs tabular-nums text-muted block mb-0.5">Phone</span>
+                  <span className="text-muted tabular-nums text-2xs">{inspectingClient.phone}</span>
                 </div>
               )}
               {inspectingClient.gst_number && (
                 <div>
-                  <span className="text-[10px] font-mono text-muted block mb-0.5">Tax / GST Number</span>
-                  <span className="text-muted font-mono text-[11px]">{inspectingClient.gst_number}</span>
+                  <span className="text-2xs tabular-nums text-muted block mb-0.5">Tax / GST Number</span>
+                  <span className="text-muted tabular-nums text-2xs">{inspectingClient.gst_number}</span>
                 </div>
               )}
             </div>
@@ -561,16 +562,16 @@ export default function Clients() {
             {/* Portal Access Governance Card */}
             <div className="bg-card-bg p-3.5 rounded border border-divider space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-muted font-bold flex items-center gap-1.5">
-                  <ShieldCheck size={13} className="text-[#FF6B4A]" />
+                <span className="text-2xs text-muted font-medium flex items-center gap-1.5">
+                  <ShieldCheck size={13} className="text-accent" />
                   <span>Portal Governance</span>
                 </span>
                 {renderPortalBadge(inspectingClient.portal_status)}
               </div>
 
               {inspectingClient.portal_enabled_at && (
-                <p className="text-[11px] text-muted">
-                  Enabled on {new Date(inspectingClient.portal_enabled_at).toLocaleDateString()}
+                <p className="text-2xs text-muted">
+                  Enabled on {fmtDate(inspectingClient.portal_enabled_at)}
                 </p>
               )}
 
@@ -580,7 +581,7 @@ export default function Clients() {
                     <button
                       disabled={actionLoading}
                       onClick={() => handleTogglePortal(inspectingClient, true)}
-                      className="px-2.5 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded text-xs font-medium transition-colors"
+                      className="px-2.5 py-1.5 bg-success/10 hover:bg-success/20 text-success border border-success/30 rounded text-xs font-medium transition-colors"
                     >
                       Re-enable Portal Access
                     </button>
@@ -591,7 +592,7 @@ export default function Clients() {
                         onClick={() => handleResendAccess(inspectingClient)}
                         className="px-2.5 py-1.5 bg-hover hover:bg-hover text-muted hover:text-main border border-divider rounded text-xs font-medium transition-colors flex items-center gap-1.5"
                       >
-                        <Send size={12} className="text-[#FF6B4A]" />
+                        <Send size={12} className="text-accent" />
                         <span>Resend Access Link</span>
                       </button>
                       <button
@@ -599,13 +600,13 @@ export default function Clients() {
                         onClick={() => handleResetPassword(inspectingClient)}
                         className="px-2.5 py-1.5 bg-hover hover:bg-hover text-muted hover:text-main border border-divider rounded text-xs font-medium transition-colors flex items-center gap-1.5"
                       >
-                        <Key size={12} className="text-amber-400" />
+                        <Key size={12} className="text-warning" />
                         <span>Reset Password</span>
                       </button>
                       <button
                         disabled={actionLoading}
                         onClick={() => handleTogglePortal(inspectingClient, false)}
-                        className="px-2.5 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 rounded text-xs font-medium transition-colors"
+                        className="px-2.5 py-1.5 bg-danger/10 hover:bg-danger/20 text-danger border border-danger/30 rounded text-xs font-medium transition-colors"
                       >
                         Disable Access
                       </button>
@@ -614,7 +615,7 @@ export default function Clients() {
                     <button
                       disabled={actionLoading}
                       onClick={() => handleTogglePortal(inspectingClient, true)}
-                      className="px-2.5 py-1.5 bg-[#FF6B4A] hover:bg-[#FF552B] text-main rounded text-xs font-semibold transition-colors"
+                      className="btn btn-primary btn-sm"
                     >
                       Enable Client Portal
                     </button>
@@ -625,7 +626,7 @@ export default function Clients() {
 
             {inspectingClient.address && (
               <div>
-                <span className="text-[10px] font-mono uppercase tracking-wider text-muted block mb-1">Billing Address</span>
+                <span className="text-2xs text-muted block mb-1">Billing Address</span>
                 <p className="text-muted bg-card-bg p-3 rounded border border-divider leading-relaxed">
                   {inspectingClient.address}
                 </p>
@@ -634,7 +635,7 @@ export default function Clients() {
 
             {inspectingClient.notes && (
               <div>
-                <span className="text-[10px] font-mono uppercase tracking-wider text-muted block mb-1">Account Notes</span>
+                <span className="text-2xs text-muted block mb-1">Account Notes</span>
                 <p className="text-muted bg-card-bg p-3 rounded border border-divider leading-relaxed whitespace-pre-wrap">
                   {inspectingClient.notes}
                 </p>
@@ -646,11 +647,11 @@ export default function Clients() {
 
       {/* ── Add / Edit Client Modal with Portal Access ── */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-scrim/75 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-lg bg-card-bg border border-divider rounded-xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-divider">
-              <h2 className="text-sm font-bold text-main uppercase tracking-wider font-mono flex items-center gap-2">
-                <Building size={15} className="text-[#FF6B4A]" />
+              <h2 className="text-sm font-semibold text-main uppercase tracking-wider flex items-center gap-2">
+                <Building size={15} className="text-muted" />
                 <span>{editingClient ? 'Edit Client Account' : 'New Client Account'}</span>
               </h2>
               <button onClick={() => setIsModalOpen(false)} className="text-muted hover:text-main">
@@ -660,84 +661,84 @@ export default function Clients() {
 
             <form onSubmit={handleSave} className="space-y-3.5">
               <div>
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
-                  Primary Contact Name <span className="text-[#FF6B4A]">*</span>
+                <label htmlFor="clients-primary-contact-name" className="text-2xs font-medium text-muted block mb-1">
+                  Primary Contact Name <span className="text-accent">*</span>
                 </label>
-                <input
+                <input id="clients-primary-contact-name"
                   type="text"
                   required
                   placeholder="e.g. Jane Doe"
                   value={name}
                   onChange={e => setName(e.target.value)}
-                  className="w-full bg-app border border-divider focus:border-[#FF6B4A]/50 rounded px-3 py-1.5 text-xs text-main placeholder-zinc-500 focus:outline-none transition-colors"
+                  className="w-full bg-app border border-divider focus:border-accent/50 rounded px-3 py-1.5 text-xs text-main placeholder-muted focus:outline-none transition-colors"
                 />
               </div>
 
               <div>
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
+                <label htmlFor="clients-company-organization-entity" className="text-2xs font-medium text-muted block mb-1">
                   Company / Organization Entity
                 </label>
-                <input
+                <input id="clients-company-organization-entity"
                   type="text"
                   placeholder="e.g. Acme Corp Technologies"
                   value={companyName}
                   onChange={e => setCompanyName(e.target.value)}
-                  className="w-full bg-app border border-divider focus:border-[#FF6B4A]/50 rounded px-3 py-1.5 text-xs text-main placeholder-zinc-500 focus:outline-none transition-colors"
+                  className="w-full bg-app border border-divider focus:border-accent/50 rounded px-3 py-1.5 text-xs text-main placeholder-muted focus:outline-none transition-colors"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
-                    Email Address {enablePortal && <span className="text-[#FF6B4A]">*</span>}
+                  <label htmlFor="clients-email-address" className="text-2xs font-medium text-muted block mb-1">
+                    Email Address {enablePortal && <span className="text-accent">*</span>}
                   </label>
-                  <input
+                  <input id="clients-email-address"
                     type="email"
                     required={enablePortal}
                     placeholder="billing@company.com"
                     value={email}
                     onChange={e => setEmail(e.target.value)}
-                    className="w-full bg-app border border-divider focus:border-[#FF6B4A]/50 rounded px-3 py-1.5 text-xs text-main placeholder-zinc-500 focus:outline-none transition-colors"
+                    className="w-full bg-app border border-divider focus:border-accent/50 rounded px-3 py-1.5 text-xs text-main placeholder-muted focus:outline-none transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
+                  <label htmlFor="clients-phone" className="text-2xs font-medium text-muted block mb-1">
                     Phone
                   </label>
-                  <input
+                  <input id="clients-phone"
                     type="text"
                     placeholder="+1 555-0199"
                     value={phone}
                     onChange={e => setPhone(e.target.value)}
-                    className="w-full bg-app border border-divider focus:border-[#FF6B4A]/50 rounded px-3 py-1.5 text-xs text-main placeholder-zinc-500 focus:outline-none transition-colors"
+                    className="w-full bg-app border border-divider focus:border-accent/50 rounded px-3 py-1.5 text-xs text-main placeholder-muted focus:outline-none transition-colors"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
+                <label htmlFor="clients-gst-tax-id-number" className="text-2xs font-medium text-muted block mb-1">
                   GST / Tax ID Number
                 </label>
-                <input
+                <input id="clients-gst-tax-id-number"
                   type="text"
                   placeholder="e.g. 29ABCDE1234F1Z5"
                   value={gstNumber}
                   onChange={e => setGstNumber(e.target.value)}
-                  className="w-full bg-app border border-divider focus:border-[#FF6B4A]/50 rounded px-3 py-1.5 text-xs text-main placeholder-zinc-500 focus:outline-none transition-colors"
+                  className="w-full bg-app border border-divider focus:border-accent/50 rounded px-3 py-1.5 text-xs text-main placeholder-muted focus:outline-none transition-colors"
                 />
               </div>
 
               <div>
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
+                <label htmlFor="clients-billing-address" className="text-2xs font-medium text-muted block mb-1">
                   Billing Address
                 </label>
-                <textarea
+                <textarea id="clients-billing-address"
                   rows={2}
                   placeholder="Street, City, Postal Code..."
                   value={address}
                   onChange={e => setAddress(e.target.value)}
-                  className="w-full bg-app border border-divider focus:border-[#FF6B4A]/50 rounded px-3 py-1.5 text-xs text-main placeholder-zinc-500 focus:outline-none transition-colors resize-none"
+                  className="w-full bg-app border border-divider focus:border-accent/50 rounded px-3 py-1.5 text-xs text-main placeholder-muted focus:outline-none transition-colors resize-none"
                 />
               </div>
 
@@ -746,7 +747,7 @@ export default function Clients() {
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-xs font-semibold text-main block">Enable Client Portal Access</span>
-                    <span className="text-[11px] text-muted">
+                    <span className="text-2xs text-muted">
                       Grants secure login access to view projects and invoices.
                     </span>
                   </div>
@@ -757,17 +758,17 @@ export default function Clients() {
                       onChange={e => setEnablePortal(e.target.checked)}
                       className="sr-only peer"
                     />
-                    <div className="w-9 h-5 bg-card-bg peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-divider after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#FF6B4A]" />
+                    <div className="w-9 h-5 bg-card-bg peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-divider after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-accent" />
                   </label>
                 </div>
 
                 {enablePortal && (
                   <div className="pt-2 border-t border-divider space-y-2">
-                    <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block">
+                    <label className="text-2xs font-medium text-muted block">
                       Assign Associated Projects
                     </label>
                     {availableProjects.length === 0 ? (
-                      <p className="text-[11px] text-muted italic">No active projects available to link.</p>
+                      <p className="text-2xs text-muted italic">No active projects available to link.</p>
                     ) : (
                       <div className="max-h-32 overflow-y-auto space-y-1 pr-1">
                         {availableProjects.map(proj => {
@@ -775,7 +776,7 @@ export default function Clients() {
                           return (
                             <label
                               key={proj.id}
-                              className="flex items-center gap-2 p-1.5 rounded hover:bg-hover cursor-pointer text-xs text-zinc-300"
+                              className="flex items-center gap-2 p-1.5 rounded hover:bg-hover cursor-pointer text-xs text-main"
                             >
                               <input
                                 type="checkbox"
@@ -787,7 +788,7 @@ export default function Clients() {
                                     setSelectedProjectIds(prev => [...prev, proj.id]);
                                   }
                                 }}
-                                className="rounded border-divider bg-card-bg text-[#FF6B4A] focus:ring-0"
+                                className="rounded border-divider bg-card-bg text-accent focus:ring-0"
                               />
                               <span className="truncate">{proj.title}</span>
                             </label>
@@ -810,7 +811,7 @@ export default function Clients() {
                 <button
                   type="submit"
                   disabled={saving || !name.trim() || (enablePortal && !email.trim())}
-                  className="px-4 py-1.5 bg-[#FF6B4A] hover:bg-[#FF552B] disabled:opacity-40 text-main font-semibold text-xs rounded transition-colors shadow-sm"
+                  className="btn btn-primary btn-sm"
                 >
                   {saving ? 'Saving...' : editingClient ? 'Update Account' : 'Save Account'}
                 </button>
@@ -822,35 +823,35 @@ export default function Clients() {
 
       {/* ── One-Time Credential Modal ── */}
       {credentialModal?.isOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-scrim/80 backdrop-blur-md flex items-center justify-center p-4">
           <div className="w-full max-w-md bg-card-bg border border-divider rounded-xl p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-2.5 pb-3 border-b border-divider">
-              <div className="w-8 h-8 rounded bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+              <div className="w-8 h-8 rounded bg-success/10 border border-success/20 flex items-center justify-center text-success">
                 <Key size={16} />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-main">Client Portal Credentials Generated</h3>
-                <p className="text-[11px] text-muted">Single-use credentials for {credentialModal.clientName}</p>
+                <h3 className="text-sm font-semibold text-main">Client Portal Credentials Generated</h3>
+                <p className="text-2xs text-muted">Single-use credentials for {credentialModal.clientName}</p>
               </div>
             </div>
 
-            <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg text-amber-300 text-xs leading-relaxed">
+            <div className="p-3 bg-warning/10 border border-warning/20 rounded-lg text-warning text-xs leading-relaxed">
               <strong>Notice:</strong> Temporary credentials and setup links are shown only once and will never be stored or displayed again. Share them securely with the client.
             </div>
 
             {credentialModal.tempPassword && (
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase tracking-wider text-muted font-bold block">
+                <label className="text-2xs text-muted font-medium block">
                   Temporary Password
                 </label>
-                <div className="flex items-center justify-between p-2.5 bg-app border border-divider rounded font-mono text-xs text-main">
-                  <span className="font-semibold text-emerald-400">{credentialModal.tempPassword}</span>
+                <div className="flex items-center justify-between p-2.5 bg-app border border-divider rounded tabular-nums text-xs text-main">
+                  <span className="font-semibold text-success">{credentialModal.tempPassword}</span>
                   <button
                     onClick={() => copyToClipboard(credentialModal.tempPassword!, 'pw')}
                     className="p-1 text-muted hover:text-main rounded hover:bg-hover transition-colors"
                     title="Copy Password"
                   >
-                    {copiedKey === 'pw' ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
+                    {copiedKey === 'pw' ? <Check size={14} className="text-success" /> : <Copy size={14} />}
                   </button>
                 </div>
               </div>
@@ -858,17 +859,17 @@ export default function Clients() {
 
             {credentialModal.setupLink && (
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase tracking-wider text-muted font-bold block">
+                <label className="text-2xs text-muted font-medium block">
                   Single-Use Setup Link
                 </label>
-                <div className="flex items-center justify-between p-2.5 bg-app border border-divider rounded font-mono text-xs text-main">
-                  <span className="truncate text-muted text-[11px] pr-2">{credentialModal.setupLink}</span>
+                <div className="flex items-center justify-between p-2.5 bg-app border border-divider rounded tabular-nums text-xs text-main">
+                  <span className="truncate text-muted text-2xs pr-2">{credentialModal.setupLink}</span>
                   <button
                     onClick={() => copyToClipboard(credentialModal.setupLink!, 'link')}
                     className="p-1 text-muted hover:text-main rounded hover:bg-hover transition-colors shrink-0"
                     title="Copy Link"
                   >
-                    {copiedKey === 'link' ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
+                    {copiedKey === 'link' ? <Check size={14} className="text-success" /> : <Copy size={14} />}
                   </button>
                 </div>
               </div>
@@ -877,7 +878,7 @@ export default function Clients() {
             <div className="flex justify-end pt-3 border-t border-divider">
               <button
                 onClick={() => setCredentialModal(null)}
-                className="px-4 py-1.5 bg-[#FF6B4A] hover:bg-[#FF552B] text-main font-semibold text-xs rounded transition-colors"
+                className="btn btn-primary btn-sm"
               >
                 Done
               </button>

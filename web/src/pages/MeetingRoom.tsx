@@ -162,20 +162,20 @@ export default function MeetingRoom() {
   if (isDuplicate) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen gap-4 p-8 bg-app">
-        <div className="w-16 h-16 rounded-full bg-amber-500/10 flex items-center justify-center mb-2">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div className="w-16 h-16 rounded-full bg-warning/10 flex items-center justify-center mb-2">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-warning" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <rect x="2" y="3" width="20" height="14" rx="2" />
             <line x1="8" y1="21" x2="16" y2="21" />
             <line x1="12" y1="17" x2="12" y2="21" />
           </svg>
         </div>
-        <h2 className="text-main text-xl font-bold">Already in meeting in another tab</h2>
+        <h2 className="text-main text-xl font-semibold">Already in meeting in another tab</h2>
         <p className="text-muted text-sm text-center max-w-md leading-relaxed">
           You are already attending this meeting in another tab or browser window. Meetings can only be active in one tab at a time to prevent audio feedback.
         </p>
         <button
           onClick={claimLock}
-          className="mt-2 px-6 py-3 bg-amber-600 hover:bg-amber-700 text-main font-bold rounded-xl transition-all shadow-lg shadow-amber-600/20 text-sm"
+          className="mt-2 px-6 py-3 bg-warning hover:bg-warning/90 text-surface font-semibold rounded-xl transition-all shadow-lg shadow-warning/20 text-sm"
         >
           Use This Tab Instead
         </button>
@@ -187,14 +187,14 @@ export default function MeetingRoom() {
   if (error) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen gap-4 p-8 bg-app">
-        <div className="w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center mb-2">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div className="w-16 h-16 rounded-full bg-danger/10 flex items-center justify-center mb-2">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-danger" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="12" r="10" />
             <line x1="12" y1="8" x2="12" y2="12" />
             <line x1="12" y1="16" x2="12.01" y2="16" />
           </svg>
         </div>
-        <h2 className="text-main text-xl font-bold">Couldn't join the meeting</h2>
+        <h2 className="text-main text-xl font-semibold">Couldn't join the meeting</h2>
         <p className="text-muted text-sm text-center max-w-sm">{error}</p>
         <button
           onClick={() => navigate(`/meetings/${id}`, { replace: true })}
@@ -211,12 +211,12 @@ export default function MeetingRoom() {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen gap-4 p-8 bg-app">
         <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-2">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-accent" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
             <polyline points="22 4 12 14.01 9 11.01" />
           </svg>
         </div>
-        <h2 className="text-main text-xl font-bold">You've left the meeting</h2>
+        <h2 className="text-main text-xl font-semibold">You've left the meeting</h2>
         <p className="text-muted text-sm">The meeting has ended or you disconnected.</p>
         <button
           onClick={() => navigate(`/meetings/${id}`, { replace: true })}
@@ -233,13 +233,12 @@ export default function MeetingRoom() {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen gap-6 p-8 bg-app relative overflow-hidden">
         {/* Subtle background glow */}
-        <div className="absolute w-[300px] h-[300px] rounded-full bg-primary/10 blur-[120px] pointer-events-none" />
         
         {/* Animated pulse ring */}
         <div className="relative flex items-center justify-center">
           <div className="absolute w-20 h-20 rounded-full border border-primary/20 animate-ping opacity-75" />
-          <div className="w-16 h-16 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center shadow-lg shadow-blue-500/5">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="animate-pulse">
+          <div className="w-16 h-16 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center shadow-lg shadow-accent/5">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-accent animate-pulse">
               <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
               <circle cx="9" cy="7" r="4" />
               <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
@@ -249,7 +248,7 @@ export default function MeetingRoom() {
         </div>
 
         <div className="text-center max-w-sm relative z-10">
-          <h2 className="text-main text-xl font-bold mb-2">Waiting for the host</h2>
+          <h2 className="text-main text-xl font-semibold mb-2">Waiting for the host</h2>
           <p className="text-muted text-sm leading-relaxed">
             The meeting room is locked until the host joins. Once they arrive, you will join the room automatically.
           </p>
@@ -257,7 +256,7 @@ export default function MeetingRoom() {
 
         <button
           onClick={() => navigate('/meetings', { replace: true })}
-          className="mt-2 px-6 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-muted hover:text-main font-medium rounded-xl transition-all border border-white/5 text-sm"
+          className="mt-2 px-6 py-2.5 bg-surface-2 hover:bg-surface-3 text-muted hover:text-main font-medium rounded-xl transition-all border border-line text-sm"
         >
           Return to Dashboard
         </button>
@@ -303,14 +302,14 @@ export default function MeetingRoom() {
       <MeetingLayout meetingId={id!} />
       <RoomAudioRenderer />
       {mediaError && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-red-600/90 text-main px-4 py-2 rounded-lg backdrop-blur-md text-sm font-medium z-50 flex items-center gap-2 shadow-xl border border-red-500/50 transition-all animate-in fade-in slide-in-from-top-4">
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-danger/90 text-main px-4 py-2 rounded-lg backdrop-blur-md text-sm font-medium z-50 flex items-center gap-2 shadow-xl border border-danger/50 transition-all animate-">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
             <line x1="12" y1="9" x2="12" y2="13" />
             <line x1="12" y1="17" x2="12.01" y2="17" />
           </svg>
           Media access denied by system. Check browser permissions.
-          <button onClick={() => setMediaError(false)} className="ml-2 hover:text-red-200 transition-colors p-1">
+          <button onClick={() => setMediaError(false)} className="ml-2 hover:text-danger transition-colors p-1">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>

@@ -1,95 +1,102 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 import CommandPalette from './CommandPalette';
-import { getModuleType, MODULE_PAGE_VARIANTS } from '../lib/motionSystem';
+import { getRouteTitle } from '../lib/routeTitles';
+import { BRAND } from '../brand';
+import { FoxProvider } from './fox/FoxProvider';
+import { FoxNudge } from './fox/FoxHelp';
+import FoxProductTour from './onboarding/FoxProductTour';
 
 export default function AppShell() {
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const location = useLocation();
-  const currentModule = getModuleType(location.pathname);
-  const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
+  const reduce = useReducedMotion();
+  const title = getRouteTitle(location.pathname);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setCommandPaletteOpen(prev => !prev);
+        setCommandPaletteOpen((prev) => !prev);
       }
+      if (e.key === 'Escape') setMobileNavOpen(false);
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const handlePointerMove = (e: React.PointerEvent) => {
-    // Throttled coordinate normalized to window percentage
-    const x = Math.round((e.clientX / window.innerWidth) * 100);
-    const y = Math.round((e.clientY / window.innerHeight) * 100);
-    setMousePos({ x, y });
-  };
+  useEffect(() => {
+    document.title = title === BRAND.productName ? BRAND.productName : `${title} · ${BRAND.productName}`;
+  }, [title]);
 
-  const isInvoiceStudio = location.pathname.startsWith('/invoices/new') || (location.pathname.startsWith('/invoices/') && location.pathname.endsWith('/edit'));
+  // Signed-in screens are private: keep them out of search results.
+  useEffect(() => {
+    let el = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (!el) {
+      el = document.createElement('meta');
+      el.name = 'robots';
+      document.head.appendChild(el);
+    }
+    el.content = 'noindex, nofollow';
+  }, []);
+
+  const closeMobileNav = useCallback(() => setMobileNavOpen(false), []);
+
+  const isInvoiceStudio =
+    location.pathname.startsWith('/invoices/new') ||
+    (location.pathname.startsWith('/invoices/') && location.pathname.endsWith('/edit'));
+  // Split-pane screens manage their own padding and scrolling
+  const isFullBleed =
+    isInvoiceStudio || location.pathname === '/chat' || location.pathname.startsWith('/chat/') || location.pathname === '/employees';
 
   return (
-    <div 
-      onPointerMove={handlePointerMove}
-      className="flex h-screen w-full bg-bg overflow-hidden text-text selection:bg-accent/25 selection:text-text font-sans antialiased relative"
-    >
-      {/* Living Atmospheric Background Canvas */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        {/* Cursor-responsive restrained atmospheric gradient aura (< 4% opacity) */}
-        <div 
-          className="absolute inset-0 transition-opacity duration-700 ease-out"
-          style={{
-            background: `radial-gradient(750px circle at ${mousePos.x}% ${mousePos.y}%, rgba(255, 90, 54, 0.03), transparent 75%)`,
-          }}
-        />
+    <FoxProvider>
+    <div className="flex h-[100dvh] w-full bg-bg text-main overflow-hidden">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] btn btn-secondary"
+      >
+        Skip to content
+      </a>
 
-        {(currentModule === 'dashboard' || currentModule === 'settings') && (
-          <div className="absolute -top-[10%] left-[25%] w-[650px] h-[650px] rounded-full bg-gradient-to-br from-[#ff5a36]/[0.035] to-transparent blur-[120px]" />
-        )}
-        {currentModule === 'meetings' && (
-          <div className="absolute inset-0 bg-radial from-transparent via-bg/50 to-bg" />
-        )}
-        <div className="absolute bottom-[10%] right-[10%] w-[500px] h-[500px] rounded-full bg-gradient-to-tl from-blue-600/[0.02] to-transparent blur-[100px]" />
-        
-        {/* Subtle grid pattern kept under 5% opacity */}
-        <div 
-          className="absolute inset-0 opacity-25 dark:opacity-15"
-          style={{
-            backgroundImage: `radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0)`,
-            backgroundSize: '24px 24px'
-          }}
-        />
-      </div>
+      <Sidebar mobileOpen={mobileNavOpen} onMobileClose={closeMobileNav} />
 
-      <Sidebar />
-      <div className="flex-1 flex flex-col h-full overflow-hidden relative z-10">
-        <Topbar onOpenCommandPalette={() => setCommandPaletteOpen(true)} />
-        <main className={`flex-1 bg-transparent ${isInvoiceStudio ? 'p-0 overflow-hidden' : 'p-4 sm:p-6 lg:p-7 overflow-auto'}`}>
-          <div className={`w-full ${isInvoiceStudio ? 'max-w-none' : 'max-w-[1700px] mx-auto'} h-full flex flex-col`}>
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={location.pathname}
-                variants={MODULE_PAGE_VARIANTS[currentModule]}
-                initial="initial"
-                animate="animate"
-                exit="exit"
-                className="h-full flex flex-col flex-1"
-              >
-                <Outlet />
-              </motion.div>
-            </AnimatePresence>
-          </div>
+      <div className="flex-1 min-w-0 flex flex-col h-full">
+        <Topbar
+          title={title}
+          onOpenCommandPalette={() => setCommandPaletteOpen(true)}
+          onOpenMobileNav={() => setMobileNavOpen(true)}
+          mobileNavOpen={mobileNavOpen}
+        />
+        <main
+          id="main"
+          tabIndex={-1}
+          className={`relative flex-1 min-h-0 focus:outline-none ${isFullBleed ? 'overflow-hidden' : 'overflow-y-auto overflow-x-hidden'}`}
+        >
+          {/* A short sweep along the top edge marks the move to a new screen */}
+          {!reduce && <span key={`sweep-${location.pathname}`} aria-hidden className="route-sweep" />}
+          <motion.div
+            key={location.pathname}
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className={`w-full h-full flex flex-col [&>*]:w-full [&>*]:min-w-0 ${
+ isFullBleed ? '' : 'max-w-[1440px] mx-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7'
+            }`}
+          >
+            <Outlet />
+          </motion.div>
         </main>
       </div>
 
-      <CommandPalette 
-        isOpen={commandPaletteOpen} 
-        onClose={() => setCommandPaletteOpen(false)} 
-      />
+      <CommandPalette isOpen={commandPaletteOpen} onClose={() => setCommandPaletteOpen(false)} />
+      <FoxNudge />
+      <FoxProductTour />
     </div>
+    </FoxProvider>
   );
 }

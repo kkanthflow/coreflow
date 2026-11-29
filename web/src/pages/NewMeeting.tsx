@@ -189,12 +189,12 @@ export default function NewMeeting() {
   return (
     <div className="flex-1 space-y-6 pb-12 font-sans select-none text-muted">
       <PageHeader
-        title="Schedule Video Session"
+        title="Schedule a meeting"
         breadcrumbs={[
           { label: 'Meetings', href: '/meetings' },
-          { label: 'New Session' }
+          { label: 'New meeting' }
         ]}
-        description="Configure WebRTC video parameters, attendees, and scheduling."
+        description="Pick a time, invite people and share the link."
         actions={
           <button
             onClick={() => navigate('/meetings')}
@@ -207,24 +207,24 @@ export default function NewMeeting() {
       />
 
       {quotaError && (
-        <div className="max-w-2xl p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-amber-300">
+        <div className="max-w-2xl p-4 bg-warning/10 border border-warning/30 rounded-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-warning">
           <div className="space-y-1">
-            <div className="font-bold text-amber-200 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+            <div className="font-semibold text-warning flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-warning animate-pulse" />
               <span>Monthly Meeting Quota Reached</span>
             </div>
-            <p className="text-zinc-300">{quotaError.message}</p>
+            <p className="text-main">{quotaError.message}</p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => navigate('/pricing')}
-              className="px-3 py-1.5 rounded bg-[#FF6B4A] hover:bg-[#FF552B] text-white font-semibold transition-colors shadow-md"
+              className="btn btn-primary btn-sm"
             >
               Upgrade at /pricing →
             </button>
             <button
               onClick={() => setQuotaError(null)}
-              className="px-2 py-1.5 rounded hover:bg-white/10 text-zinc-400 hover:text-white"
+              className="px-2 py-1.5 rounded hover:bg-surface-2 text-muted hover:text-main"
             >
               Dismiss
             </button>
@@ -233,7 +233,7 @@ export default function NewMeeting() {
       )}
 
       {errorMsg && (
-        <div className="max-w-2xl bg-red-500/10 border border-red-500/20 rounded-lg p-3 text-xs text-red-400 flex items-center gap-2">
+        <div className="max-w-2xl bg-danger/10 border border-danger/20 rounded-lg p-3 text-xs text-danger flex items-center gap-2">
           <AlertCircle size={14} className="shrink-0" />
           <span>{errorMsg}</span>
         </div>
@@ -242,15 +242,15 @@ export default function NewMeeting() {
       <div className="max-w-2xl bg-card-bg border border-divider rounded-lg p-5 sm:p-6 space-y-5">
         
         {/* Instant Launch Action Strip */}
-        <div className="p-4 rounded bg-card-bg border border-[#FF6B4A]/25 flex items-center justify-between gap-4">
+        <div className="p-4 rounded bg-card-bg border border-accent/25 flex items-center justify-between gap-4">
           <div>
-            <h3 className="text-xs font-bold text-main uppercase tracking-wider font-mono">Instant Session</h3>
-            <p className="text-[11px] text-muted mt-0.5">Start an instant conference right now without advance scheduling.</p>
+            <h3 className="text-xs font-medium text-main">Start now instead</h3>
+            <p className="text-2xs text-muted mt-0.5">Open a meeting room immediately and share the link.</p>
           </div>
           <button
             onClick={() => handleCreate(true)}
             disabled={saving}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#FF6B4A] hover:bg-[#FF552B] text-main font-semibold text-xs rounded transition-colors shadow-sm shrink-0 disabled:opacity-50"
+            className="btn btn-primary btn-sm shrink-0"
           >
             <Play size={12} fill="currentColor" />
             <span>{saving ? 'Starting...' : 'Start Now'}</span>
@@ -260,38 +260,38 @@ export default function NewMeeting() {
         {/* Schedule Form */}
         <form onSubmit={(e) => { e.preventDefault(); handleCreate(false); }} className="space-y-4 pt-2">
           <div>
-            <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
-              Meeting Title <span className="text-[#FF6B4A]">*</span>
+            <label htmlFor="newmeeting-meeting-title" className="text-2xs font-medium text-muted block mb-1">
+              Meeting Title <span className="text-accent">*</span>
             </label>
-            <input
+            <input id="newmeeting-meeting-title"
               type="text"
               required
               placeholder="e.g. Sprint Architecture & Delivery Review"
               value={title}
               onChange={e => setTitle(e.target.value)}
-              className="w-full bg-app border border-divider focus:border-[#FF6B4A]/50 rounded px-3.5 py-2 text-xs text-main placeholder-zinc-500 focus:outline-none transition-colors"
+              className="w-full bg-app border border-divider focus:border-accent/50 rounded px-3.5 py-2 text-xs text-main placeholder-muted focus:outline-none transition-colors"
             />
           </div>
 
           <div>
-            <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
-              Agenda & Scope
+            <label htmlFor="newmeeting-agenda" className="text-2xs font-medium text-muted block mb-1">
+              Agenda
             </label>
-            <textarea
+            <textarea id="newmeeting-agenda"
               rows={2}
               placeholder="Topics, agenda items, reference links..."
               value={description}
               onChange={e => setDescription(e.target.value)}
-              className="w-full bg-app border border-divider focus:border-[#FF6B4A]/50 rounded px-3.5 py-2 text-xs text-main placeholder-zinc-500 focus:outline-none transition-colors resize-none"
+              className="w-full bg-app border border-divider focus:border-accent/50 rounded px-3.5 py-2 text-xs text-main placeholder-muted focus:outline-none transition-colors resize-none"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
+              <label htmlFor="newmeeting-date" className="text-2xs font-medium text-muted block mb-1">
                 Date
               </label>
-              <input
+              <input id="newmeeting-date"
                 type="date"
                 required
                 value={date}
@@ -301,10 +301,10 @@ export default function NewMeeting() {
             </div>
 
             <div>
-              <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
+              <label htmlFor="newmeeting-start-time" className="text-2xs font-medium text-muted block mb-1">
                 Start Time
               </label>
-              <input
+              <input id="newmeeting-start-time"
                 type="time"
                 required
                 value={time}
@@ -314,10 +314,10 @@ export default function NewMeeting() {
             </div>
 
             <div>
-              <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
+              <label htmlFor="newmeeting-duration" className="text-2xs font-medium text-muted block mb-1">
                 Duration
               </label>
-              <select
+              <select id="newmeeting-duration"
                 value={duration}
                 onChange={e => setDuration(e.target.value)}
                 className="w-full bg-app border border-divider rounded px-2.5 py-1.5 text-xs text-main focus:outline-none"
@@ -333,33 +333,33 @@ export default function NewMeeting() {
 
           {/* Attendees & Host Section */}
           <div className="pt-3 border-t border-divider space-y-3">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block">
-              Meeting Attendees & Roles
+            <span className="text-2xs font-medium text-muted block">
+              Attendees
             </span>
 
             {/* Logged in User as Host */}
             <div>
-              <span className="text-[9px] font-mono text-muted uppercase tracking-wider block mb-1">
+              <span className="text-2xs text-muted block mb-1">
                 Organizer & Host
               </span>
-              <div className="p-2.5 rounded bg-app border border-[#FF6B4A]/30 flex items-center justify-between text-xs">
+              <div className="p-2.5 rounded bg-app border border-accent/30 flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-6 h-6 rounded-md bg-[#FF6B4A]/15 text-[#FF6B4A] font-bold text-xs flex items-center justify-center shrink-0">
+                  <div className="w-6 h-6 rounded-md bg-accent/15 text-accent font-semibold text-xs flex items-center justify-center shrink-0">
                     {hostDisplayName.charAt(0).toUpperCase()}
                   </div>
                   <div className="min-w-0">
                     <span className="font-semibold text-main block truncate">
-                      {hostDisplayName} <span className="text-muted text-[11px] font-normal">(You)</span>
+                      {hostDisplayName} <span className="text-muted text-2xs font-normal">(You)</span>
                     </span>
                     {user?.email && (
-                      <span className="text-[10px] font-mono text-muted block truncate">
+                      <span className="text-2xs tabular-nums text-muted block truncate">
                         {user.email}
                       </span>
                     )}
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#FF6B4A]/15 border border-[#FF6B4A]/30 text-[#FF6B4A] text-[10px] font-mono font-bold uppercase shrink-0">
+                <div className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface-2 border border-line text-main text-2xs font-medium shrink-0">
                   <Crown size={11} />
                   <span>Host</span>
                 </div>
@@ -370,10 +370,10 @@ export default function NewMeeting() {
             {otherMembers.length > 0 && (
               <div className="space-y-1.5 pt-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[9px] font-mono text-muted uppercase tracking-wider">
+                  <span className="text-2xs text-muted">
                     Invite Team Members
                   </span>
-                  <span className="text-[10px] font-mono text-muted">
+                  <span className="text-2xs tabular-nums text-muted">
                     {selectedInvited.length} invited
                   </span>
                 </div>
@@ -386,13 +386,13 @@ export default function NewMeeting() {
                         key={m.id}
                         onClick={() => toggleInvite(m.id)}
                         className={`p-2 rounded border flex items-center justify-between text-xs cursor-pointer transition-colors ${
-                          isSelected
-                            ? 'bg-[#FF6B4A]/10 border-[#FF6B4A]/30 text-main font-semibold'
+ isSelected
+                            ? 'bg-accent/10 border-accent/30 text-main font-semibold'
                             : 'bg-app border-divider text-muted hover:text-main'
                         }`}
                       >
                         <span className="truncate">{m.full_name || m.email}</span>
-                        <span className="text-[10px] font-mono text-muted shrink-0 ml-2">
+                        <span className="text-2xs tabular-nums text-muted shrink-0 ml-2">
                           {isSelected ? '✓ Invited' : '+ Add'}
                         </span>
                       </div>
@@ -414,10 +414,10 @@ export default function NewMeeting() {
             <button
               type="submit"
               disabled={saving || !title.trim()}
-              className="flex items-center gap-1.5 px-4 py-1.5 bg-[#FF6B4A] hover:bg-[#FF552B] disabled:opacity-40 text-main font-semibold text-xs rounded transition-colors shadow-sm"
+              className="btn btn-primary btn-sm"
             >
               <Save size={13} />
-              <span>{saving ? 'Scheduling...' : 'Schedule Conference'}</span>
+              <span>{saving ? 'Scheduling…' : 'Schedule meeting'}</span>
             </button>
           </div>
         </form>

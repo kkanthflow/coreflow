@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../hooks/useAuth';
 import { useWorkspace } from '../hooks/useWorkspace';
 import {
-  ChevronLeft, ChevronRight, Plus, RefreshCw
+  ChevronLeft, ChevronRight, Plus, RefreshCw, Video, CheckSquare
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -54,8 +54,8 @@ export default function Calendar() {
   const today = () => setCurrentDate(new Date());
 
   const metrics: MetricItem[] = useMemo(() => [
-    { label: 'SCHEDULED CONFERENCES', value: meetings.length < 10 ? `0${meetings.length}` : meetings.length, isOrange: meetings.length > 0 },
-    { label: 'DELIVERABLE DEADLINES', value: tasks.length < 10 ? `0${tasks.length}` : tasks.length },
+    { label: 'SCHEDULED CONFERENCES', value: meetings.length, isOrange: meetings.length > 0 },
+    { label: 'DELIVERABLE DEADLINES', value: tasks.length },
     { label: 'VIEW CYCLE', value: `${monthNames[month]} ${year}` },
     { label: 'CALENDAR SYNC', value: 'Live' },
   ], [meetings, tasks, month, year]);
@@ -65,27 +65,27 @@ export default function Calendar() {
       
       {/* ── Page Header Standard ── */}
       <PageHeader
-        title="Schedule & Operations Calendar"
-        description="Unified delivery timeline of conferences, milestone deadlines, and team commitments."
+        title="Calendar"
+        description="Meetings and task due dates in one view."
         actions={
           <div className="flex items-center gap-2">
             <div className="flex items-center bg-card-bg border border-divider rounded p-0.5">
               <button
                 onClick={prevMonth}
-                className="p-1 rounded hover:bg-white/[0.05] text-muted hover:text-main transition-colors"
+                className="p-1 rounded hover:bg-ink/[0.05] text-muted hover:text-main transition-colors"
                 title="Previous month"
               >
                 <ChevronLeft size={13} />
               </button>
               <button
                 onClick={today}
-                className="px-2.5 py-0.5 text-xs font-mono font-medium text-muted hover:text-main"
+                className="px-2.5 py-0.5 text-xs tabular-nums font-medium text-muted hover:text-main"
               >
                 Today
               </button>
               <button
                 onClick={nextMonth}
-                className="p-1 rounded hover:bg-white/[0.05] text-muted hover:text-main transition-colors"
+                className="p-1 rounded hover:bg-ink/[0.05] text-muted hover:text-main transition-colors"
                 title="Next month"
               >
                 <ChevronRight size={13} />
@@ -102,7 +102,7 @@ export default function Calendar() {
 
             <button
               onClick={() => navigate('/meetings/new')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#FF6B4A] hover:bg-[#FF552B] text-main text-xs font-semibold transition-colors shadow-sm"
+              className="btn btn-primary btn-sm"
             >
               <Plus size={14} />
               <span>Schedule Call</span>
@@ -117,7 +117,7 @@ export default function Calendar() {
       {/* ── Calendar Grid Surface ── */}
       <div className="bg-card-bg border border-divider rounded-lg p-4 sm:p-5 flex flex-col">
         {/* Day headers */}
-        <div className="grid grid-cols-7 gap-1.5 text-center text-[10px] font-mono font-bold uppercase tracking-wider text-muted pb-2.5 border-b border-divider">
+        <div className="grid grid-cols-7 gap-1.5 text-center text-2xs font-medium text-muted pb-2.5 border-b border-divider">
           <span>Sun</span>
           <span>Mon</span>
           <span>Tue</span>
@@ -145,17 +145,17 @@ export default function Calendar() {
               <div
                 key={`day-${dayNum}`}
                 className={`p-2 rounded border transition-all flex flex-col justify-between min-h-[90px] ${
-                  isToday
-                    ? 'bg-[#FF6B4A]/5 border-[#FF6B4A]/40'
+ isToday
+                    ? 'bg-accent/5 border-accent/40'
                     : 'bg-app border-divider hover:border-divider'
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className={`text-xs font-mono font-bold ${isToday ? 'text-[#FF6B4A]' : 'text-muted'}`}>
-                    {dayNum < 10 ? `0${dayNum}` : dayNum}
+                  <span className={`text-xs tabular-nums font-semibold ${isToday ? 'text-accent' : 'text-muted'}`}>
+                    {dayNum}
                   </span>
                   {(dayMeetings.length > 0 || dayTasks.length > 0) && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B4A]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent" />
                   )}
                 </div>
 
@@ -164,17 +164,19 @@ export default function Calendar() {
                     <Link
                       key={m.id}
                       to={`/meetings/${m.id}`}
-                      className="block text-[10px] font-mono font-medium bg-[#FF6B4A]/10 text-[#FF6B4A] hover:bg-[#FF6B4A]/20 border border-[#FF6B4A]/20 rounded px-1.5 py-0.5 truncate transition-colors"
+                      className="flex items-center gap-1 text-2xs font-medium bg-info/10 text-info hover:bg-info/20 rounded px-1.5 py-0.5 truncate transition-colors"
+                      title={`Meeting: ${m.title}`}
                     >
-                      🎥 {m.title}
+                      <Video size={10} className="shrink-0" aria-hidden /> <span className="truncate">{m.title}</span>
                     </Link>
                   ))}
                   {dayTasks.map(t => (
                     <div
                       key={t.id}
-                      className="text-[10px] font-mono font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded px-1.5 py-0.5 truncate"
+                      className="flex items-center gap-1 text-2xs font-medium bg-surface-2 text-main rounded px-1.5 py-0.5 truncate"
+                      title={`Task due: ${t.title}`}
                     >
-                      ✓ {t.title}
+                      <CheckSquare size={10} className="shrink-0 text-muted" aria-hidden /> <span className="truncate">{t.title}</span>
                     </div>
                   ))}
                 </div>

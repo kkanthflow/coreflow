@@ -42,12 +42,19 @@ export default function SecuritySettings() {
     if (/[0-9]/.test(pass)) score += 1;
     if (/[^A-Za-z0-9]/.test(pass)) score += 1;
 
-    if (score <= 1) return { score: 1, label: 'Weak', color: 'bg-red-500' };
-    if (score === 2 || score === 3) return { score: 2, label: 'Medium', color: 'bg-amber-500' };
-    return { score: 3, label: 'Strong', color: 'bg-emerald-500' };
+    if (score <= 1) return { score: 1, label: 'Weak', color: 'bg-danger' };
+    if (score === 2 || score === 3) return { score: 2, label: 'Medium', color: 'bg-warning' };
+    return { score: 3, label: 'Strong', color: 'bg-success' };
   };
 
   const strength = getPasswordStrength(newPassword);
+
+  // Accounts created with Google have no password, so email sign-in fails until they set one here.
+  // (A reset email doesn't help them: there is nothing to reset.)
+  const providers: string[] =
+    (user?.app_metadata?.providers as string[] | undefined) ||
+    (user?.identities || []).map((i) => i.provider);
+  const signsInWithGoogleOnly = providers.length > 0 && !providers.includes('email');
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,7 +71,11 @@ export default function SecuritySettings() {
     try {
       const { error } = await supabase.auth.updateUser({ password: newPassword });
       if (error) throw error;
-      toast.success('Account password updated successfully');
+      toast.success(
+        signsInWithGoogleOnly
+          ? 'Password set. You can now also sign in with your email and this password.'
+          : 'Password updated.'
+      );
       setNewPassword('');
       setConfirmPassword('');
     } catch (err: any) {
@@ -115,16 +126,26 @@ export default function SecuritySettings() {
       {/* ── Change Password ── */}
       <SettingsSection
         label="SECURITY & PRIVACY"
-        description="Update your account sign-in password managed by Supabase authentication."
+        description={
+          signsInWithGoogleOnly
+            ? 'Set a password so you can also sign in with your email address.'
+            : 'Change the password you use to sign in with your email address.'
+        }
       >
         <div className="p-4 sm:p-5">
+          {signsInWithGoogleOnly && (
+            <p role="note" className="mb-4 max-w-md rounded-lg border border-line bg-surface-2 px-3.5 py-2.5 text-sm text-main">
+              You sign in with Google, so this account doesn’t have a password yet. Set one below to also sign in
+              with <strong className="font-semibold break-all">{user?.email}</strong> and a password. Google sign-in keeps working.
+            </p>
+          )}
           <form onSubmit={handleChangePassword} className="space-y-4 max-w-md">
             <div>
-              <label className="text-xs font-semibold text-text block mb-1.5">
+              <label htmlFor="securitysettings-new-password" className="text-xs font-semibold text-text block mb-1.5">
                 New Password
               </label>
               <div className="relative">
-                <input
+                <input id="securitysettings-new-password"
                   type={showPassword ? 'text' : 'password'}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
@@ -149,7 +170,7 @@ export default function SecuritySettings() {
                       style={{ width: `${(strength.score / 3) * 100}%` }}
                     />
                   </div>
-                  <span className="text-[10px] font-mono text-muted">
+                  <span className="text-2xs tabular-nums text-muted">
                     Strength: <strong className="text-text">{strength.label}</strong>
                   </span>
                 </div>
@@ -157,10 +178,10 @@ export default function SecuritySettings() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-text block mb-1.5">
+              <label htmlFor="securitysettings-confirm-new-password" className="text-xs font-semibold text-text block mb-1.5">
                 Confirm New Password
               </label>
-              <input
+              <input id="securitysettings-confirm-new-password"
                 type={showPassword ? 'text' : 'password'}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
@@ -172,9 +193,9 @@ export default function SecuritySettings() {
             <button
               type="submit"
               disabled={passwordUpdating || !newPassword || !confirmPassword}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-accent hover:bg-accent/90 disabled:opacity-50 text-white text-[11px] font-semibold transition-colors cursor-pointer"
+              className="btn btn-primary btn-sm"
             >
-              {passwordUpdating ? 'Updating Password...' : 'Save New Password'}
+              {passwordUpdating ? 'Saving…' : signsInWithGoogleOnly ? 'Set password' : 'Save new password'}
             </button>
           </form>
         </div>
@@ -191,7 +212,7 @@ export default function SecuritySettings() {
           description="Protect account access with 6-digit one-time passcodes generated on your mobile device."
         >
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-1 text-[11px] font-mono font-semibold rounded-xl bg-surface-2 border border-line text-muted flex items-center gap-1.5">
+            <span className="px-2.5 py-1 text-2xs tabular-nums font-semibold rounded-xl bg-surface-2 border border-line text-muted flex items-center gap-1.5">
               <Clock size={12} />
               <span>Coming Soon</span>
             </span>
@@ -216,11 +237,11 @@ export default function SecuritySettings() {
                   <span className="text-xs font-semibold text-text">
                     {currentDevice.browser} on {currentDevice.os}
                   </span>
-                  <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  <span className="px-1.5 py-0.5 rounded text-2xs tabular-nums font-semibold bg-success/10 text-success border border-success/20">
                     This Device
                   </span>
                 </div>
-                <div className="text-[11px] font-mono text-muted mt-0.5">
+                <div className="text-2xs tabular-nums text-muted mt-0.5">
                   Authenticated session · Active now
                 </div>
               </div>

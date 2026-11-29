@@ -36,7 +36,7 @@ export default function Select({
         onChange={onChange}
         disabled={disabled}
         className={`
-          w-full appearance-none rounded-xl bg-surface-2 border text-text font-medium cursor-pointer transition-colors
+ w-full appearance-none rounded-xl bg-surface-2 border text-text font-medium cursor-pointer transition-colors
           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-accent
           ${isSm ? 'pl-2.5 pr-8 py-1.5 text-xs' : 'pl-3.5 pr-9 py-2 text-xs sm:text-sm'}
           ${error ? 'border-danger focus-visible:ring-danger/30' : 'border-line'}

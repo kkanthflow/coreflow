@@ -67,8 +67,8 @@ export async function openRazorpaySubscriptionCheckout(options: OpenRazorpayOpti
       app: 'auvryn',
     },
     theme: {
-      color: options.themeColor || '#FF6B4A',
-      backdrop_color: 'rgba(10, 10, 15, 0.85)',
+      color: options.themeColor || '#5D866C',
+      backdrop_color: 'rgba(16, 20, 18, 0.85)',
     },
     modal: {
       backdropclose: false,
@@ -177,8 +177,8 @@ export async function openRazorpayStandardCheckout(options: OpenRazorpayStandard
       contact: options.userPhone || '',
     },
     theme: {
-      color: options.themeColor || '#FF6B4A',
-      backdrop_color: 'rgba(10, 10, 15, 0.85)',
+      color: options.themeColor || '#5D866C',
+      backdrop_color: 'rgba(16, 20, 18, 0.85)',
     },
     modal: {
       backdropclose: false,

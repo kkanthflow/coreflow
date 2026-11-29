@@ -14,6 +14,7 @@ import ConfirmModal from '../components/ConfirmModal';
 import {
   PageHeader, MetricStrip, EmptyState, SkeletonRow, type MetricItem
 } from '../components/ui/ObsidianPrimitives';
+import { fmtDate } from '../lib/dates';
 
 interface LeadershipMember {
   id: string;
@@ -425,7 +426,7 @@ export default function LeadershipTeam() {
   // Metric strip cards
   const metricItems: MetricItem[] = [
     { label: 'CO-OWNERS & FOUNDERS', value: owners.length, isOrange: true },
-    { label: 'LEADERSHIP EXECUTIVES', value: leadership.length },
+    { label: 'Executives', value: leadership.length },
     { label: 'ACTIVE DEPARTMENTS', value: telemetry.departmentsCount },
     { label: 'TOTAL EMPLOYEES', value: telemetry.employeesCount },
     { label: 'OPEN INITIATIVES', value: telemetry.projectsCount },
@@ -436,9 +437,9 @@ export default function LeadershipTeam() {
     <div className="flex-1 space-y-6 pb-12 font-sans select-none text-muted">
       {/* ── Page Header ── */}
       <PageHeader
-        title="Leadership & Ownership Governance"
-        description="Multi-Founder architecture, equal-authority Co-Owners, executive designations, and department visibility controls."
-        badge={isOwner ? 'ORGANIZATION OWNER' : 'LEADERSHIP SUITE'}
+        title="Leadership & members"
+        description="Owners, leadership roles and which departments each leader can see."
+        badge={isOwner ? 'ORGANIZATION OWNER' : 'Leadership SUITE'}
         actions={
           <div className="flex items-center gap-2">
             <button
@@ -453,20 +454,20 @@ export default function LeadershipTeam() {
             {isOwner && (
               <button
                 onClick={() => setIsOwnerModalOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-semibold transition-all cursor-pointer shadow-xs"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-warning/10 hover:bg-warning/20 text-warning border border-warning/30 text-xs font-semibold transition-all cursor-pointer shadow-xs"
               >
                 <Crown size={13} />
-                <span>Appoint Co-Owner</span>
+                <span>Appoint co-owner</span>
               </button>
             )}
 
             {(isOwner || canManageLeadership) && (
               <button
                 onClick={handleOpenNewLeader}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent/90 text-white text-xs font-semibold transition-all shadow-xs cursor-pointer"
+                className="btn btn-primary btn-sm"
               >
                 <Plus size={13} />
-                <span>Appoint Leadership Member</span>
+                <span>Appoint a leader</span>
               </button>
             )}
           </div>
@@ -481,37 +482,37 @@ export default function LeadershipTeam() {
         <button
           onClick={() => setActiveTab('dashboard')}
           className={`flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-            activeTab === 'dashboard'
+ activeTab === 'dashboard'
               ? 'bg-surface text-main shadow-xs border border-divider'
               : 'text-muted hover:text-main'
           }`}
         >
           <Award size={13} />
-          <span>Leadership Dashboard</span>
+          <span>Overview</span>
         </button>
 
         <button
           onClick={() => setActiveTab('directory')}
           className={`flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-            activeTab === 'directory'
+ activeTab === 'directory'
               ? 'bg-surface text-main shadow-xs border border-divider'
               : 'text-muted hover:text-main'
           }`}
         >
           <Users size={13} />
-          <span>Executive Directory ({leadership.length})</span>
+          <span>Leadership directory ({leadership.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('ownership')}
           className={`flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-            activeTab === 'ownership'
+ activeTab === 'ownership'
               ? 'bg-surface text-main shadow-xs border border-divider'
               : 'text-muted hover:text-main'
           }`}
         >
-          <Crown size={13} className="text-amber-400" />
-          <span>Multi-Owner Governance ({owners.length})</span>
+          <Crown size={13} className="text-warning" />
+          <span>Owners ({owners.length})</span>
         </button>
       </div>
 
@@ -524,11 +525,11 @@ export default function LeadershipTeam() {
           <div className="bg-card-bg border border-divider rounded-xl p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-divider pb-3">
               <div className="flex items-center gap-2">
-                <Crown size={16} className="text-amber-400" />
-                <h2 className="text-sm font-bold text-main">Organization Ownership & Founding Board</h2>
+                <Crown size={16} className="text-warning" />
+                <h2 className="text-sm font-semibold text-main">Owners</h2>
               </div>
-              <span className="text-[11px] font-mono text-muted">
-                Equal Executive Authority Across All Workspaces
+              <span className="text-2xs tabular-nums text-muted">
+                Owners have equal authority across all departments
               </span>
             </div>
 
@@ -536,23 +537,23 @@ export default function LeadershipTeam() {
               {owners.map(owner => (
                 <div
                   key={owner.id}
-                  className="bg-surface-2/60 border border-divider rounded-xl p-3.5 flex items-start gap-3 hover:border-amber-500/30 transition-all"
+                  className="bg-surface-2/60 border border-divider rounded-xl p-3.5 flex items-start gap-3 hover:border-warning/30 transition-all"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-sm shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-warning/10 border border-warning/20 text-warning flex items-center justify-center font-semibold text-sm shrink-0">
                     {owner.user?.full_name?.charAt(0).toUpperCase() || 'O'}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-bold text-main truncate">
+                      <span className="text-xs font-semibold text-main truncate">
                         {owner.user?.full_name || 'Owner'}
                       </span>
-                      <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 shrink-0">
-                        OWNER
+                      <span className="px-1.5 py-0.5 rounded text-2xs tabular-nums font-semibold bg-warning/10 text-warning border border-warning/20 shrink-0">
+                        Owner
                       </span>
                     </div>
-                    <p className="text-[11px] text-muted font-mono truncate">{owner.user?.email}</p>
-                    <p className="text-[10px] text-muted/70 mt-1">
-                      Appointed {new Date(owner.appointed_at).toLocaleDateString()}
+                    <p className="text-2xs text-muted tabular-nums truncate">{owner.user?.email}</p>
+                    <p className="text-2xs text-faint mt-1">
+                      {owner.appointed_at ? `Appointed ${fmtDate(owner.appointed_at)}` : 'Appointment date not recorded'}
                     </p>
                   </div>
                 </div>
@@ -565,33 +566,43 @@ export default function LeadershipTeam() {
             <div className="flex items-center justify-between border-b border-divider pb-3">
               <div className="flex items-center gap-2">
                 <Building2 size={16} className="text-accent" />
-                <h2 className="text-sm font-bold text-main">Department Workload & Operational Capacity</h2>
+                <h2 className="text-sm font-semibold text-main">Workload by department</h2>
               </div>
-              <span className="text-[11px] font-mono text-muted">Real-time cross-department telemetry</span>
+              <span className="text-2xs text-muted">Members and open tasks per department</span>
             </div>
 
             {telemetry.deptWorkload.length === 0 ? (
               <p className="text-xs text-muted py-4">No active departments configured yet.</p>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-                {telemetry.deptWorkload.map(dw => (
+                {telemetry.deptWorkload.map(dw => {
+                  // Bars compare departments with each other: the busiest is full, an empty one is empty.
+                  // (They had a 10% minimum, so departments with no tasks looked busy.)
+                  const maxTasks = Math.max(0, ...telemetry.deptWorkload.map((d) => d.tasksCount));
+                  const pct = maxTasks > 0 ? Math.round((dw.tasksCount / maxTasks) * 100) : 0;
+                  return (
                   <div key={dw.id} className="bg-surface-2/40 border border-divider rounded-xl p-3.5 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-main truncate">{dw.name}</span>
-                      <span className="text-[10px] font-mono text-muted">{dw.membersCount} members</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-main truncate">{dw.name}</span>
+                      <span className="text-2xs tabular-nums text-muted shrink-0">{dw.membersCount === 1 ? '1 member' : `${dw.membersCount} members`}</span>
                     </div>
-                    <div className="flex items-center justify-between text-[11px] text-muted">
-                      <span>Assigned Tasks</span>
-                      <span className="font-mono font-bold text-main">{dw.tasksCount}</span>
+                    <div className="flex items-center justify-between text-2xs text-muted">
+                      <span>Open tasks</span>
+                      <span className="tabular-nums font-semibold text-main">{dw.tasksCount}</span>
                     </div>
-                    <div className="w-full h-1.5 bg-surface-2 rounded-full overflow-hidden border border-divider">
-                      <div
-                        className="h-full bg-accent rounded-full"
-                        style={{ width: `${Math.min(100, Math.max(10, dw.tasksCount * 12))}%` }}
-                      />
+                    <div
+                      role="meter"
+                      aria-label={`${dw.name}: ${dw.tasksCount} open tasks`}
+                      aria-valuemin={0}
+                      aria-valuemax={maxTasks}
+                      aria-valuenow={dw.tasksCount}
+                      className="w-full h-1.5 bg-surface-3 rounded-full overflow-hidden"
+                    >
+                      <div className="h-full bg-ember rounded-full transition-[width] duration-300" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
@@ -607,7 +618,7 @@ export default function LeadershipTeam() {
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-card-bg border border-divider p-3 rounded-xl">
             <div className="relative flex-1 w-full sm:max-w-xs">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-              <input
+              <input aria-label="Search leaders by name, email, designation"
                 type="text"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
@@ -626,8 +637,8 @@ export default function LeadershipTeam() {
                 <button
                   key={f.id}
                   onClick={() => setDesignationFilter(f.id)}
-                  className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                    designationFilter === f.id
+                  className={`px-2.5 py-1 text-2xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+ designationFilter === f.id
                       ? 'bg-accent/20 text-accent border border-accent/30'
                       : 'text-muted hover:text-main hover:bg-surface-2'
                   }`}
@@ -647,7 +658,7 @@ export default function LeadershipTeam() {
             </div>
           ) : filteredLeadership.length === 0 ? (
             <EmptyState
-              icon={<Award size={32} className="text-muted/60" />}
+              icon={Award}
               title="No leadership appointments found"
               description="Appoint organizational leaders, Founders, CEOs, MDs, or Department Heads with designated workspace privileges."
             />
@@ -662,21 +673,21 @@ export default function LeadershipTeam() {
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-accent-soft border border-accent/20 text-accent flex items-center justify-center font-bold text-sm shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-accent-soft border border-accent/20 text-accent flex items-center justify-center font-semibold text-sm shrink-0">
                           {leader.user?.full_name?.charAt(0).toUpperCase() || 'L'}
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <span className="text-xs font-bold text-main truncate">
+                            <span className="text-xs font-semibold text-main truncate">
                               {leader.user?.full_name || 'Executive'}
                             </span>
                             {isAlsoOwner && (
-                              <span className="px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                                OWNER
+                              <span className="px-1.5 py-0.2 rounded text-2xs tabular-nums font-semibold bg-warning/10 text-warning border border-warning/20">
+                                Owner
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-muted font-mono truncate">{leader.user?.email}</p>
+                          <p className="text-2xs text-muted tabular-nums truncate">{leader.user?.email}</p>
                         </div>
                       </div>
 
@@ -691,7 +702,7 @@ export default function LeadershipTeam() {
                           </button>
                           <button
                             onClick={() => setDeleteLeaderId(leader.id)}
-                            className="p-1 rounded text-muted hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                            className="p-1 rounded text-muted hover:text-danger hover:bg-danger/10 transition-colors cursor-pointer"
                             title="Remove Leadership Appointment"
                           >
                             <Trash2 size={13} />
@@ -703,24 +714,24 @@ export default function LeadershipTeam() {
                     {/* Designation Badge */}
                     <div className="pt-2 border-t border-divider">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono uppercase tracking-wider text-muted">
+                        <span className="text-2xs text-muted">
                           Designation
                         </span>
-                        <span className="text-xs font-bold text-accent">
+                        <span className="text-xs font-semibold text-accent">
                           {leader.designation}
                         </span>
                       </div>
 
                       {leader.department && (
-                        <div className="flex items-center justify-between mt-1.5 text-[11px]">
+                        <div className="flex items-center justify-between mt-1.5 text-2xs">
                           <span className="text-muted">Assigned Department</span>
                           <span className="text-main font-medium">{leader.department.name}</span>
                         </div>
                       )}
 
-                      <div className="flex items-center justify-between mt-1.5 text-[11px]">
+                      <div className="flex items-center justify-between mt-1.5 text-2xs">
                         <span className="text-muted">Workspace Visibility</span>
-                        <span className="font-mono text-[10px] uppercase font-bold text-emerald-400">
+                        <span className="text-2xs font-medium text-success">
                           {leader.visibility_level.replace('_', ' ')}
                         </span>
                       </div>
@@ -729,17 +740,17 @@ export default function LeadershipTeam() {
                     {/* Capabilities Tags */}
                     <div className="flex items-center gap-1 flex-wrap pt-2 border-t border-divider">
                       {leader.can_manage_departments && (
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                        <span className="px-1.5 py-0.5 rounded text-2xs tabular-nums font-medium bg-info/10 text-info border border-info/20">
                           Dept Management
                         </span>
                       )}
                       {leader.can_manage_leadership && (
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-medium bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                        <span className="px-1.5 py-0.5 rounded text-2xs tabular-nums font-medium bg-ledger/10 text-ledger border border-ledger/20">
                           Leadership Admin
                         </span>
                       )}
                       {leader.can_manage_announcements && (
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-medium bg-surface-2 text-muted border border-divider">
+                        <span className="px-1.5 py-0.5 rounded text-2xs tabular-nums font-medium bg-surface-2 text-muted border border-divider">
                           Announcements
                         </span>
                       )}
@@ -760,8 +771,8 @@ export default function LeadershipTeam() {
           <div className="bg-card-bg border border-divider rounded-xl p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-divider pb-4">
               <div>
-                <h2 className="text-sm font-bold text-main flex items-center gap-2">
-                  <Crown size={16} className="text-amber-400" />
+                <h2 className="text-sm font-semibold text-main flex items-center gap-2">
+                  <Crown size={16} className="text-muted" />
                   <span>Equal-Authority Organization Owners</span>
                 </h2>
                 <p className="text-xs text-muted mt-0.5">
@@ -772,10 +783,10 @@ export default function LeadershipTeam() {
               {isOwner && (
                 <button
                   onClick={() => setIsOwnerModalOpen(true)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-semibold transition-all cursor-pointer shadow-xs shrink-0"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-warning/10 hover:bg-warning/20 text-warning border border-warning/30 text-xs font-semibold transition-all cursor-pointer shadow-xs shrink-0"
                 >
                   <Plus size={13} />
-                  <span>Appoint Co-Owner</span>
+                  <span>Appoint co-owner</span>
                 </button>
               )}
             </div>
@@ -788,27 +799,27 @@ export default function LeadershipTeam() {
                 return (
                   <div key={owner.id} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3.5">
-                      <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-sm shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-warning/10 border border-warning/20 text-warning flex items-center justify-center font-semibold text-sm shrink-0">
                         {owner.user?.full_name?.charAt(0).toUpperCase() || 'O'}
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-main">{owner.user?.full_name}</span>
+                          <span className="text-xs font-semibold text-main">{owner.user?.full_name}</span>
                           {isSelf && (
-                            <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-accent/10 text-accent border border-accent/20">
+                            <span className="px-1.5 py-0.5 rounded text-2xs tabular-nums font-semibold bg-accent/10 text-accent border border-accent/20">
                               YOU
                             </span>
                           )}
-                          <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                            ACTIVE OWNER
+                          <span className="px-1.5 py-0.5 rounded text-2xs tabular-nums font-semibold bg-success/10 text-success border border-success/20">
+                            Active owner
                           </span>
                         </div>
-                        <div className="text-[11px] text-muted font-mono mt-0.5">
-                          {owner.user?.email} · Appointed {new Date(owner.appointed_at).toLocaleDateString()}
+                        <div className="text-2xs text-muted tabular-nums mt-0.5">
+                          {owner.user?.email} · {owner.appointed_at ? `Appointed ${fmtDate(owner.appointed_at)}` : 'Appointment date not recorded'}
                           {owner.appointer && ` by ${owner.appointer.full_name}`}
                         </div>
                         {owner.notes && (
-                          <p className="text-[11px] text-muted/70 mt-1 italic">"{owner.notes}"</p>
+                          <p className="text-2xs text-faint mt-1 italic">"{owner.notes}"</p>
                         )}
                       </div>
                     </div>
@@ -817,15 +828,15 @@ export default function LeadershipTeam() {
                       {canRemove && !isSelf && (
                         <button
                           onClick={() => setDemotingOwner(owner)}
-                          className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-red-400 hover:bg-red-500/10 border border-red-500/20 rounded-md transition-colors cursor-pointer"
+                          className="flex items-center gap-1.5 px-2.5 py-1 text-2xs font-semibold text-danger hover:bg-danger/10 border border-danger/20 rounded-md transition-colors cursor-pointer"
                         >
                           <ShieldAlert size={12} />
                           <span>Demote Owner</span>
                         </button>
                       )}
                       {owners.length <= 1 && (
-                        <span className="text-[10px] font-mono text-muted/60 bg-surface-2 px-2 py-0.5 rounded border border-divider">
-                          SOLE OWNER (PROTECTED)
+                        <span className="text-2xs tabular-nums text-faint bg-surface-2 px-2 py-0.5 rounded border border-divider">
+                          Sole owner (protected)
                         </span>
                       )}
                     </div>
@@ -842,7 +853,7 @@ export default function LeadershipTeam() {
       {/* ═══════════════════════════════════════════════════════════════════════════ */}
       <AnimatePresence>
         {isLeaderModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/65 backdrop-blur-xs">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -850,9 +861,9 @@ export default function LeadershipTeam() {
               className="bg-card-bg border border-divider rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl"
             >
               <div className="flex items-center justify-between px-5 py-4 border-b border-divider">
-                <h3 className="text-sm font-bold text-main flex items-center gap-2">
-                  <Award size={16} className="text-accent" />
-                  <span>{editingLeader ? 'Edit Leadership Appointment' : 'Appoint Leadership Member'}</span>
+                <h3 className="text-sm font-semibold text-main flex items-center gap-2">
+                  <Award size={16} className="text-muted" />
+                  <span>{editingLeader ? 'Edit Leadership Appointment' : 'Appoint a leader'}</span>
                 </h3>
                 <button
                   onClick={() => setIsLeaderModalOpen(false)}
@@ -865,10 +876,10 @@ export default function LeadershipTeam() {
               <form onSubmit={handleSaveLeader} className="p-5 space-y-4">
                 {/* Member selection */}
                 <div>
-                  <label className="block text-[11px] font-mono text-muted uppercase tracking-wider mb-1">
+                  <label htmlFor="leadershipteam-select-organization-member" className="block text-2xs text-muted mb-1">
                     Select Organization Member
                   </label>
-                  <select
+                  <select id="leadershipteam-select-organization-member"
                     disabled={!!editingLeader}
                     value={selectedUserId}
                     onChange={e => setSelectedUserId(e.target.value)}
@@ -885,10 +896,10 @@ export default function LeadershipTeam() {
                 {/* Designation selection */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-mono text-muted uppercase tracking-wider mb-1">
+                    <label htmlFor="leadershipteam-designation" className="block text-2xs text-muted mb-1">
                       Designation
                     </label>
-                    <select
+                    <select id="leadershipteam-designation"
                       value={designation}
                       onChange={e => setDesignation(e.target.value)}
                       className="w-full bg-surface-2 border border-divider rounded-lg px-3 py-2 text-xs text-main focus:outline-none focus:border-accent"
@@ -902,10 +913,10 @@ export default function LeadershipTeam() {
 
                   {designation === 'Custom' && (
                     <div>
-                      <label className="block text-[11px] font-mono text-muted uppercase tracking-wider mb-1">
+                      <label htmlFor="leadershipteam-custom-title" className="block text-2xs text-muted mb-1">
                         Custom Title
                       </label>
-                      <input
+                      <input id="leadershipteam-custom-title"
                         type="text"
                         value={customDesignation}
                         onChange={e => setCustomDesignation(e.target.value)}
@@ -916,10 +927,10 @@ export default function LeadershipTeam() {
                   )}
 
                   <div>
-                    <label className="block text-[11px] font-mono text-muted uppercase tracking-wider mb-1">
+                    <label htmlFor="leadershipteam-department-optional" className="block text-2xs text-muted mb-1">
                       Department (Optional)
                     </label>
-                    <select
+                    <select id="leadershipteam-department-optional"
                       value={selectedDeptId}
                       onChange={e => setSelectedDeptId(e.target.value)}
                       className="w-full bg-surface-2 border border-divider rounded-lg px-3 py-2 text-xs text-main focus:outline-none focus:border-accent"
@@ -934,10 +945,10 @@ export default function LeadershipTeam() {
 
                 {/* Visibility level */}
                 <div>
-                  <label className="block text-[11px] font-mono text-muted uppercase tracking-wider mb-1">
+                  <label htmlFor="leadershipteam-workspace-visibility-level" className="block text-2xs text-muted mb-1">
                     Workspace Visibility Level
                   </label>
-                  <select
+                  <select id="leadershipteam-workspace-visibility-level"
                     value={visibilityLevel}
                     onChange={e => setVisibilityLevel(e.target.value)}
                     className="w-full bg-surface-2 border border-divider rounded-lg px-3 py-2 text-xs text-main focus:outline-none focus:border-accent"
@@ -953,7 +964,7 @@ export default function LeadershipTeam() {
 
                 {/* Privileges */}
                 <div className="space-y-2 pt-2 border-t border-divider">
-                  <span className="block text-[11px] font-mono text-muted uppercase tracking-wider">
+                  <span className="block text-2xs text-muted">
                     Executive Privileges
                   </span>
                   <label className="flex items-center gap-2 text-xs text-main cursor-pointer">
@@ -987,10 +998,10 @@ export default function LeadershipTeam() {
 
                 {/* Notes */}
                 <div>
-                  <label className="block text-[11px] font-mono text-muted uppercase tracking-wider mb-1">
+                  <label htmlFor="leadershipteam-appointment-notes-optional" className="block text-2xs text-muted mb-1">
                     Appointment Notes (Optional)
                   </label>
-                  <input
+                  <input id="leadershipteam-appointment-notes-optional"
                     type="text"
                     value={notes}
                     onChange={e => setNotes(e.target.value)}
@@ -1010,7 +1021,7 @@ export default function LeadershipTeam() {
                   <button
                     type="submit"
                     disabled={savingLeader}
-                    className="px-4 py-1.5 rounded-lg bg-accent hover:bg-accent/90 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer shadow-xs"
+                    className="btn btn-primary btn-sm"
                   >
                     {savingLeader ? 'Saving...' : 'Save Appointment'}
                   </button>
@@ -1026,16 +1037,16 @@ export default function LeadershipTeam() {
       {/* ═══════════════════════════════════════════════════════════════════════════ */}
       <AnimatePresence>
         {isOwnerModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/65 backdrop-blur-xs">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-card-bg border border-amber-500/30 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl"
+              className="bg-card-bg border border-warning/30 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl"
             >
-              <div className="flex items-center justify-between px-5 py-4 border-b border-divider bg-amber-500/5">
-                <h3 className="text-sm font-bold text-main flex items-center gap-2">
-                  <Crown size={16} className="text-amber-400" />
+              <div className="flex items-center justify-between px-5 py-4 border-b border-divider bg-warning/5">
+                <h3 className="text-sm font-semibold text-main flex items-center gap-2">
+                  <Crown size={16} className="text-muted" />
                   <span>Appoint Organization Co-Owner</span>
                 </h3>
                 <button
@@ -1047,21 +1058,21 @@ export default function LeadershipTeam() {
               </div>
 
               <form onSubmit={handleAppointOwner} className="p-5 space-y-4">
-                <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 text-xs text-amber-300">
+                <div className="bg-warning/10 border border-warning/20 rounded-xl p-3 text-xs text-warning">
                   <p className="font-semibold flex items-center gap-1.5">
                     <AlertTriangle size={13} />
                     <span>Equal Organizational Authority</span>
                   </p>
-                  <p className="text-[11px] text-amber-300/80 mt-1">
+                  <p className="text-2xs text-warning/80 mt-1">
                     All Owners possess identical root management permissions: full department workspace access, employee governance, billing authority, and leadership appointment rights.
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-mono text-muted uppercase tracking-wider mb-1">
+                  <label htmlFor="leadershipteam-select-member-to-appoint-as-owne" className="block text-2xs text-muted mb-1">
                     Select Member to Appoint as Owner
                   </label>
-                  <select
+                  <select id="leadershipteam-select-member-to-appoint-as-owne"
                     value={ownerTargetUserId}
                     onChange={e => setOwnerTargetUserId(e.target.value)}
                     required
@@ -1079,10 +1090,10 @@ export default function LeadershipTeam() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-mono text-muted uppercase tracking-wider mb-1">
+                  <label htmlFor="leadershipteam-appointment-reason-notes" className="block text-2xs text-muted mb-1">
                     Appointment Reason / Notes
                   </label>
-                  <input
+                  <input id="leadershipteam-appointment-reason-notes"
                     type="text"
                     value={ownerNotes}
                     onChange={e => setOwnerNotes(e.target.value)}
@@ -1102,7 +1113,7 @@ export default function LeadershipTeam() {
                   <button
                     type="submit"
                     disabled={savingOwner || !ownerTargetUserId}
-                    className="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-black text-xs font-bold cursor-pointer shadow-xs"
+                    className="px-4 py-1.5 rounded-lg bg-warning hover:bg-warning/90 disabled:opacity-50 text-black text-xs font-semibold cursor-pointer shadow-xs"
                   >
                     {savingOwner ? 'Appointing...' : 'Confirm Co-Owner Appointment'}
                   </button>
@@ -1118,15 +1129,15 @@ export default function LeadershipTeam() {
       {/* ═══════════════════════════════════════════════════════════════════════════ */}
       <AnimatePresence>
         {demotingOwner && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/65 backdrop-blur-xs">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-card-bg border border-red-500/30 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl"
+              className="bg-card-bg border border-danger/30 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl"
             >
-              <div className="flex items-center justify-between px-5 py-4 border-b border-divider bg-red-500/5">
-                <h3 className="text-sm font-bold text-red-400 flex items-center gap-2">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-divider bg-danger/5">
+                <h3 className="text-sm font-semibold text-danger flex items-center gap-2">
                   <ShieldAlert size={16} />
                   <span>Demote Organization Owner</span>
                 </h3>
@@ -1144,10 +1155,10 @@ export default function LeadershipTeam() {
                 </p>
 
                 <div className="bg-surface-2 p-3 rounded-lg border border-divider">
-                  <label className="block text-[11px] font-mono text-muted uppercase tracking-wider mb-1">
+                  <label htmlFor="leadershipteam-assign-replacement-rbac-role" className="block text-2xs text-muted mb-1">
                     Assign Replacement RBAC Role
                   </label>
-                  <select
+                  <select id="leadershipteam-assign-replacement-rbac-role"
                     value={newRoleForDemoted}
                     onChange={e => setNewRoleForDemoted(e.target.value)}
                     className="w-full bg-surface border border-divider rounded px-2.5 py-1.5 text-xs text-main"
@@ -1169,7 +1180,7 @@ export default function LeadershipTeam() {
                   <button
                     onClick={handleConfirmRemoveOwner}
                     disabled={removingOwner}
-                    className="px-4 py-1.5 rounded-lg bg-red-500 hover:bg-red-400 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer shadow-xs"
+                    className="px-4 py-1.5 rounded-lg bg-danger hover:bg-danger/90 disabled:opacity-50 text-surface text-xs font-semibold cursor-pointer shadow-xs"
                   >
                     {removingOwner ? 'Demoting...' : 'Confirm Demotion'}
                   </button>
@@ -1183,12 +1194,12 @@ export default function LeadershipTeam() {
       {/* ── Confirm Delete Leadership Member ── */}
       <ConfirmModal
         isOpen={!!deleteLeaderId}
-        onClose={() => setDeleteLeaderId(null)}
+        onCancel={() => setDeleteLeaderId(null)}
         onConfirm={handleConfirmDeleteLeader}
         title="Remove Leadership Appointment"
         message="Are you sure you want to remove this member from the leadership team? Their general employee account and RBAC role will remain intact."
         confirmText="Remove"
-        variant="danger"
+        isDestructive={true}
       />
     </div>
   );

@@ -3,6 +3,6 @@ export const BRAND = {
   name: "Auvryn",
   tagline: "Unite. Evolve. Rise.",
   company: "Skavelon Technologies",
-  primaryColor: "#FF5A36",
-  accentColor: "#FF5A36",
+  primaryColor: "#5D866C",
+  accentColor: "#C2A68C",
 };

@@ -87,34 +87,34 @@ export function DiagnosticsOverlay() {
       {!isOpen ? (
         <button
           onClick={() => setIsOpen(true)}
-          className="bg-black/80 hover:bg-black backdrop-blur-md border border-divider text-main/80 hover:text-main px-3 py-1.5 rounded-full text-xs font-mono flex items-center gap-1.5 shadow-lg transition-all"
+          className="bg-black/80 hover:bg-black backdrop-blur-md border border-divider text-main/80 hover:text-main px-3 py-1.5 rounded-full text-xs tabular-nums flex items-center gap-1.5 shadow-lg transition-all"
         >
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
           WebRTC Stats
         </button>
       ) : (
-        <div className="bg-card-bg/95 backdrop-blur-xl border border-white/15 text-main p-4 rounded-2xl w-80 shadow-2xl font-mono text-xs animate-in fade-in zoom-in duration-200">
+        <div className="bg-card-bg/95 backdrop-blur-xl border border-white/15 text-main p-4 rounded-2xl w-80 shadow-2xl tabular-nums text-xs animate- zoom-in duration-200">
           <div className="flex items-center justify-between border-b border-divider pb-2 mb-3">
-            <span className="font-bold text-primary flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="font-semibold text-primary flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
               LiveKit Telemetry
             </span>
-            <button
+            <button aria-label="Close"
               onClick={() => setIsOpen(false)}
               className="text-muted hover:text-main transition-colors"
             >
-              ✕
+              <span aria-hidden>✕</span>
             </button>
           </div>
 
-          <div className="space-y-2 text-gray-300">
+          <div className="space-y-2 text-main">
             <div className="flex justify-between">
               <span className="text-muted">Resolution:</span>
-              <span className="text-emerald-400 font-semibold">{stats.resolution}</span>
+              <span className="text-success font-semibold">{stats.resolution}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted">Target FPS:</span>
-              <span className="text-emerald-400 font-semibold">{stats.fps} FPS</span>
+              <span className="text-success font-semibold">{stats.fps} FPS</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted">Pub Bitrate:</span>
@@ -126,15 +126,15 @@ export function DiagnosticsOverlay() {
             </div>
             <div className="flex justify-between">
               <span className="text-muted">Layer:</span>
-              <span className="text-purple-400 font-semibold">{stats.layer}</span>
+              <span className="text-ledger font-semibold">{stats.layer}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted">Track Priority:</span>
-              <span className="text-yellow-400 font-semibold">{stats.priority}</span>
+              <span className="text-warning font-semibold">{stats.priority}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted">Net Quality:</span>
-              <span className="text-emerald-400 font-semibold">{stats.connectionQuality}</span>
+              <span className="text-success font-semibold">{stats.connectionQuality}</span>
             </div>
           </div>
         </div>

@@ -77,39 +77,26 @@ export default function ProfileSettings() {
     const file = e.target.files?.[0];
     if (!file || !user?.id) return;
 
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error('Avatar file size must be less than 2MB');
+    if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) {
+      toast.error('Use a JPG, PNG, WebP or GIF image.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Images must be 5 MB or smaller.');
       return;
     }
 
     setUploadingAvatar(true);
     try {
-      const fileExt = file.name.split('.').pop();
-      const filePath = `avatars/${user.id}-${Date.now()}.${fileExt}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from('public-assets')
-        .upload(filePath, file, { upsert: true });
-
-      if (uploadError) {
-        // If storage bucket isn't configured, use a data URL as fallback preview
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          const base64Url = reader.result as string;
-          setAvatarUrl(base64Url);
-          handleFieldChange('avatarUrl', base64Url);
-          toast.success('Avatar preview updated');
-        };
-        reader.readAsDataURL(file);
-      } else {
-        const { data: publicUrlData } = supabase.storage
-          .from('public-assets')
-          .getPublicUrl(filePath);
-
-        setAvatarUrl(publicUrlData.publicUrl);
-        handleFieldChange('avatarUrl', publicUrlData.publicUrl);
-        toast.success('Avatar uploaded successfully');
-      }
+      // The avatars bucket only accepts files inside the uploader's own folder (storage RLS).
+      const ext = file.type.split('/')[1].replace('jpeg', 'jpg');
+      const filePath = `${user.id}/avatar-${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage.from('avatars').upload(filePath, file, { contentType: file.type });
+      if (uploadError) throw uploadError;
+      const { data: publicUrlData } = supabase.storage.from('avatars').getPublicUrl(filePath);
+      setAvatarUrl(publicUrlData.publicUrl);
+      handleFieldChange('avatarUrl', publicUrlData.publicUrl);
+      toast.success('Picture uploaded. Save to keep it.');
     } catch (err: any) {
       toast.error('Failed to upload avatar: ' + (err.message || 'Storage error'));
     } finally {
@@ -179,11 +166,11 @@ export default function ProfileSettings() {
         >
           <div className="flex items-center gap-3">
             <div className="relative group">
-              <div className="w-12 h-12 rounded-2xl bg-surface-2 border border-line flex items-center justify-center font-bold text-text overflow-hidden shrink-0">
+              <div className="w-12 h-12 rounded-2xl bg-surface-2 border border-line flex items-center justify-center font-semibold text-text overflow-hidden shrink-0">
                 {avatarUrl ? (
                   <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
                 ) : (
-                  <span className="text-sm font-mono">{userInitial}</span>
+                  <span className="text-sm tabular-nums">{userInitial}</span>
                 )}
               </div>
               {uploadingAvatar && (
@@ -193,7 +180,7 @@ export default function ProfileSettings() {
               )}
             </div>
 
-            <label className="px-3 py-1.5 rounded bg-surface hover:bg-surface-2 text-muted hover:text-text text-[11px] font-mono border border-line flex items-center gap-1.5 transition-colors cursor-pointer">
+            <label className="px-3 py-1.5 rounded bg-surface hover:bg-surface-2 text-muted hover:text-text text-2xs tabular-nums border border-line flex items-center gap-1.5 transition-colors cursor-pointer">
               <Upload size={12} />
               <span>{uploadingAvatar ? 'Uploading...' : 'Upload'}</span>
               <input
@@ -233,12 +220,12 @@ export default function ProfileSettings() {
           badge="Verified"
         >
           <div className="flex items-center gap-2">
-            <span className="text-xs font-mono text-muted bg-surface-2 px-3 py-1.5 rounded-xl border border-line">
+            <span className="text-xs tabular-nums text-muted bg-surface-2 px-3 py-1.5 rounded-xl border border-line">
               {user?.email || 'user@example.com'}
             </span>
             <span
               title="Managed by Supabase Auth credentials"
-              className="px-2 py-0.5 text-[10px] font-mono text-muted bg-surface-2 border border-line rounded"
+              className="px-2 py-0.5 text-2xs tabular-nums text-muted bg-surface-2 border border-line rounded"
             >
               Auth
             </span>
@@ -269,7 +256,7 @@ export default function ProfileSettings() {
           title="Workspace Role"
           description="Governs permissions, workflow approvals, and financial views."
         >
-          <span className="px-2.5 py-1 rounded-xl text-xs font-mono font-bold uppercase tracking-wider bg-accent-soft text-accent border border-accent/20">
+          <span className="px-2.5 py-1 rounded-xl text-xs font-medium uppercase tracking-wide bg-accent-soft text-accent border border-accent/20">
             {formatAccessRole(role)}
           </span>
         </SettingsRow>
@@ -311,13 +298,13 @@ export default function ProfileSettings() {
                   setIsDirtyLocal(true);
                 }}
                 className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
-                  freelancerType === 'independent'
+ freelancerType === 'independent'
                     ? 'border-accent bg-accent-soft'
                     : 'border-line bg-surface hover:bg-surface-2/60'
                 }`}
               >
                 <div className="font-semibold text-xs text-text mb-1">Independent Contractor</div>
-                <div className="text-[11px] text-muted">Direct client contracts, personal invoicing, independent management.</div>
+                <div className="text-2xs text-muted">Direct client contracts, personal invoicing, independent management.</div>
               </div>
 
               <div
@@ -326,13 +313,13 @@ export default function ProfileSettings() {
                   setIsDirtyLocal(true);
                 }}
                 className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
-                  freelancerType === 'organization'
+ freelancerType === 'organization'
                     ? 'border-accent bg-accent-soft'
                     : 'border-line bg-surface hover:bg-surface-2/60'
                 }`}
               >
                 <div className="font-semibold text-xs text-text mb-1">Agency / Org Assigned</div>
-                <div className="text-[11px] text-muted">Assigned into agency workspaces with deliverable-based permissions.</div>
+                <div className="text-2xs text-muted">Assigned into agency workspaces with deliverable-based permissions.</div>
               </div>
             </div>
           </div>
@@ -346,7 +333,7 @@ export default function ProfileSettings() {
             type="button"
             onClick={handleDiscard}
             disabled={saving}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface hover:bg-surface-2 text-muted hover:text-text text-[11px] font-mono border border-line transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface hover:bg-surface-2 text-muted hover:text-text text-2xs tabular-nums border border-line transition-colors cursor-pointer"
           >
             Discard
           </button>
@@ -354,9 +341,9 @@ export default function ProfileSettings() {
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-accent hover:bg-accent/90 text-white text-[11px] font-semibold transition-colors cursor-pointer"
+            className="btn btn-primary btn-sm"
           >
-            {saving ? 'Saving...' : 'Save Changes'}
+            {saving ? 'Saving...' : 'Save changes'}
           </button>
         </div>
       )}

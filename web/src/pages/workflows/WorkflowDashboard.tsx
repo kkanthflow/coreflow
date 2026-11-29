@@ -8,11 +8,13 @@ import {
   Search,
   Edit,
   History,
-  Sparkles,
-  Inbox
+  Sparkles
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useWorkspace } from '../../hooks/useWorkspace';
+import { MetricStrip } from '../../components/ui/ObsidianPrimitives';
+import { SectionError } from '../../components/ui/SectionError';
+import { toast } from '../../components/ui/Toast';
 import { supabase } from '../../lib/supabase';
 
 interface WorkflowItem {
@@ -85,7 +87,7 @@ export default function WorkflowDashboard() {
       setUsage(usageJson);
     } catch (err: any) {
       console.error('Workflow dashboard error:', err);
-      setError(err.message || 'Failed to load workflow automation telemetry.');
+      setError(err.message || 'Couldn’t load workflows.');
     } finally {
       setLoading(false);
     }
@@ -172,149 +174,99 @@ export default function WorkflowDashboard() {
   const totalExecutions = workflows.reduce((acc, curr) => acc + (curr.execution_count || 0), 0);
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 py-6 font-sans">
-      {/* ── Top Header & Actions ── */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-divider pb-5">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#FF6B4A]/10 border border-[#FF6B4A]/30 flex items-center justify-center text-[#FF6B4A]">
-              <Zap size={20} />
-            </div>
-            <div>
-              <h1 className="text-2xl font-extrabold text-main tracking-tight">Workflow Automations</h1>
-              <p className="text-xs text-muted mt-0.5">
-                Rule-based event triggers, task routing, deadlines, approvals & webhooks for {orgName ? `${orgName} Workspace` : 'Freelancer Workspace'}.
-              </p>
-            </div>
-          </div>
+    <div className="space-y-6">
+      {/* ── Header ── */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-semibold text-main tracking-tight">Workflows</h1>
+          <p className="text-sm text-muted mt-1 max-w-2xl">
+            Automations that react to events in {orgName || 'your workspace'}: route tasks, chase deadlines, request approvals.
+          </p>
         </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Quota Indicator Pill */}
-          {usage && (
-            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-card-bg border border-divider text-xs">
-              <span className="text-muted">Workflows:</span>
-              <span className="font-mono font-bold text-main">
-                {usage.current} / {usage.unlimited ? '∞ Unlimited' : usage.limit}
-              </span>
-              {!usage.unlimited && usage.remaining !== null && (
-                <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${usage.remaining > 0 ? 'bg-emerald-500/10 text-emerald-400' : 'bg-red-500/10 text-red-400 font-bold'}`}>
-                  {usage.remaining} remaining
-                </span>
-              )}
-            </div>
-          )}
-
-          <Link
-            to="/workflows/templates"
-            className="px-3.5 py-2 rounded-xl bg-card-bg hover:bg-hover border border-divider text-xs font-semibold text-main transition-colors flex items-center gap-1.5"
-          >
-            <Sparkles size={14} className="text-[#FF6B4A]" />
-            <span>Templates</span>
-          </Link>
-
-          <Link
-            to="/workflows/approvals"
-            className="px-3.5 py-2 rounded-xl bg-card-bg hover:bg-hover border border-divider text-xs font-semibold text-main transition-colors flex items-center gap-1.5"
-          >
-            <Inbox size={14} className="text-sky-400" />
-            <span>Approvals</span>
-          </Link>
-
-          <Link
-            to="/workflows/history"
-            className="px-3.5 py-2 rounded-xl bg-card-bg hover:bg-hover border border-divider text-xs font-semibold text-main transition-colors flex items-center gap-1.5"
-          >
-            <History size={14} />
-            <span>Execution Logs</span>
-          </Link>
-
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to="/workflows/approvals" className="btn btn-secondary btn-sm">Approvals</Link>
+          <Link to="/workflows/history" className="btn btn-secondary btn-sm">Run history</Link>
+          <Link to="/workflows/templates" className="btn btn-secondary btn-sm">Templates</Link>
           <button
+            type="button"
             onClick={() => {
               if (usage && !usage.allowed) {
-                alert(`Workflow quota reached (${usage.limit} max). Please upgrade at /pricing to add more workflows.`);
+                toast.warning(`Your plan allows ${usage.limit} workflows. Upgrade to add more.`, 'Workflow limit reached');
                 navigate('/pricing');
                 return;
               }
               navigate('/workflows/new');
             }}
-            className="px-4 py-2 rounded-xl bg-[#FF6B4A] hover:bg-[#FF552B] text-white text-xs font-bold transition-all shadow-[0_0_20px_rgba(255,107,74,0.3)] flex items-center gap-2"
+            className="btn btn-primary btn-sm"
           >
-            <Plus size={16} />
-            <span>Create Workflow</span>
+            <Plus size={14} aria-hidden />
+            New workflow
           </button>
         </div>
       </div>
 
-      {error && (
-        <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs">
-          {error}
-        </div>
+      {error ? (
+        <SectionError
+          title="Workflows couldn’t be loaded"
+          message="We couldn’t reach the workflow service. Your workflows are unaffected — try again in a moment."
+          onRetry={fetchWorkflowsAndUsage}
+        />
+      ) : (
+        <MetricStrip
+          metrics={[
+            { label: 'Workflows', value: workflows.length },
+            { label: 'Active', value: activeCount },
+            { label: 'Runs', value: totalExecutions },
+            {
+              label: 'Plan allowance',
+              value: usage ? (usage.unlimited ? 'Unlimited' : `${usage.current} of ${usage.limit}`) : '—',
+              indicator: usage && !usage.unlimited && usage.remaining !== null ? `${usage.remaining} remaining` : undefined,
+            },
+          ]}
+        />
       )}
-
-      {/* ── Key Metrics ── */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-4 rounded-2xl bg-card-bg border border-divider">
-          <span className="text-xs text-muted font-medium">Total Automations</span>
-          <p className="text-2xl font-extrabold text-main mt-1 font-mono">{workflows.length}</p>
-        </div>
-        <div className="p-4 rounded-2xl bg-card-bg border border-divider">
-          <span className="text-xs text-muted font-medium">Active & Armed</span>
-          <p className="text-2xl font-extrabold text-emerald-400 mt-1 font-mono">{activeCount}</p>
-        </div>
-        <div className="p-4 rounded-2xl bg-card-bg border border-divider">
-          <span className="text-xs text-muted font-medium">Executions Handled</span>
-          <p className="text-2xl font-extrabold text-sky-400 mt-1 font-mono">{totalExecutions}</p>
-        </div>
-        <div className="p-4 rounded-2xl bg-card-bg border border-divider">
-          <span className="text-xs text-muted font-medium">Plan Capacity</span>
-          <p className="text-2xl font-extrabold text-main mt-1 font-mono">
-            {usage?.unlimited ? 'Unlimited' : `${usage?.remaining ?? 0} Left`}
-          </p>
-        </div>
-      </div>
 
       {/* ── Search & Filter Bar ── */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-3 rounded-2xl bg-card-bg border border-divider">
         <div className="relative flex-1">
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
-          <input
+          <input aria-label="Search workflows by title, trigger, or actions"
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search workflows by title, trigger, or actions..."
-            className="w-full bg-hover/50 border border-divider rounded-xl pl-9 pr-4 py-2 text-xs text-main placeholder-muted focus:outline-none focus:border-[#FF6B4A]/50 transition-colors"
+            className="w-full bg-hover/50 border border-divider rounded-xl pl-9 pr-4 py-2 text-xs text-main placeholder-muted focus:outline-none focus:border-accent/50 transition-colors"
           />
         </div>
 
         <div className="flex items-center gap-2 overflow-x-auto">
           {/* Status filter */}
-          <select
+          <select aria-label="Filter by status"
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="bg-hover/50 border border-divider rounded-xl px-3 py-2 text-xs text-main focus:outline-none focus:border-[#FF6B4A]/50"
+            className="bg-hover/50 border border-divider rounded-xl px-3 py-2 text-xs text-main focus:outline-none focus:border-accent/50"
           >
-            <option value="all">All Statuses</option>
-            <option value="active">Active Only</option>
-            <option value="paused">Paused Only</option>
-            <option value="draft">Draft Only</option>
+            <option value="all">All statuses</option>
+            <option value="active">Active</option>
+            <option value="paused">Paused</option>
+            <option value="draft">Drafts</option>
           </select>
 
           {/* Category filter */}
-          <select
+          <select aria-label="Filter by category"
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="bg-hover/50 border border-divider rounded-xl px-3 py-2 text-xs text-main focus:outline-none focus:border-[#FF6B4A]/50"
+            className="bg-hover/50 border border-divider rounded-xl px-3 py-2 text-xs text-main focus:outline-none focus:border-accent/50"
           >
-            <option value="all">All Categories</option>
+            <option value="all">All categories</option>
             <option value="project_task">Project & Tasks</option>
             <option value="deadline_reminder">Deadlines & Escalations</option>
             <option value="team_notifications">Notifications</option>
             <option value="approval">Approvals</option>
-            <option value="recurring_task">Recurring Tasks</option>
-            <option value="project_status">Project Status</option>
-            <option value="client_onboarding">Client Onboarding</option>
-            <option value="form_request">Form Requests</option>
+            <option value="recurring_task">Recurring tasks</option>
+            <option value="project_status">Project status</option>
+            <option value="client_onboarding">Client onboarding</option>
+            <option value="form_request">Form requests</option>
             <option value="webhook">Webhooks</option>
             <option value="exception_escalation">Exceptions</option>
           </select>
@@ -324,33 +276,33 @@ export default function WorkflowDashboard() {
       {/* ── Workflow Card Grid ── */}
       {loading ? (
         <div className="py-16 text-center space-y-3">
-          <div className="w-8 h-8 border-2 border-[#FF6B4A] border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-xs font-mono text-muted">SYNCHRONIZING AUTOMATION TELEMETRY...</p>
+          <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-sm text-muted">Loading workflows…</p>
         </div>
-      ) : filteredWorkflows.length === 0 ? (
+      ) : error ? null : filteredWorkflows.length === 0 ? (
         <div className="py-16 px-4 text-center rounded-2xl bg-card-bg/40 border border-dashed border-divider space-y-4">
-          <div className="w-14 h-14 rounded-2xl bg-[#FF6B4A]/10 border border-[#FF6B4A]/30 flex items-center justify-center text-[#FF6B4A] mx-auto">
+          <div className="w-14 h-14 rounded-2xl bg-accent/10 border border-accent/30 flex items-center justify-center text-accent mx-auto">
             <Zap size={28} />
           </div>
           <div>
-            <h3 className="text-base font-bold text-main">No Workflows Found</h3>
+            <h3 className="text-base font-semibold text-main">{workflows.length === 0 ? 'No workflows yet' : 'No workflows match these filters'}</h3>
             <p className="text-xs text-muted max-w-md mx-auto mt-1">
               {workflows.length === 0
-                ? 'Automate repetitive project, task, notification, and deadline actions with deterministic triggers and conditions.'
+                ? 'Start from a template or build one: choose what triggers it, add conditions, then the actions to run.'
                 : 'No workflows matched your current filter criteria.'}
             </p>
           </div>
           <div className="flex items-center justify-center gap-3 pt-2">
             <Link
               to="/workflows/templates"
-              className="px-4 py-2 rounded-xl bg-hover border border-divider text-xs font-semibold text-main hover:border-[#FF6B4A]/40 transition-colors flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl bg-hover border border-divider text-xs font-semibold text-main hover:border-accent/40 transition-colors flex items-center gap-1.5"
             >
-              <Sparkles size={14} className="text-[#FF6B4A]" />
-              <span>Explore Templates</span>
+              <Sparkles size={14} className="text-accent" />
+              <span>Browse templates</span>
             </Link>
             <Link
               to="/workflows/new"
-              className="px-4 py-2 rounded-xl bg-[#FF6B4A] text-white text-xs font-semibold hover:bg-[#FF552B] transition-colors flex items-center gap-1.5"
+              className="btn btn-primary"
             >
               <Plus size={14} />
               <span>Create from Scratch</span>
@@ -367,39 +319,39 @@ export default function WorkflowDashboard() {
               {/* Top Row: Category & Status */}
               <div>
                 <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-hover border border-divider text-muted">
+                  <span className="px-2.5 py-0.5 rounded-full text-2xs font-medium uppercase tracking-wide bg-hover border border-divider text-muted">
                     {wf.category.replace('_', ' ')}
                   </span>
 
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase ${
-                      wf.status === 'active'
-                        ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                    className={`px-2 py-0.5 rounded-full text-2xs font-mono font-semibold uppercase ${
+ wf.status === 'active'
+                        ? 'bg-success/10 text-success border border-success/20'
                         : wf.status === 'paused'
-                        ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                        : 'bg-zinc-800 text-zinc-400 border border-zinc-700'
+                        ? 'bg-warning/10 text-warning border border-warning/20'
+                        : 'bg-surface-2 text-muted border border-line-strong'
                     }`}
                   >
                     {wf.status}
                   </span>
                 </div>
 
-                <h3 className="text-base font-bold text-main line-clamp-1 group-hover:text-[#FF6B4A] transition-colors">
+                <h3 className="text-base font-semibold text-main line-clamp-1 group-hover:text-accent transition-colors">
                   {wf.name}
                 </h3>
                 <p className="text-xs text-muted mt-1 line-clamp-2 leading-relaxed">
-                  {wf.description || 'Custom deterministic automation rule.'}
+                  {wf.description || 'Custom rule.'}
                 </p>
 
                 {/* Pipeline overview */}
                 <div className="mt-4 pt-3 border-t border-divider space-y-2 text-xs">
                   <div className="flex items-center gap-2 text-muted">
-                    <span className="font-mono text-[10px] uppercase font-bold text-main/80">Trigger:</span>
-                    <span className="font-mono text-[11px] text-[#FF6B4A]">{wf.trigger_type.replace('_', ' ')}</span>
+                    <span className="text-2xs font-medium text-main/80">Trigger:</span>
+                    <span className="tabular-nums text-2xs text-accent">{wf.trigger_type.replace('_', ' ')}</span>
                   </div>
                   <div className="flex items-center gap-2 text-muted">
-                    <span className="font-mono text-[10px] uppercase font-bold text-main/80">Pipeline:</span>
-                    <span className="text-[11px]">
+                    <span className="text-2xs font-medium text-main/80">Pipeline:</span>
+                    <span className="text-2xs">
                       {wf.conditions.length} condition{wf.conditions.length === 1 ? '' : 's'} · {wf.actions.length} action{wf.actions.length === 1 ? '' : 's'}
                     </span>
                   </div>
@@ -408,9 +360,9 @@ export default function WorkflowDashboard() {
 
               {/* Bottom Row: Telemetry & Actions */}
               <div className="mt-5 pt-3 border-t border-divider flex items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-3 text-[11px] text-muted font-mono">
+                <div className="flex items-center gap-3 text-2xs text-muted tabular-nums">
                   <span>{wf.execution_count} runs</span>
-                  {wf.failure_count > 0 && <span className="text-red-400">{wf.failure_count} errs</span>}
+                  {wf.failure_count > 0 && <span className="text-danger">{wf.failure_count} errs</span>}
                 </div>
 
                 <div className="flex items-center gap-1.5">
@@ -426,11 +378,11 @@ export default function WorkflowDashboard() {
                   {/* Toggle Active / Pause */}
                   <button
                     onClick={() => handleToggleState(wf)}
-                    title={wf.status === 'active' ? 'Pause Automation' : 'Activate Automation'}
+                    title={wf.status === 'active' ? 'Pause' : 'Activate'}
                     className={`p-1.5 rounded-lg border transition-colors ${
-                      wf.status === 'active'
-                        ? 'bg-amber-500/10 border-amber-500/30 text-amber-400 hover:bg-amber-500/20'
-                        : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20'
+ wf.status === 'active'
+                        ? 'bg-warning/10 border-warning/30 text-warning hover:bg-warning/20'
+                        : 'bg-success/10 border-success/30 text-success hover:bg-success/20'
                     }`}
                   >
                     {wf.status === 'active' ? <Pause size={13} /> : <Play size={13} />}
@@ -463,7 +415,7 @@ export default function WorkflowDashboard() {
       {/* ── Test Run Result Modal ── */}
       <AnimatePresence>
         {testModalWorkflow && (
-          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 bg-scrim/75 backdrop-blur-sm flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -472,12 +424,12 @@ export default function WorkflowDashboard() {
             >
               <div className="flex items-center justify-between border-b border-divider pb-3">
                 <div className="flex items-center gap-2">
-                  <Play size={16} className="text-[#FF6B4A]" />
-                  <h3 className="text-base font-bold text-main">Manual Test Simulation</h3>
+                  <Play size={16} className="text-accent" />
+                  <h3 className="text-base font-semibold text-main">Test run</h3>
                 </div>
                 <button
                   onClick={() => setTestModalWorkflow(null)}
-                  className="text-muted hover:text-main text-xs font-mono"
+                  className="text-muted hover:text-main text-xs tabular-nums"
                 >
                   ✕ Close
                 </button>
@@ -487,7 +439,7 @@ export default function WorkflowDashboard() {
                 <p className="text-xs text-muted">
                   Simulating workflow: <strong className="text-main">{testModalWorkflow.name}</strong>
                 </p>
-                <p className="text-[11px] font-mono text-[#FF6B4A] mt-0.5">
+                <p className="text-2xs tabular-nums text-accent mt-0.5">
                   Trigger: {testModalWorkflow.trigger_type}
                 </p>
               </div>
@@ -495,20 +447,20 @@ export default function WorkflowDashboard() {
               <div className="p-4 rounded-xl bg-hover/40 border border-divider space-y-2">
                 {testRunning ? (
                   <div className="py-6 text-center space-y-2">
-                    <div className="w-6 h-6 border-2 border-[#FF6B4A] border-t-transparent rounded-full animate-spin mx-auto" />
-                    <span className="text-xs font-mono text-muted">EVALUATING PIPELINE & EXECUTING ACTIONS...</span>
+                    <div className="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin mx-auto" />
+                    <span className="text-xs tabular-nums text-muted">Evaluating pipeline & executing actions…</span>
                   </div>
                 ) : testResult ? (
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs text-muted">Execution Outcome:</span>
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase ${
-                          testResult.status === 'completed'
-                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                        className={`px-2 py-0.5 rounded text-2xs font-mono font-semibold uppercase ${
+ testResult.status === 'completed'
+                            ? 'bg-success/10 text-success border border-success/20'
                             : testResult.status === 'waiting_approval'
-                            ? 'bg-sky-500/10 text-sky-400 border border-sky-500/20'
-                            : 'bg-red-500/10 text-red-400 border border-red-500/20'
+                            ? 'bg-info/10 text-info border border-info/20'
+                            : 'bg-danger/10 text-danger border border-danger/20'
                         }`}
                       >
                         {testResult.status}
@@ -516,17 +468,17 @@ export default function WorkflowDashboard() {
                     </div>
 
                     {testResult.error_message && (
-                      <div className="p-2.5 rounded bg-red-500/10 border border-red-500/20 text-red-400 text-xs">
+                      <div className="p-2.5 rounded bg-danger/10 border border-danger/20 text-danger text-xs">
                         {testResult.error_message}
                       </div>
                     )}
 
                     <div className="space-y-1.5 pt-2 border-t border-divider/60">
-                      <span className="text-[11px] font-mono text-muted uppercase font-bold">Action Steps Run:</span>
+                      <span className="text-2xs text-muted font-medium">Action Steps Run:</span>
                       {testResult.actions_attempted?.map((act: any, idx: number) => (
-                        <div key={idx} className="flex items-center justify-between text-xs font-mono p-1.5 rounded bg-card-bg/60 border border-divider">
+                        <div key={idx} className="flex items-center justify-between text-xs tabular-nums p-1.5 rounded bg-card-bg/60 border border-divider">
                           <span className="text-main">{act.type}</span>
-                          <span className={act.status === 'completed' ? 'text-emerald-400' : 'text-red-400'}>
+                          <span className={act.status === 'completed' ? 'text-success' : 'text-danger'}>
                             {act.status}
                           </span>
                         </div>

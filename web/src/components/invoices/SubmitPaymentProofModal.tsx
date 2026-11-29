@@ -138,18 +138,18 @@ export default function SubmitPaymentProofModal({
   const todayStr = new Date().toISOString().split('T')[0];
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-scrim/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
       <div className="w-full max-w-lg bg-card-bg border border-divider rounded-xl p-5 sm:p-6 shadow-2xl space-y-5 text-xs text-muted font-sans my-8">
         
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-divider">
           <div>
-            <h2 className="text-sm font-bold text-main font-mono uppercase tracking-wider flex items-center gap-2">
-              <CheckCircle2 size={15} className="text-[#FF6B4A]" />
+            <h2 className="text-sm font-semibold text-main uppercase tracking-wider flex items-center gap-2">
+              <CheckCircle2 size={15} className="text-muted" />
               <span>Submit Payment Proof</span>
             </h2>
-            <p className="text-[11px] text-muted mt-0.5">
-              Invoice #{invoice.invoice_number} &bull; Outstanding Balance: <span className="text-main font-semibold font-mono">{invoice.currency} {balanceDue.toFixed(2)}</span>
+            <p className="text-2xs text-muted mt-0.5">
+              Invoice #{invoice.invoice_number} &bull; Outstanding Balance: <span className="text-main font-semibold tabular-nums">{invoice.currency} {balanceDue.toFixed(2)}</span>
             </p>
           </div>
           <button
@@ -166,10 +166,10 @@ export default function SubmitPaymentProofModal({
           {/* Amount & Method Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
-                Settled Amount ({invoice.currency}) <span className="text-[#FF6B4A]">*</span>
+              <label htmlFor="submitpaymentproofmodal-settled-amount" className="text-2xs font-medium text-muted block mb-1">
+                Settled Amount ({invoice.currency}) <span className="text-accent">*</span>
               </label>
-              <input
+              <input id="submitpaymentproofmodal-settled-amount"
                 type="number"
                 step="0.01"
                 min="0.01"
@@ -177,21 +177,21 @@ export default function SubmitPaymentProofModal({
                 required
                 value={amount}
                 onChange={e => setAmount(e.target.value)}
-                className="w-full bg-app border border-divider focus:border-[#FF6B4A]/50 rounded px-3 py-2 text-xs text-main font-mono focus:outline-none"
+                className="w-full bg-app border border-divider focus:border-accent/50 rounded px-3 py-2 text-xs text-main tabular-nums focus:outline-none"
               />
-              <span className="text-[10px] text-muted block mt-1">
+              <span className="text-2xs text-muted block mt-1">
                 Max: {invoice.currency} {balanceDue.toFixed(2)}
               </span>
             </div>
 
             <div>
-              <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
-                Payment Channel <span className="text-[#FF6B4A]">*</span>
+              <label htmlFor="submitpaymentproofmodal-payment-channel" className="text-2xs font-medium text-muted block mb-1">
+                Payment Channel <span className="text-accent">*</span>
               </label>
-              <select
+              <select id="submitpaymentproofmodal-payment-channel"
                 value={paymentMethod}
                 onChange={e => setPaymentMethod(e.target.value)}
-                className="w-full bg-app border border-divider focus:border-[#FF6B4A]/50 rounded px-2.5 py-2 text-xs text-main focus:outline-none capitalize"
+                className="w-full bg-app border border-divider focus:border-accent/50 rounded px-2.5 py-2 text-xs text-main focus:outline-none capitalize"
               >
                 <option value="bank_transfer">Bank Wire / Transfer (NEFT/IMPS/RTGS)</option>
                 <option value="upi">UPI / Instant Clearance</option>
@@ -204,55 +204,55 @@ export default function SubmitPaymentProofModal({
           {/* Date & Ref Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
-                Payment Date <span className="text-[#FF6B4A]">*</span>
+              <label htmlFor="submitpaymentproofmodal-payment-date" className="text-2xs font-medium text-muted block mb-1">
+                Payment Date <span className="text-accent">*</span>
               </label>
-              <input
+              <input id="submitpaymentproofmodal-payment-date"
                 type="date"
                 required
                 max={todayStr}
                 value={paymentDate}
                 onChange={e => setPaymentDate(e.target.value)}
-                className="w-full bg-app border border-divider focus:border-[#FF6B4A]/50 rounded px-3 py-1.5 text-xs text-main font-mono focus:outline-none"
+                className="w-full bg-app border border-divider focus:border-accent/50 rounded px-3 py-1.5 text-xs text-main tabular-nums focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
+              <label htmlFor="submitpaymentproofmodal-transaction-ref-utr-receipt" className="text-2xs font-medium text-muted block mb-1">
                 Transaction Ref / UTR / Receipt #{' '}
                 {['bank_transfer', 'upi'].includes(paymentMethod) && (
-                  <span className="text-[#FF6B4A]">*</span>
+                  <span className="text-accent">*</span>
                 )}
               </label>
-              <input
+              <input id="submitpaymentproofmodal-transaction-ref-utr-receipt"
                 type="text"
                 placeholder={paymentMethod === 'upi' ? 'e.g. UPI Ref / 12-digit UTR' : 'e.g. Bank Ref / TXN-99823'}
                 value={transactionReference}
                 onChange={e => setTransactionReference(e.target.value)}
                 required={['bank_transfer', 'upi'].includes(paymentMethod)}
-                className="w-full bg-app border border-divider focus:border-[#FF6B4A]/50 rounded px-3 py-1.5 text-xs text-main placeholder-zinc-500 font-mono focus:outline-none"
+                className="w-full bg-app border border-divider focus:border-accent/50 rounded px-3 py-1.5 text-xs text-main placeholder-muted tabular-nums focus:outline-none"
               />
             </div>
           </div>
 
           {/* Optional Notes */}
           <div>
-            <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
+            <label htmlFor="submitpaymentproofmodal-remarks-submitter-notes" className="text-2xs font-medium text-muted block mb-1">
               Remarks / Submitter Notes
             </label>
-            <input
+            <input id="submitpaymentproofmodal-remarks-submitter-notes"
               type="text"
               placeholder="e.g. Paid via HDFC netbanking to corporate account"
               value={notes}
               onChange={e => setNotes(e.target.value)}
-              className="w-full bg-app border border-divider focus:border-[#FF6B4A]/50 rounded px-3 py-1.5 text-xs text-main placeholder-zinc-500 focus:outline-none"
+              className="w-full bg-app border border-divider focus:border-accent/50 rounded px-3 py-1.5 text-xs text-main placeholder-muted focus:outline-none"
             />
           </div>
 
           {/* Receipt Upload Dropzone */}
           <div>
-            <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
-              Receipt / Settlement Slip <span className="text-[#FF6B4A]">*</span>
+            <label className="text-2xs font-medium text-muted block mb-1">
+              Receipt / Settlement Slip <span className="text-accent">*</span>
             </label>
             
             <input
@@ -266,9 +266,9 @@ export default function SubmitPaymentProofModal({
             <div
               onClick={() => fileInputRef.current?.click()}
               className={`border-2 border-dashed rounded-lg p-4 text-center cursor-pointer transition-colors ${
-                selectedFile
-                  ? 'border-emerald-500/40 bg-emerald-500/5'
-                  : 'border-divider hover:border-[#FF6B4A]/40 bg-app/50'
+ selectedFile
+                  ? 'border-success/40 bg-success/5'
+                  : 'border-divider hover:border-accent/40 bg-app/50'
               }`}
             >
               {selectedFile ? (
@@ -277,13 +277,13 @@ export default function SubmitPaymentProofModal({
                     {filePreview ? (
                       <img src={filePreview} alt="Preview" className="w-10 h-10 object-cover rounded border border-divider" />
                     ) : (
-                      <div className="w-10 h-10 rounded bg-[#FF6B4A]/10 text-[#FF6B4A] flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded bg-accent/10 text-accent flex items-center justify-center shrink-0">
                         <FileText size={20} />
                       </div>
                     )}
                     <div className="min-w-0">
                       <span className="text-main font-semibold text-xs block truncate">{selectedFile.name}</span>
-                      <span className="text-muted text-[10px] font-mono">
+                      <span className="text-muted text-2xs tabular-nums">
                         {(selectedFile.size / 1024).toFixed(1)} KB &bull; {selectedFile.type || 'Document'}
                       </span>
                     </div>
@@ -294,7 +294,7 @@ export default function SubmitPaymentProofModal({
                       e.stopPropagation();
                       handleFileChange(null);
                     }}
-                    className="p-1 rounded hover:bg-hover text-muted hover:text-red-400"
+                    className="p-1 rounded hover:bg-hover text-muted hover:text-danger"
                   >
                     <X size={14} />
                   </button>
@@ -303,13 +303,13 @@ export default function SubmitPaymentProofModal({
                 <div className="space-y-1.5 py-2">
                   <Upload size={22} className="mx-auto text-muted group-hover:text-main" />
                   <p className="text-xs text-main font-medium">Click to select receipt or drop file here</p>
-                  <p className="text-[10px] text-muted">Supports JPG, PNG, WEBP, or PDF up to 5 MB</p>
+                  <p className="text-2xs text-muted">Supports JPG, PNG, WEBP, or PDF up to 5 MB</p>
                 </div>
               )}
             </div>
 
             {fileError && (
-              <div className="flex items-center gap-1.5 text-red-400 text-[11px] mt-1.5">
+              <div className="flex items-center gap-1.5 text-danger text-2xs mt-1.5">
                 <AlertCircle size={12} />
                 <span>{fileError}</span>
               </div>
@@ -318,7 +318,7 @@ export default function SubmitPaymentProofModal({
 
           {/* Footer Actions */}
           <div className="flex items-center justify-between pt-3 border-t border-divider">
-            <span className="text-[10px] text-muted">
+            <span className="text-2xs text-muted">
               Non-destructive: Invoice will enter "Under Review" status upon submission.
             </span>
             <div className="flex items-center gap-2">
@@ -333,7 +333,7 @@ export default function SubmitPaymentProofModal({
               <button
                 type="submit"
                 disabled={submitting || !selectedFile}
-                className="flex items-center gap-1.5 px-4 py-1.5 bg-[#FF6B4A] hover:bg-[#FF552B] disabled:opacity-40 text-main font-semibold text-xs rounded transition-colors shadow-sm"
+                className="btn btn-primary btn-sm"
               >
                 {submitting ? (
                   <>

@@ -22,11 +22,11 @@ const DENSITY_OPTIONS: SegmentedOption<DensityMode>[] = [
 ];
 
 const ACCENT_PRESETS = [
-  { name: 'Auvryn Coral', hex: '#FF5A36' },
-  { name: 'Indigo Aura', hex: '#6366F1' },
-  { name: 'Emerald Flux', hex: '#10B981' },
-  { name: 'Solar Amber', hex: '#F59E0B' },
-  { name: 'Cyber Sky', hex: '#0EA5E9' },
+  { name: 'Auvryn Green', hex: '#5D866C' },
+  { name: 'Forest', hex: '#3F6A50' },
+  { name: 'Bronze', hex: '#A08266' },
+  { name: 'Slate Teal', hex: '#527C88' },
+  { name: 'Charcoal', hex: '#474C47' },
 ];
 
 export default function AppearanceSettings() {
@@ -105,7 +105,7 @@ export default function AppearanceSettings() {
         <div className="p-4 sm:p-5">
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
             {ACCENT_PRESETS.map((preset) => {
-              const activeAccent = (userSettings.accent || '#FF5A36').toLowerCase();
+              const activeAccent = (userSettings.accent || '#5D866C').toLowerCase();
               const isSelected = activeAccent === preset.hex.toLowerCase();
 
               return (
@@ -114,7 +114,7 @@ export default function AppearanceSettings() {
                   type="button"
                   onClick={() => handleAccentChange(preset.hex)}
                   className={`
-                    flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all cursor-pointer select-none
+ flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all cursor-pointer select-none
                     ${
                       isSelected
                         ? 'border-accent bg-accent-soft shadow-2xs font-semibold'
@@ -155,7 +155,7 @@ export default function AppearanceSettings() {
 
         <SettingsRow
           icon={Smartphone}
-          title="Haptic & Audio Feedback"
+          title="Sound and haptic feedback"
           description="Subtle clicks and soft notifications on toggle interactions and room state shifts."
         >
           <Toggle

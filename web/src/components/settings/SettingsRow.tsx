@@ -31,13 +31,13 @@ export default function SettingsRow({
     }
     
     const IconComponent = icon as React.ComponentType<{ size?: number; className?: string }>;
-    return <IconComponent size={18} className={`text-accent ${iconClassName}`} />;
+    return <IconComponent size={16} className={`text-muted ${iconClassName}`} />;
   };
 
   return (
     <div
       className={`
-        py-4 px-[18px] flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 transition-colors
+ py-4 px-[18px] flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 transition-colors
         ${disabled ? 'opacity-55 pointer-events-none' : 'hover:bg-surface-2/30'}
         ${className}
       `}
@@ -45,25 +45,25 @@ export default function SettingsRow({
       {/* Left side: Icon + Title & Description (Gap 14px) */}
       <div className="flex items-center gap-3.5 min-w-0 flex-1">
         {icon && (
-          <div className="w-[38px] h-[38px] rounded-[10px] bg-accent-soft flex items-center justify-center shrink-0 text-accent transition-colors">
+          <div className="w-8 h-8 rounded-lg bg-surface-2 flex items-center justify-center shrink-0 text-muted">
             {renderIcon()}
           </div>
         )}
 
         <div className="min-w-0 flex-1 space-y-0.5">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-medium text-text text-[14.5px] leading-tight">
+            <span className="font-medium text-text text-sm leading-tight">
               {title}
             </span>
             {badge && (
-              <span className="px-2 py-0.5 text-[11px] font-mono font-medium rounded bg-surface-2 border border-line text-muted">
+              <span className="px-2 py-0.5 text-2xs tabular-nums font-medium rounded bg-surface-2 border border-line text-muted">
                 {badge}
               </span>
             )}
           </div>
 
           {description && (
-            <div className="text-[12.5px] text-muted leading-relaxed break-words">
+            <div className="text-xs text-muted leading-relaxed break-words">
               {description}
             </div>
           )}

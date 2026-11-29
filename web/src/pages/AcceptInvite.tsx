@@ -17,6 +17,7 @@ import {
   MailWarning
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { getAuthRedirectUrl } from '../lib/authRedirect';
 import { supabase } from '../lib/supabase';
 import { causalityApi } from '../lib/causalityApi';
 import { saveInviteToken, getStoredInviteToken, clearStoredInviteToken } from '../lib/inviteTokenStorage';
@@ -109,10 +110,7 @@ export default function AcceptInvite() {
   const handleGoogleAuth = async () => {
     try {
       saveInviteToken(token);
-      const origin = window.location.hostname === 'localhost' 
-        ? window.location.origin 
-        : 'https://auvrynplatform.vercel.app';
-      const redirectTo = `${origin}/invite/client?token=${encodeURIComponent(token)}`;
+      const redirectTo = getAuthRedirectUrl(`/invite/client?token=${encodeURIComponent(token)}`);
 
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
@@ -128,8 +126,8 @@ export default function AcceptInvite() {
   if (loading) {
     return (
       <div className="min-h-screen bg-app flex flex-col items-center justify-center text-main p-4">
-        <div className="w-10 h-10 border-2 border-[#FF6B4A] border-t-transparent rounded-full animate-spin mb-4" />
-        <h2 className="text-sm font-mono tracking-wider text-muted">VERIFYING CLIENT INVITATION...</h2>
+        <div className="w-10 h-10 border-2 border-accent border-t-transparent rounded-full animate-spin mb-4" />
+        <h2 className="text-sm tabular-nums tracking-wider text-muted">Verifying client invitation…</h2>
       </div>
     );
   }
@@ -146,12 +144,12 @@ export default function AcceptInvite() {
           animate={{ opacity: 1, y: 0 }}
           className="w-full max-w-md bg-card-bg border border-divider rounded-2xl p-6 sm:p-8 shadow-2xl text-center space-y-6"
         >
-          <div className="w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-400 flex items-center justify-center mx-auto">
+          <div className="w-14 h-14 rounded-2xl bg-danger/10 border border-danger/20 text-danger flex items-center justify-center mx-auto">
             {isExpired ? <Clock size={28} /> : isUsed ? <CheckCircle2 size={28} /> : <AlertTriangle size={28} />}
           </div>
 
           <div>
-            <h1 className="text-lg font-bold text-main tracking-tight">
+            <h1 className="text-lg font-semibold text-main tracking-tight">
               {isExpired ? 'Invitation Expired' : isUsed ? 'Invitation Already Used' : 'Invalid Invitation'}
             </h1>
             <p className="text-xs text-muted mt-2 leading-relaxed">
@@ -161,10 +159,10 @@ export default function AcceptInvite() {
 
           {inviteData?.project && (
             <div className="p-3.5 bg-hover rounded-xl border border-divider text-left text-xs space-y-1">
-              <span className="text-[10px] uppercase font-mono tracking-wider text-zinc-500">Project</span>
+              <span className="text-2xs text-muted">Project</span>
               <div className="text-main font-semibold truncate">{inviteData.project.title}</div>
               {inviteData.inviter && (
-                <div className="text-muted text-[11px]">
+                <div className="text-muted text-2xs">
                   Invited by: {inviteData.inviter.full_name || inviteData.inviter.email}
                 </div>
               )}
@@ -181,7 +179,7 @@ export default function AcceptInvite() {
             >
               Go to Sign In
             </button>
-            <p className="text-[11px] text-zinc-500">
+            <p className="text-2xs text-muted">
               Need a fresh link? Contact the project owner to resend an invitation.
             </p>
           </div>
@@ -203,7 +201,6 @@ export default function AcceptInvite() {
     <div className="min-h-screen bg-app flex items-center justify-center p-4 sm:p-6 lg:p-8 font-sans text-muted select-none relative overflow-hidden">
       {/* Background Aura */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full bg-gradient-to-br from-[#FF6B4A]/[0.08] to-transparent blur-[120px]" />
       </div>
 
       <motion.div 
@@ -213,14 +210,14 @@ export default function AcceptInvite() {
       >
         {/* Header Ribbon */}
         <div className="p-6 border-b border-divider bg-card-bg flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-[#FF6B4A]/10 border border-[#FF6B4A]/30 flex items-center justify-center text-[#FF6B4A] shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-accent/10 border border-accent/30 flex items-center justify-center text-accent shrink-0">
             <AuvrynLogo size={20} />
           </div>
           <div className="min-w-0">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-[#FF6B4A] font-bold block">
-              AUVRYN CLIENT PORTAL
+            <span className="text-2xs text-accent font-medium block">
+              Auvryn client portal
             </span>
-            <h1 className="text-base font-bold text-main truncate tracking-tight">
+            <h1 className="text-base font-semibold text-main truncate tracking-tight">
               Project Collaboration Invitation
             </h1>
           </div>
@@ -235,45 +232,45 @@ export default function AcceptInvite() {
             </h2>
             <p className="text-xs text-muted leading-relaxed">
               <strong className="text-main">{inviterName}</strong> has invited you to collaborate in the dedicated Client Project Room for{' '}
-              <strong className="text-[#FF6B4A]">{projectTitle}</strong>{companyName ? ` (${companyName})` : ''}.
+              <strong className="text-accent">{projectTitle}</strong>{companyName ? ` (${companyName})` : ''}.
             </p>
           </div>
 
           {/* Scoped Project Badges */}
           <div className="p-4 bg-app rounded-xl border border-divider space-y-3">
             <div className="flex items-center justify-between text-xs pb-2 border-b border-divider">
-              <span className="text-muted flex items-center gap-1.5 font-mono text-[11px]">
-                <Briefcase size={13} className="text-[#FF6B4A]" /> Project Scope:
+              <span className="text-muted flex items-center gap-1.5 tabular-nums text-2xs">
+                <Briefcase size={13} className="text-accent" /> Project Scope:
               </span>
-              <span className="font-bold text-main truncate max-w-[200px]">{projectTitle}</span>
+              <span className="font-semibold text-main truncate max-w-[200px]">{projectTitle}</span>
             </div>
 
             <div className="flex items-center justify-between text-xs pb-2 border-b border-divider">
-              <span className="text-muted flex items-center gap-1.5 font-mono text-[11px]">
-                <User size={13} className="text-emerald-400" /> Invited Email:
+              <span className="text-muted flex items-center gap-1.5 tabular-nums text-2xs">
+                <User size={13} className="text-success" /> Invited Email:
               </span>
-              <span className="font-mono text-zinc-300 font-semibold">{invitedEmail}</span>
+              <span className="tabular-nums text-muted font-semibold">{invitedEmail}</span>
             </div>
 
             <div className="pt-1">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-muted block mb-2">
+              <span className="text-2xs text-muted block mb-2">
                 Granted Client Capabilities
               </span>
-              <div className="grid grid-cols-2 gap-2 text-[11px]">
-                <div className="flex items-center gap-1.5 text-zinc-300">
-                  <CheckCircle2 size={13} className="text-emerald-400 shrink-0" />
+              <div className="grid grid-cols-2 gap-2 text-2xs">
+                <div className="flex items-center gap-1.5 text-muted">
+                  <CheckCircle2 size={13} className="text-success shrink-0" />
                   <span>Real-time Deliverables</span>
                 </div>
-                <div className="flex items-center gap-1.5 text-zinc-300">
-                  <CheckCircle2 size={13} className="text-emerald-400 shrink-0" />
+                <div className="flex items-center gap-1.5 text-muted">
+                  <CheckCircle2 size={13} className="text-success shrink-0" />
                   <span>Change Request Approvals</span>
                 </div>
-                <div className="flex items-center gap-1.5 text-zinc-300">
-                  <CheckCircle2 size={13} className="text-emerald-400 shrink-0" />
+                <div className="flex items-center gap-1.5 text-muted">
+                  <CheckCircle2 size={13} className="text-success shrink-0" />
                   <span>Statements & Invoices</span>
                 </div>
-                <div className="flex items-center gap-1.5 text-zinc-300">
-                  <CheckCircle2 size={13} className="text-emerald-400 shrink-0" />
+                <div className="flex items-center gap-1.5 text-muted">
+                  <CheckCircle2 size={13} className="text-success shrink-0" />
                   <span>Cryptographic Proofs</span>
                 </div>
               </div>
@@ -282,11 +279,11 @@ export default function AcceptInvite() {
 
           {/* Email Mismatch Notice (Graceful Link with Record of Both Emails) */}
           {isEmailMismatch && (
-            <div className="p-3 bg-amber-950/20 border border-amber-500/20 rounded-xl flex items-start gap-2.5">
-              <MailWarning size={16} className="text-amber-400 shrink-0 mt-0.5" />
+            <div className="p-3 bg-warning/20 border border-warning/20 rounded-xl flex items-start gap-2.5">
+              <MailWarning size={16} className="text-warning shrink-0 mt-0.5" />
               <div className="text-xs text-muted space-y-1">
-                <span className="font-bold text-amber-300 block">Different Authenticated Email</span>
-                <p className="text-[11px] leading-relaxed">
+                <span className="font-semibold text-warning block">Different Authenticated Email</span>
+                <p className="text-2xs leading-relaxed">
                   You are currently logged in as <strong className="text-main">{currentUserEmail}</strong>. 
                   Accepting will link this client record to your account and log both email addresses.
                 </p>
@@ -300,7 +297,7 @@ export default function AcceptInvite() {
               <button
                 onClick={handleAcceptInvite}
                 disabled={accepting}
-                className="w-full py-3 px-4 bg-[#FF6B4A] hover:bg-[#FF5530] text-main font-bold text-xs rounded-xl shadow-lg shadow-[#FF6B4A]/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                className="btn btn-primary btn-lg w-full flex"
               >
                 {accepting ? (
                   <>
@@ -315,14 +312,14 @@ export default function AcceptInvite() {
                 )}
               </button>
               
-              <div className="flex items-center justify-between text-[11px] text-zinc-500 px-1">
-                <span>Signed in as <strong className="text-zinc-400">{currentUserEmail}</strong></span>
+              <div className="flex items-center justify-between text-2xs text-muted px-1">
+                <span>Signed in as <strong className="text-muted">{currentUserEmail}</strong></span>
                 <button
                   onClick={async () => {
                     await supabase.auth.signOut();
                     window.location.reload();
                   }}
-                  className="text-[#FF6B4A] hover:underline"
+                  className="text-accent hover:underline"
                 >
                   Switch Account
                 </button>
@@ -354,15 +351,15 @@ export default function AcceptInvite() {
                 <div className="absolute inset-0 flex items-center">
                   <div className="w-full border-t border-divider" />
                 </div>
-                <div className="relative flex justify-center text-[10px] uppercase font-mono">
-                  <span className="bg-card-bg px-2 text-zinc-500">or password account</span>
+                <div className="relative flex justify-center text-2xs">
+                  <span className="bg-card-bg px-2 text-muted">or password account</span>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <Link
                   to={`/register?token=${encodeURIComponent(token)}`}
-                  className="py-2.5 px-3 bg-[#FF6B4A] hover:bg-[#FF5530] text-main text-center rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+                  className="btn btn-primary text-center"
                 >
                   <UserPlus size={13} />
                   <span>Create Account</span>

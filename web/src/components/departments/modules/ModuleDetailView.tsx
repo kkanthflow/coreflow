@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   ArrowLeft, Plus, Search, Filter, CheckCircle2, Clock,
   AlertTriangle, Trash2, Edit2, X, ExternalLink, FileText,
-  DollarSign, Layers, User, Calendar, Tag, ChevronDown,
+  Banknote, Layers, User, Calendar, Tag, ChevronDown,
   Check, Briefcase, Shield, TrendingUp, Bug, Users, Receipt,
   PiggyBank, HelpCircle, Send, Save, AlertCircle, RefreshCw,
   Sparkles, Award, Compass, LifeBuoy, CheckSquare, Package, Truck
@@ -11,6 +11,7 @@ import { supabase } from '../../../lib/supabase';
 import { useAuth } from '../../../hooks/useAuth';
 import { toast } from '../../ui/Toast';
 import ConfirmModal from '../../ConfirmModal';
+import { fmtDate } from '../../../lib/dates';
 
 export interface DepartmentOperationalRecord {
   id: string;
@@ -357,11 +358,11 @@ export function ModuleDetailView({
               <span>Back to Capability Modules</span>
             </button>
             <span>/</span>
-            <span className="text-text-muted uppercase tracking-wider text-[11px] font-semibold">
+            <span className="text-text-muted text-2xs font-semibold">
               {module.category}
             </span>
             <span>/</span>
-            <span className="text-text-primary font-bold">{module.name}</span>
+            <span className="text-text-primary font-semibold">{module.name}</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -376,7 +377,7 @@ export function ModuleDetailView({
             {module.id !== 'invoices' && canManage && (
               <button
                 onClick={handleOpenCreate}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
+                className="btn btn-primary btn-sm"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>
@@ -403,8 +404,8 @@ export function ModuleDetailView({
               <div className="p-2 rounded-lg bg-accent/10 border border-accent/20 text-accent">
                 <Layers className="w-5 h-5" />
               </div>
-              <h2 className="text-lg font-bold text-text-primary">{module.name}</h2>
-              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-surface-2 border border-border-subtle text-text-muted">
+              <h2 className="text-lg font-semibold text-text-primary">{module.name}</h2>
+              <span className="text-2xs uppercase font-medium tracking-wide px-2 py-0.5 rounded bg-surface-2 border border-border-subtle text-text-muted">
                 {deptName} Workspace
               </span>
             </div>
@@ -416,44 +417,44 @@ export function ModuleDetailView({
             {module.id === 'budgets' ? (
               <>
                 <div className="px-3 py-1.5 rounded-lg bg-surface-2 border border-border-subtle text-right">
-                  <div className="text-[10px] text-text-muted uppercase font-semibold">Allocated Budget</div>
-                  <div className="text-sm font-bold text-emerald-400 font-mono">
-                    ${metrics.totalBudget.toLocaleString()}
+                  <div className="text-2xs text-text-muted font-semibold">Allocated Budget</div>
+                  <div className="text-sm font-semibold text-success tabular-nums">
+                    ${(metrics.totalBudget ?? 0).toLocaleString()}
                   </div>
                 </div>
                 <div className="px-3 py-1.5 rounded-lg bg-surface-2 border border-border-subtle text-right">
-                  <div className="text-[10px] text-text-muted uppercase font-semibold">Remaining</div>
-                  <div className="text-sm font-bold text-text-primary font-mono">
-                    ${(metrics.totalBudget - metrics.totalSpent).toLocaleString()}
+                  <div className="text-2xs text-text-muted font-semibold">Remaining</div>
+                  <div className="text-sm font-semibold text-text-primary tabular-nums">
+                    ${((metrics.totalBudget ?? 0) - (metrics.totalSpent ?? 0)).toLocaleString()}
                   </div>
                 </div>
               </>
             ) : module.id === 'invoices' ? (
               <>
                 <div className="px-3 py-1.5 rounded-lg bg-surface-2 border border-border-subtle text-right">
-                  <div className="text-[10px] text-text-muted uppercase font-semibold">Total Billed</div>
-                  <div className="text-sm font-bold text-emerald-400 font-mono">
+                  <div className="text-2xs text-text-muted font-semibold">Total Billed</div>
+                  <div className="text-sm font-semibold text-success tabular-nums">
                     ${metrics.totalAmount?.toLocaleString() || 0}
                   </div>
                 </div>
                 <div className="px-3 py-1.5 rounded-lg bg-surface-2 border border-border-subtle text-right">
-                  <div className="text-[10px] text-text-muted uppercase font-semibold">Invoices</div>
-                  <div className="text-sm font-bold text-text-primary font-mono">{metrics.total}</div>
+                  <div className="text-2xs text-text-muted font-semibold">Invoices</div>
+                  <div className="text-sm font-semibold text-text-primary tabular-nums">{metrics.total}</div>
                 </div>
               </>
             ) : (
               <>
                 <div className="px-3 py-1.5 rounded-lg bg-surface-2 border border-border-subtle text-right">
-                  <div className="text-[10px] text-text-muted uppercase font-semibold">Total Records</div>
-                  <div className="text-sm font-bold text-text-primary font-mono">{metrics.total}</div>
+                  <div className="text-2xs text-text-muted font-semibold">Total Records</div>
+                  <div className="text-sm font-semibold text-text-primary tabular-nums">{metrics.total}</div>
                 </div>
                 <div className="px-3 py-1.5 rounded-lg bg-surface-2 border border-border-subtle text-right">
-                  <div className="text-[10px] text-text-muted uppercase font-semibold">Active</div>
-                  <div className="text-sm font-bold text-accent font-mono">{metrics.active}</div>
+                  <div className="text-2xs text-text-muted font-semibold">Active</div>
+                  <div className="text-sm font-semibold text-accent tabular-nums">{metrics.active}</div>
                 </div>
                 <div className="px-3 py-1.5 rounded-lg bg-surface-2 border border-border-subtle text-right">
-                  <div className="text-[10px] text-text-muted uppercase font-semibold">Completed</div>
-                  <div className="text-sm font-bold text-emerald-400 font-mono">{metrics.completed}</div>
+                  <div className="text-2xs text-text-muted font-semibold">Completed</div>
+                  <div className="text-sm font-semibold text-success tabular-nums">{metrics.completed}</div>
                 </div>
               </>
             )}
@@ -476,7 +477,7 @@ export function ModuleDetailView({
           </div>
 
           <div className="flex items-center gap-2">
-            <select
+            <select aria-label="Filter by status"
               value={statusFilter}
               onChange={e => setStatusFilter(e.target.value)}
               className="px-2.5 py-2 bg-surface-1 border border-border-subtle rounded-lg text-xs text-text-primary focus:outline-hidden focus:border-accent"
@@ -491,7 +492,7 @@ export function ModuleDetailView({
               <option value="rejected">Rejected</option>
             </select>
 
-            <select
+            <select aria-label="Filter by priority"
               value={priorityFilter}
               onChange={e => setPriorityFilter(e.target.value)}
               className="px-2.5 py-2 bg-surface-1 border border-border-subtle rounded-lg text-xs text-text-primary focus:outline-hidden focus:border-accent"
@@ -525,7 +526,7 @@ export function ModuleDetailView({
         ) : (
           <div className="bg-surface-1 border border-border-subtle rounded-xl overflow-hidden shadow-xs">
             <table className="w-full text-left text-xs">
-              <thead className="bg-surface-2 border-b border-border-subtle text-text-muted uppercase text-[10px] tracking-wider">
+              <thead className="bg-surface-2 border-b border-border-subtle text-text-muted uppercase text-2xs tracking-wide">
                 <tr>
                   <th className="py-3 px-4">Invoice #</th>
                   <th className="py-3 px-4">Client</th>
@@ -538,29 +539,29 @@ export function ModuleDetailView({
               <tbody className="divide-y divide-border-subtle">
                 {invoices.map(inv => (
                   <tr key={inv.id} className="hover:bg-surface-2/50 transition-colors">
-                    <td className="py-3 px-4 font-mono font-semibold text-text-primary">
+                    <td className="py-3 px-4 tabular-nums font-semibold text-text-primary">
                       {inv.invoice_number || 'INV-DRAFT'}
                     </td>
                     <td className="py-3 px-4 text-text-muted">
                       {inv.client?.company_name || inv.client?.name || 'Standard Client'}
                     </td>
-                    <td className="py-3 px-4 font-mono font-bold text-text-primary">
+                    <td className="py-3 px-4 tabular-nums font-semibold text-text-primary">
                       ${Number(inv.total_amount).toLocaleString()} {inv.currency || 'USD'}
                     </td>
-                    <td className="py-3 px-4 font-mono text-text-muted">
+                    <td className="py-3 px-4 tabular-nums text-text-muted">
                       ${Number(inv.balance_due || 0).toLocaleString()}
                     </td>
                     <td className="py-3 px-4 text-text-muted">
-                      {inv.due_date ? new Date(inv.due_date).toLocaleDateString() : '—'}
+                      {inv.due_date ? fmtDate(inv.due_date) : '—'}
                     </td>
                     <td className="py-3 px-4">
                       <span
-                        className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
-                          inv.status === 'paid'
-                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                        className={`inline-block px-2 py-0.5 rounded text-2xs font-semibold uppercase ${
+ inv.status === 'paid'
+                            ? 'bg-success/10 text-success border border-success/20'
                             : inv.status === 'overdue'
-                            ? 'bg-red-500/10 text-red-400 border border-red-500/20'
-                            : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+                            ? 'bg-danger/10 text-danger border border-danger/20'
+                            : 'bg-warning/10 text-warning border border-warning/20'
                         }`}
                       >
                         {inv.status}
@@ -588,7 +589,7 @@ export function ModuleDetailView({
           {canManage && (
             <button
               onClick={handleOpenCreate}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
+              className="btn btn-primary btn-sm"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Create First Record</span>
@@ -599,7 +600,7 @@ export function ModuleDetailView({
         /* RECORDS TABLE & CARDS */
         <div className="bg-surface-1 border border-border-subtle rounded-xl overflow-hidden shadow-xs">
           <table className="w-full text-left text-xs">
-            <thead className="bg-surface-2 border-b border-border-subtle text-text-muted uppercase text-[10px] tracking-wider">
+            <thead className="bg-surface-2 border-b border-border-subtle text-text-muted uppercase text-2xs tracking-wide">
               <tr>
                 <th className="py-3 px-4">Title & Details</th>
                 <th className="py-3 px-4">Status</th>
@@ -619,7 +620,7 @@ export function ModuleDetailView({
                   <td className="py-3 px-4 max-w-xs">
                     <div className="font-semibold text-text-primary truncate">{rec.title}</div>
                     {rec.description && (
-                      <div className="text-[11px] text-text-muted truncate mt-0.5">{rec.description}</div>
+                      <div className="text-2xs text-text-muted truncate mt-0.5">{rec.description}</div>
                     )}
                   </td>
 
@@ -629,14 +630,14 @@ export function ModuleDetailView({
                       <select
                         value={rec.status}
                         onChange={e => handleQuickStatus(rec.id, e.target.value)}
-                        className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase border bg-surface-2 ${
-                          ['completed', 'approved', 'resolved', 'won'].includes(rec.status)
-                            ? 'text-emerald-400 border-emerald-500/20'
+                        className={`px-2 py-0.5 rounded text-2xs font-semibold uppercase border bg-surface-2 ${
+ ['completed', 'approved', 'resolved', 'won'].includes(rec.status)
+                            ? 'text-success border-success/20'
                             : ['in_progress', 'active'].includes(rec.status)
                             ? 'text-accent border-accent/20'
                             : ['rejected', 'lost'].includes(rec.status)
-                            ? 'text-red-400 border-red-500/20'
-                            : 'text-amber-400 border-amber-500/20'
+                            ? 'text-danger border-danger/20'
+                            : 'text-warning border-warning/20'
                         }`}
                       >
                         <option value="pending">Pending</option>
@@ -647,7 +648,7 @@ export function ModuleDetailView({
                         <option value="rejected">Rejected</option>
                       </select>
                     ) : (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-surface-2 border border-border-subtle text-text-muted">
+                      <span className="px-2 py-0.5 rounded text-2xs font-semibold uppercase bg-surface-2 border border-border-subtle text-text-muted">
                         {rec.status}
                       </span>
                     )}
@@ -656,13 +657,13 @@ export function ModuleDetailView({
                   {/* Priority Tag */}
                   <td className="py-3 px-4 whitespace-nowrap">
                     <span
-                      className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase ${
-                        rec.priority === 'urgent'
-                          ? 'bg-red-500/10 text-red-400 border border-red-500/20'
+                      className={`inline-block px-1.5 py-0.5 rounded text-2xs font-semibold uppercase ${
+ rec.priority === 'urgent'
+                          ? 'bg-danger/10 text-danger border border-danger/20'
                           : rec.priority === 'high'
-                          ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+                          ? 'bg-warning/10 text-warning border border-warning/20'
                           : rec.priority === 'medium'
-                          ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20'
+                          ? 'bg-info/10 text-info border border-info/20'
                           : 'bg-surface-2 text-text-muted border border-border-subtle'
                       }`}
                     >
@@ -672,11 +673,11 @@ export function ModuleDetailView({
 
                   {/* Domain Columns */}
                   {module.id === 'budgets' && (
-                    <td className="py-3 px-4 font-mono whitespace-nowrap">
-                      <span className="font-bold text-emerald-400">
+                    <td className="py-3 px-4 tabular-nums whitespace-nowrap">
+                      <span className="font-semibold text-success">
                         ${Number(rec.metadata?.allocated_amount || 0).toLocaleString()}
                       </span>
-                      <span className="text-text-muted text-[10px] ml-1">
+                      <span className="text-text-muted text-2xs ml-1">
                         / ${(Number(rec.metadata?.spent_amount) || 0).toLocaleString()}
                       </span>
                     </td>
@@ -684,28 +685,28 @@ export function ModuleDetailView({
 
                   {module.id === 'expenses' && (
                     <td className="py-3 px-4 whitespace-nowrap">
-                      <span className="font-mono font-bold text-text-primary">
+                      <span className="tabular-nums font-semibold text-text-primary">
                         ${Number(rec.metadata?.amount || 0).toLocaleString()}
                       </span>
                       {rec.metadata?.vendor && (
-                        <div className="text-[10px] text-text-muted">{rec.metadata.vendor}</div>
+                        <div className="text-2xs text-text-muted">{rec.metadata.vendor}</div>
                       )}
                     </td>
                   )}
 
                   {module.id === 'leads' && (
                     <td className="py-3 px-4 whitespace-nowrap">
-                      <span className="font-mono font-bold text-emerald-400">
+                      <span className="tabular-nums font-semibold text-success">
                         ${Number(rec.metadata?.amount || 0).toLocaleString()}
                       </span>
                       {rec.metadata?.company && (
-                        <div className="text-[10px] text-text-muted">{rec.metadata.company}</div>
+                        <div className="text-2xs text-text-muted">{rec.metadata.company}</div>
                       )}
                     </td>
                   )}
 
                   {module.id === 'sprint_board' && (
-                    <td className="py-3 px-4 whitespace-nowrap font-mono font-semibold text-accent">
+                    <td className="py-3 px-4 whitespace-nowrap tabular-nums font-semibold text-accent">
                       {rec.metadata?.story_points || '—'} pts
                     </td>
                   )}
@@ -724,7 +725,7 @@ export function ModuleDetailView({
 
                   {/* Due Date */}
                   <td className="py-3 px-4 whitespace-nowrap text-text-muted">
-                    {rec.due_date ? new Date(rec.due_date).toLocaleDateString() : '—'}
+                    {rec.due_date ? fmtDate(rec.due_date) : '—'}
                   </td>
 
                   {/* Actions */}
@@ -740,7 +741,7 @@ export function ModuleDetailView({
                         </button>
                         <button
                           onClick={() => setDeleteConfirmId(rec.id)}
-                          className="p-1.5 hover:bg-red-500/10 rounded text-text-muted hover:text-red-400 transition-colors"
+                          className="p-1.5 hover:bg-danger/10 rounded text-text-muted hover:text-danger transition-colors"
                           title="Delete Record"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -757,14 +758,14 @@ export function ModuleDetailView({
 
       {/* ── CREATE / EDIT MODAL ── */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="bg-surface-1 border border-border-subtle rounded-xl max-w-lg w-full shadow-xl overflow-hidden animate-scale-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/65 backdrop-blur-xs animate-fade-in">
+          <div className="bg-elevated border border-border-subtle rounded-xl max-w-lg w-full shadow-xl overflow-hidden animate-scale-in">
             <div className="px-5 py-4 border-b border-border-subtle flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="p-1.5 rounded-lg bg-accent/10 border border-accent/20 text-accent">
                   <Layers className="w-4 h-4" />
                 </div>
-                <h3 className="text-sm font-bold text-text-primary">
+                <h3 className="text-sm font-semibold text-text-primary">
                   {editingRecord ? `Edit ${module.name} Record` : `Create New ${module.name} Record`}
                 </h3>
               </div>
@@ -778,10 +779,10 @@ export function ModuleDetailView({
 
             <form onSubmit={handleSubmitRecord} className="p-5 space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-text-primary">
-                  Title <span className="text-red-400">*</span>
+                <label htmlFor="moduledetailview-title" className="text-xs font-semibold text-text-primary">
+                  Title <span className="text-danger">*</span>
                 </label>
-                <input
+                <input id="moduledetailview-title"
                   type="text"
                   required
                   placeholder={
@@ -804,8 +805,8 @@ export function ModuleDetailView({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-text-primary">Description & Operational Notes</label>
-                <textarea
+                <label htmlFor="moduledetailview-description-operational-notes" className="text-xs font-semibold text-text-primary">Description & Operational Notes</label>
+                <textarea id="moduledetailview-description-operational-notes"
                   rows={2}
                   placeholder="Provide scope, deliverables, or context..."
                   value={description}
@@ -826,7 +827,7 @@ export function ModuleDetailView({
                       placeholder="0.00"
                       value={metaAmount}
                       onChange={e => setMetaAmount(e.target.value)}
-                      className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-lg text-xs font-mono text-text-primary focus:outline-hidden focus:border-accent"
+                      className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-lg text-xs tabular-nums text-text-primary focus:outline-hidden focus:border-accent"
                     />
                   </div>
 
@@ -869,13 +870,13 @@ export function ModuleDetailView({
 
               {module.id === 'sprint_board' && (
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-text-primary">Story Points Capacity</label>
-                  <input
+                  <label htmlFor="moduledetailview-story-points-capacity" className="text-xs font-semibold text-text-primary">Story Points Capacity</label>
+                  <input id="moduledetailview-story-points-capacity"
                     type="number"
                     placeholder="e.g. 40"
                     value={metaPoints}
                     onChange={e => setMetaPoints(e.target.value)}
-                    className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-lg text-xs font-mono text-text-primary focus:outline-hidden focus:border-accent"
+                    className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-lg text-xs tabular-nums text-text-primary focus:outline-hidden focus:border-accent"
                   />
                 </div>
               )}
@@ -883,8 +884,8 @@ export function ModuleDetailView({
               {/* Row for Status, Priority, Assignee */}
               <div className="grid grid-cols-3 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-text-primary">Status</label>
-                  <select
+                  <label htmlFor="moduledetailview-status" className="text-xs font-semibold text-text-primary">Status</label>
+                  <select id="moduledetailview-status"
                     value={status}
                     onChange={e => setStatus(e.target.value)}
                     className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-lg text-xs text-text-primary focus:outline-hidden focus:border-accent"
@@ -899,8 +900,8 @@ export function ModuleDetailView({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-text-primary">Priority</label>
-                  <select
+                  <label htmlFor="moduledetailview-priority" className="text-xs font-semibold text-text-primary">Priority</label>
+                  <select id="moduledetailview-priority"
                     value={priority}
                     onChange={e => setPriority(e.target.value as any)}
                     className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-lg text-xs text-text-primary focus:outline-hidden focus:border-accent"
@@ -913,8 +914,8 @@ export function ModuleDetailView({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-text-primary">Due Date</label>
-                  <input
+                  <label htmlFor="moduledetailview-due-date" className="text-xs font-semibold text-text-primary">Due Date</label>
+                  <input id="moduledetailview-due-date"
                     type="date"
                     value={dueDate}
                     onChange={e => setDueDate(e.target.value)}
@@ -924,8 +925,8 @@ export function ModuleDetailView({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-text-primary">Assign To Team Member</label>
-                <select
+                <label htmlFor="moduledetailview-assign-to-team-member" className="text-xs font-semibold text-text-primary">Assign To Team Member</label>
+                <select id="moduledetailview-assign-to-team-member"
                   value={assignedTo}
                   onChange={e => setAssignedTo(e.target.value)}
                   className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-lg text-xs text-text-primary focus:outline-hidden focus:border-accent"
@@ -950,7 +951,7 @@ export function ModuleDetailView({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-lg text-xs font-semibold shadow-xs disabled:opacity-50 transition-colors flex items-center gap-1.5"
+                  className="btn btn-primary"
                 >
                   {submitting ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
                   <span>{editingRecord ? 'Save Changes' : 'Create Record'}</span>
@@ -968,9 +969,9 @@ export function ModuleDetailView({
           title="Delete Operational Record"
           message="Are you sure you want to delete this record? This action cannot be undone."
           confirmText="Delete Record"
-          isDanger={true}
+          isDestructive={true}
           onConfirm={() => handleDeleteRecord(deleteConfirmId)}
-          onClose={() => setDeleteConfirmId(null)}
+          onCancel={() => setDeleteConfirmId(null)}
         />
       )}
     </div>

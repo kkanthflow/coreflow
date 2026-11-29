@@ -1,15 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  History,
   ArrowLeft,
   AlertTriangle,
   RotateCw,
   Search,
 } from 'lucide-react';
+import { SectionError } from '../../components/ui/SectionError';
 import { motion, AnimatePresence } from 'motion/react';
 import { useWorkspace } from '../../hooks/useWorkspace';
 import { supabase } from '../../lib/supabase';
+import { fmtDateTime } from '../../lib/dates';
 
 interface ExecutionItem {
   id: string;
@@ -37,11 +38,13 @@ export default function WorkflowHistory() {
   const [selectedExec, setSelectedExec] = useState<ExecutionItem | null>(null);
   const [retryingId, setRetryingId] = useState<string | null>(null);
 
+  const [loadError, setLoadError] = useState(false);
   const apiUrl = '/api';
 
   const fetchExecutions = useCallback(async () => {
     try {
       setLoading(true);
+      setLoadError(false);
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
       if (!token) return;
@@ -55,6 +58,7 @@ export default function WorkflowHistory() {
       setExecutions(json.executions || []);
     } catch (err: any) {
       console.error('Executions fetch error:', err);
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -100,11 +104,11 @@ export default function WorkflowHistory() {
   });
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto px-4 sm:px-6 py-6 font-sans">
+    <div className="space-y-6">
       {/* ── Top Header ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-divider pb-5">
         <div className="flex items-center gap-3">
-          <Link
+          <Link aria-label="Back to workflows"
             to="/workflows"
             className="p-2 rounded-xl bg-card-bg hover:bg-hover border border-divider text-muted hover:text-main transition-colors"
           >
@@ -112,11 +116,10 @@ export default function WorkflowHistory() {
           </Link>
           <div>
             <div className="flex items-center gap-2">
-              <History size={18} className="text-[#FF6B4A]" />
-              <h1 className="text-2xl font-extrabold text-main tracking-tight">Execution History & Logs</h1>
+              <h1 className="text-xl sm:text-2xl font-semibold text-main tracking-tight">Run history</h1>
             </div>
-            <p className="text-xs text-muted mt-0.5">
-              Authoritative audit trail of deterministic triggers, condition evaluations, and attempted action steps.
+            <p className="text-sm text-muted mt-1">
+              Each time a workflow ran: what triggered it, which conditions matched and what it did.
             </p>
           </div>
         </div>
@@ -134,19 +137,19 @@ export default function WorkflowHistory() {
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 rounded-2xl bg-card-bg border border-divider">
         <div className="relative flex-1">
           <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
-          <input
+          <input aria-label="Search by workflow name or trigger type"
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by workflow name or trigger type..."
-            className="w-full bg-hover/50 border border-divider rounded-xl pl-9 pr-4 py-2 text-xs text-main placeholder-muted focus:outline-none focus:border-[#FF6B4A]/50"
+            className="w-full bg-hover/50 border border-divider rounded-xl pl-9 pr-4 py-2 text-xs text-main placeholder-muted focus:outline-none focus:border-accent/50"
           />
         </div>
 
-        <select
+        <select aria-label="Filter by execution states"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="bg-hover/50 border border-divider rounded-xl px-3 py-2 text-xs text-main focus:outline-none focus:border-[#FF6B4A]/50"
+          className="bg-hover/50 border border-divider rounded-xl px-3 py-2 text-xs text-main focus:outline-none focus:border-accent/50"
         >
           <option value="all">All Execution States</option>
           <option value="completed">Completed Only</option>
@@ -158,19 +161,21 @@ export default function WorkflowHistory() {
       {/* ── Executions Table ── */}
       {loading ? (
         <div className="py-16 text-center space-y-3">
-          <div className="w-8 h-8 border-2 border-[#FF6B4A] border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-xs font-mono text-muted">LOADING EXECUTION LOGS...</p>
+          <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-xs tabular-nums text-muted">Loading execution logs…</p>
         </div>
+      ) : loadError ? (
+        <SectionError title="Run history couldn’t be loaded" message="We couldn’t reach the workflow service. Try again in a moment." onRetry={fetchExecutions} />
       ) : filtered.length === 0 ? (
         <div className="py-16 text-center rounded-2xl bg-card-bg/40 border border-dashed border-divider space-y-2">
-          <p className="text-sm font-bold text-main">No Executions Recorded</p>
+          <p className="text-sm font-semibold text-main">No Executions Recorded</p>
           <p className="text-xs text-muted">Triggered workflow executions will appear here in chronological order.</p>
         </div>
       ) : (
         <div className="rounded-2xl bg-card-bg border border-divider overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-hover/50 border-b border-divider text-muted uppercase font-mono text-[10px] tracking-wider">
+              <thead className="bg-hover/50 border-b border-divider text-muted uppercase text-2xs tracking-wide">
                 <tr>
                   <th className="py-3 px-4">Workflow</th>
                   <th className="py-3 px-4">Trigger</th>
@@ -186,33 +191,33 @@ export default function WorkflowHistory() {
                     <td className="py-3 px-4 font-semibold text-main">
                       {item.workflow?.name || 'Custom Workflow'}
                     </td>
-                    <td className="py-3 px-4 font-mono text-muted text-[11px]">
+                    <td className="py-3 px-4 tabular-nums text-muted text-2xs">
                       {item.trigger_type}
                     </td>
                     <td className="py-3 px-4">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase ${
-                          item.status === 'completed'
-                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                        className={`px-2 py-0.5 rounded-full text-2xs font-mono font-semibold uppercase ${
+ item.status === 'completed'
+                            ? 'bg-success/10 text-success border border-success/20'
                             : item.status === 'waiting_approval'
-                            ? 'bg-sky-500/10 text-sky-400 border border-sky-500/20'
-                            : 'bg-red-500/10 text-red-400 border border-red-500/20'
+                            ? 'bg-info/10 text-info border border-info/20'
+                            : 'bg-danger/10 text-danger border border-danger/20'
                         }`}
                       >
                         {item.status}
                       </span>
                     </td>
-                    <td className="py-3 px-4 font-mono text-muted text-[11px]">
+                    <td className="py-3 px-4 tabular-nums text-muted text-2xs">
                       {item.duration_ms !== undefined ? `${item.duration_ms}ms` : '—'}
                     </td>
-                    <td className="py-3 px-4 text-muted text-[11px]">
-                      {new Date(item.created_at).toLocaleString()}
+                    <td className="py-3 px-4 text-muted text-2xs">
+                      {fmtDateTime(item.created_at)}
                     </td>
                     <td className="py-3 px-4 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => setSelectedExec(item)}
-                          className="px-2.5 py-1 rounded-lg bg-hover hover:bg-hover/80 text-main border border-divider text-[11px] font-semibold"
+                          className="px-2.5 py-1 rounded-lg bg-hover hover:bg-hover/80 text-main border border-divider text-2xs font-semibold"
                         >
                           Inspect
                         </button>
@@ -220,7 +225,7 @@ export default function WorkflowHistory() {
                           <button
                             onClick={() => handleRetry(item.id)}
                             disabled={retryingId === item.id}
-                            className="px-2.5 py-1 rounded-lg bg-[#FF6B4A]/10 text-[#FF6B4A] hover:bg-[#FF6B4A]/20 border border-[#FF6B4A]/30 text-[11px] font-bold"
+                            className="px-2.5 py-1 rounded-lg bg-accent/10 text-accent hover:bg-accent/20 border border-accent/30 text-2xs font-semibold"
                           >
                             {retryingId === item.id ? 'Retrying...' : 'Retry'}
                           </button>
@@ -238,7 +243,7 @@ export default function WorkflowHistory() {
       {/* ── Inspection Modal ── */}
       <AnimatePresence>
         {selectedExec && (
-          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 bg-scrim/75 backdrop-blur-sm flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -247,8 +252,8 @@ export default function WorkflowHistory() {
             >
               <div className="flex items-center justify-between border-b border-divider pb-3">
                 <div>
-                  <h3 className="text-base font-bold text-main">Execution Trace Details</h3>
-                  <p className="text-xs font-mono text-muted mt-0.5">ID: {selectedExec.id}</p>
+                  <h3 className="text-base font-semibold text-main">Execution Trace Details</h3>
+                  <p className="text-xs tabular-nums text-muted mt-0.5">ID: {selectedExec.id}</p>
                 </div>
                 <button onClick={() => setSelectedExec(null)} className="text-muted hover:text-main text-xs">
                   ✕ Close
@@ -256,8 +261,8 @@ export default function WorkflowHistory() {
               </div>
 
               {selectedExec.error_message && (
-                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs">
-                  <div className="font-bold flex items-center gap-1.5 mb-1">
+                <div className="p-3 rounded-xl bg-danger/10 border border-danger/20 text-danger text-xs">
+                  <div className="font-semibold flex items-center gap-1.5 mb-1">
                     <AlertTriangle size={14} />
                     <span>Error Output:</span>
                   </div>
@@ -266,18 +271,18 @@ export default function WorkflowHistory() {
               )}
 
               <div className="space-y-2">
-                <span className="text-[11px] font-mono font-bold uppercase text-muted">Action Step Execution Log:</span>
+                <span className="text-2xs font-medium text-muted">Action Step Execution Log:</span>
                 <div className="space-y-2 max-h-60 overflow-y-auto">
                   {selectedExec.actions_attempted?.map((act: any, i: number) => (
-                    <div key={i} className="p-3 rounded-xl bg-hover/40 border border-divider space-y-1.5 text-xs font-mono">
+                    <div key={i} className="p-3 rounded-xl bg-hover/40 border border-divider space-y-1.5 text-xs tabular-nums">
                       <div className="flex items-center justify-between">
-                        <span className="text-main font-bold">#{i + 1} {act.type}</span>
-                        <span className={act.status === 'completed' ? 'text-emerald-400' : 'text-red-400'}>
+                        <span className="text-main font-semibold">#{i + 1} {act.type}</span>
+                        <span className={act.status === 'completed' ? 'text-success' : 'text-danger'}>
                           {act.status}
                         </span>
                       </div>
                       {act.output && (
-                        <pre className="text-[10px] text-muted overflow-x-auto p-2 rounded bg-card-bg">
+                        <pre className="text-2xs text-muted overflow-x-auto p-2 rounded bg-card-bg">
                           {JSON.stringify(act.output, null, 2)}
                         </pre>
                       )}

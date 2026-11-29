@@ -151,22 +151,22 @@ export interface PermissionModule {
 // 16 Enterprise Departments Catalogue
 // ─────────────────────────────────────────────────────────────────────
 export const ENTERPRISE_DEPARTMENTS = [
-  { id: 'exec', name: 'Executive Leadership', color: '#8B5CF6', description: 'Executive strategy, governance and company-wide direction.' },
-  { id: 'eng', name: 'Software Engineering & Development', color: '#3B82F6', description: 'Core applications, services, APIs and system engineering.' },
-  { id: 'sec', name: 'Cybersecurity & Information Security', color: '#EF4444', description: 'Security monitoring, compliance audits, threat detection and data integrity.' },
-  { id: 'devops', name: 'DevOps, Cloud & Infrastructure', color: '#06B6D4', description: 'Cloud architecture, site reliability, CI/CD and infrastructure.' },
-  { id: 'qa', name: 'Quality Assurance & Testing', color: '#10B981', description: 'Test automation, quality benchmarks and release verification.' },
-  { id: 'prod', name: 'Product Management & Design', color: '#F59E0B', description: 'Product roadmaps, UX/UI design systems, and discovery.' },
-  { id: 'data', name: 'Data, Analytics & Artificial Intelligence', color: '#EC4899', description: 'Data pipelines, analytics telemetry, machine learning and AI.' },
-  { id: 'pm', name: 'Project & Program Management', color: '#6366F1', description: 'Agile sprints, milestone delivery and cross-team execution.' },
-  { id: 'fin', name: 'Finance & Accounting', color: '#14B8A6', description: 'Financial reporting, ledger accounting, invoicing and tax.' },
-  { id: 'hr', name: 'Human Resources & People Operations', color: '#F97316', description: 'Talent recruitment, employee relations and workforce culture.' },
-  { id: 'sales', name: 'Sales & Business Development', color: '#84CC16', description: 'Enterprise customer acquisition, client partnerships and sales quotas.' },
-  { id: 'mktg', name: 'Marketing & Communications', color: '#D946EF', description: 'Brand strategy, content marketing, public relations and growth.' },
-  { id: 'support', name: 'Customer Support & Professional Services', color: '#0284C7', description: 'Customer tickets, client onboarding and SLA satisfaction.' },
-  { id: 'legal', name: 'Legal, Compliance & Risk', color: '#64748B', description: 'Commercial contracts, corporate regulations, data privacy and risk.' },
-  { id: 'it', name: 'Administration & Internal IT', color: '#78716C', description: 'Internal IT systems, developer hardware and office operations.' },
-  { id: 'rnd', name: 'Research & Development', color: '#A855F7', description: 'Exploratory technology prototyping and forward-looking research.' },
+  { id: 'exec', name: 'Executive Leadership', color: '#2C4E3C', description: 'Executive strategy, governance and company-wide direction.' },
+  { id: 'eng', name: 'Software Engineering & Development', color: '#5D866C', description: 'Core applications, services, APIs and system engineering.' },
+  { id: 'sec', name: 'Cybersecurity & Information Security', color: '#A83228', description: 'Security monitoring, compliance audits, threat detection and data integrity.' },
+  { id: 'devops', name: 'DevOps, Cloud & Infrastructure', color: '#527C88', description: 'Cloud architecture, site reliability, CI/CD and infrastructure.' },
+  { id: 'qa', name: 'Quality Assurance & Testing', color: '#3F6A50', description: 'Test automation, quality benchmarks and release verification.' },
+  { id: 'prod', name: 'Product Management & Design', color: '#B09268', description: 'Product roadmaps, UX/UI design systems, and discovery.' },
+  { id: 'data', name: 'Data, Analytics & Artificial Intelligence', color: '#7A6A8C', description: 'Data pipelines, analytics telemetry, machine learning and AI.' },
+  { id: 'pm', name: 'Project & Program Management', color: '#346070', description: 'Agile sprints, milestone delivery and cross-team execution.' },
+  { id: 'fin', name: 'Finance & Accounting', color: '#6E8F7A', description: 'Financial reporting, ledger accounting, invoicing and tax.' },
+  { id: 'hr', name: 'Human Resources & People Operations', color: '#B4876A', description: 'Talent recruitment, employee relations and workforce culture.' },
+  { id: 'sales', name: 'Sales & Business Development', color: '#8A7F4E', description: 'Enterprise customer acquisition, client partnerships and sales quotas.' },
+  { id: 'mktg', name: 'Marketing & Communications', color: '#9A6B5C', description: 'Brand strategy, content marketing, public relations and growth.' },
+  { id: 'support', name: 'Customer Support & Professional Services', color: '#4C6E78', description: 'Customer tickets, client onboarding and SLA satisfaction.' },
+  { id: 'legal', name: 'Legal, Compliance & Risk', color: '#6B716C', description: 'Commercial contracts, corporate regulations, data privacy and risk.' },
+  { id: 'it', name: 'Administration & Internal IT', color: '#7D5F45', description: 'Internal IT systems, developer hardware and office operations.' },
+  { id: 'rnd', name: 'Research & Development', color: '#A08266', description: 'Exploratory technology prototyping and forward-looking research.' },
 ];
 
 // ─────────────────────────────────────────────────────────────────────

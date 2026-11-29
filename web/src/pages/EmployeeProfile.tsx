@@ -17,6 +17,7 @@ import {
   formatAccessRole 
 } from '../lib/jobTitles';
 import { JobTitleSelect } from '../components/ui/JobTitleSelect';
+import { fmtDate } from '../lib/dates';
 
 export default function EmployeeProfile() {
   const { id } = useParams();
@@ -133,7 +134,7 @@ export default function EmployeeProfile() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="w-8 h-8 border-2 border-[#FF6B4A] border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -142,7 +143,7 @@ export default function EmployeeProfile() {
     return (
       <div className="text-center py-20 font-sans select-none">
         <p className="text-muted text-xs">Team member profile not found.</p>
-        <button onClick={() => navigate('/employees')} className="mt-4 px-3.5 py-1.5 bg-[#FF6B4A] text-main rounded text-xs font-semibold">
+        <button onClick={() => navigate('/employees')} className="btn btn-primary btn-sm mt-4">
           Return to Directory
         </button>
       </div>
@@ -157,7 +158,7 @@ export default function EmployeeProfile() {
     { label: 'CAREER LEVEL', value: userOrg?.career_level || 'L3' },
     { label: 'JOB TITLE', value: userOrg?.job_title || 'Team Member' },
     { label: 'DEPARTMENT', value: profile.department || 'General Org' },
-    { label: 'ACTIVE TASKS', value: activeCount < 10 ? `0${activeCount}` : activeCount },
+    { label: 'ACTIVE TASKS', value: activeCount },
     { label: 'PRESENCE', value: profile.is_online ? 'Active' : 'Offline', indicator: profile.is_online ? 'Online' : undefined },
   ];
 
@@ -171,7 +172,7 @@ export default function EmployeeProfile() {
           { label: 'Employees', href: '/employees' },
           { label: profile.full_name || 'Member' }
         ]}
-        description="Organizational intelligence, assigned deliverables, and RBAC governance."
+        description="Profile, role and assigned work."
         actions={
           <button
             onClick={() => navigate('/employees')}
@@ -192,21 +193,21 @@ export default function EmployeeProfile() {
         {/* Left Column: Identity & Access */}
         <div className="lg:col-span-4 space-y-6">
           <div className="bg-card-bg border border-divider rounded-lg p-5 text-center flex flex-col items-center">
-            <div className="w-16 h-16 rounded-md bg-hover border border-divider text-main flex items-center justify-center font-bold text-xl mb-3">
+            <div className="w-16 h-16 rounded-md bg-hover border border-divider text-main flex items-center justify-center font-semibold text-xl mb-3">
               {profile.avatar_url ? (
                 <img src={profile.avatar_url} className="w-16 h-16 rounded-md object-cover" />
               ) : (
                 (profile.full_name || profile.email || 'U').charAt(0).toUpperCase()
               )}
             </div>
-            <h2 className="text-sm font-bold text-main">{profile.full_name || 'Member'}</h2>
+            <h2 className="text-sm font-semibold text-main">{profile.full_name || 'Member'}</h2>
             {userOrg?.job_title && (
-              <p className="text-xs text-zinc-300 font-medium mt-0.5">{userOrg.job_title}</p>
+              <p className="text-xs text-main font-medium mt-0.5">{userOrg.job_title}</p>
             )}
             <div className="flex items-center gap-1.5 justify-center mt-1">
-              <p className="text-[11px] text-muted font-mono">{profile.email}</p>
+              <p className="text-2xs text-muted tabular-nums">{profile.email}</p>
               {userOrg?.career_level && (
-                <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 bg-white/[0.08] text-muted rounded border border-white/[0.1]">
+                <span className="text-2xs tabular-nums font-semibold px-1.5 py-0.5 bg-ink/[0.08] text-muted rounded border border-ink/[0.1]">
                   {userOrg.career_level}
                 </span>
               )}
@@ -235,7 +236,7 @@ export default function EmployeeProfile() {
           {/* Professional Job Title Manager */}
           {canManageRoles && (
             <div className="bg-card-bg border border-divider rounded-lg p-4 space-y-3">
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block">
+              <span className="text-2xs font-medium text-muted block">
                 Professional Job Title
               </span>
               <div>
@@ -250,7 +251,7 @@ export default function EmployeeProfile() {
                 type="button"
                 onClick={handleUpdateJobTitle}
                 disabled={savingJobTitle || selectedJobTitle === (userOrg?.job_title || profile.job_title)}
-                className="w-full flex items-center justify-center gap-1.5 py-1.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white font-semibold text-xs rounded transition-colors shadow-sm cursor-pointer"
+                className="w-full flex items-center justify-center gap-1.5 py-1.5 bg-accent hover:bg-accent-hover disabled:opacity-40 text-accent-fg font-semibold text-xs rounded transition-colors shadow-sm cursor-pointer"
               >
                 <Save size={12} />
                 <span>{savingJobTitle ? 'Saving...' : savedJobTitleSuccess ? 'Job Title Saved' : 'Update Job Title'}</span>
@@ -261,7 +262,7 @@ export default function EmployeeProfile() {
           {/* Access & RBAC Role Manager */}
           {canManageRoles && (
             <div className="bg-card-bg border border-divider rounded-lg p-4 space-y-3">
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block">
+              <span className="text-2xs font-medium text-muted block">
                 Access & RBAC Role
               </span>
               <div>
@@ -280,7 +281,7 @@ export default function EmployeeProfile() {
                 type="button"
                 onClick={handleUpdateRole}
                 disabled={saving || selectedRole === (userOrg?.role || profile.role)}
-                className="w-full flex items-center justify-center gap-1.5 py-1.5 bg-[#FF6B4A] hover:bg-[#FF552B] disabled:opacity-40 text-main font-semibold text-xs rounded transition-colors shadow-sm cursor-pointer"
+                className="w-full flex items-center justify-center gap-1.5 py-1.5 bg-accent hover:bg-accent-hover disabled:opacity-40 text-accent-fg font-semibold text-xs rounded transition-colors shadow-sm cursor-pointer"
               >
                 <Save size={12} />
                 <span>{saving ? 'Updating...' : savedSuccess ? 'Role Saved' : 'Update Role'}</span>
@@ -290,7 +291,7 @@ export default function EmployeeProfile() {
                 <button
                   type="button"
                   onClick={() => navigate(`/roles-permissions?tab=assignments&member=${id}`)}
-                  className="flex items-center gap-1.5 text-[11px] text-[#FF6B4A] hover:underline cursor-pointer"
+                  className="flex items-center gap-1.5 text-2xs text-accent hover:underline cursor-pointer"
                 >
                   <Shield size={12} />
                   <span>Open Full RBAC & Seniority →</span>
@@ -305,21 +306,21 @@ export default function EmployeeProfile() {
           <div className="bg-card-bg border border-divider rounded-lg p-4 space-y-3">
             <div className="flex items-center justify-between pb-3 border-b border-divider">
               <div className="flex items-center gap-2">
-                <CheckSquare size={14} className="text-[#FF6B4A]" />
-                <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-main">Assigned Deliverables ({tasks.length})</h3>
+                <CheckSquare size={14} className="text-accent" />
+                <h3 className="text-xs font-medium text-main">Assigned Deliverables ({tasks.length})</h3>
               </div>
-              <span className="text-[10px] font-mono text-muted">{doneCount} completed</span>
+              <span className="text-2xs tabular-nums text-muted">{doneCount} completed</span>
             </div>
 
-            <div className="divide-y divide-white/[0.03]">
+            <div className="divide-y divide-ink/[0.03]">
               {tasks.length === 0 ? (
                 <div className="py-8 text-center text-xs text-muted italic">No tasks currently assigned.</div>
               ) : (
                 tasks.map(t => (
                   <div key={t.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className={`w-1.5 h-1.5 rounded-full ${t.status === 'done' ? 'bg-emerald-400' : 'bg-blue-400'}`} />
-                      <span className={`truncate ${t.status === 'done' ? 'line-through text-muted' : 'text-zinc-200'}`}>
+                      <span className={`w-1.5 h-1.5 rounded-full ${t.status === 'done' ? 'bg-success' : 'bg-info'}`} />
+                      <span className={`truncate ${t.status === 'done' ? 'line-through text-muted' : 'text-main'}`}>
                         {t.title}
                       </span>
                     </div>
@@ -327,8 +328,8 @@ export default function EmployeeProfile() {
                     <div className="flex items-center gap-3 shrink-0">
                       <StatusSignal status={t.status} />
                       {t.due_date && (
-                        <span className="text-[10px] font-mono text-muted">
-                          {new Date(t.due_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                        <span className="text-2xs tabular-nums text-muted">
+                          {fmtDate(t.due_date, undefined, { month: 'short', day: 'numeric' })}
                         </span>
                       )}
                     </div>

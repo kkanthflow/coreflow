@@ -9,6 +9,7 @@ import { toast } from '../../ui/Toast';
 import { DepartmentHeader } from '../DepartmentHeader';
 import { DepartmentTabs, type TabDefinition } from '../DepartmentTabs';
 import type { DepartmentOperationalRecord } from '../modules/ModuleDetailView';
+import { fmtDate } from '../../../lib/dates';
 
 interface CustomWorkspaceProps {
   department: any;
@@ -182,30 +183,30 @@ export function CustomWorkspace({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-surface-elevated border border-border-subtle rounded-xl p-5 hover:border-border-strong transition-all">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">Enabled Capabilities</span>
-                <div className="p-2 bg-indigo-500/10 text-indigo-400 rounded-lg">
+                <span className="text-xs font-semibold text-text-muted">Enabled Capabilities</span>
+                <div className="p-2 bg-info/10 text-info rounded-lg">
                   <Layers className="w-5 h-5" />
                 </div>
               </div>
               <div className="mt-3 flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-text-primary">{capabilityStats.totalCaps}</span>
+                <span className="text-2xl font-semibold text-text-primary">{capabilityStats.totalCaps}</span>
                 <span className="text-xs text-text-muted">active modules</span>
               </div>
-              <div className="mt-2 flex items-center text-xs text-indigo-400">
+              <div className="mt-2 flex items-center text-xs text-info">
                 <span>Dynamically synthesized</span>
               </div>
             </div>
 
             <div className="bg-surface-elevated border border-border-subtle rounded-xl p-5 hover:border-border-strong transition-all">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">Active Work Items</span>
-                <div className="p-2 bg-emerald-500/10 text-emerald-400 rounded-lg">
+                <span className="text-xs font-semibold text-text-muted">Active Work Items</span>
+                <div className="p-2 bg-success/10 text-success rounded-lg">
                   <CheckSquare className="w-5 h-5" />
                 </div>
               </div>
               <div className="mt-3 flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-text-primary">{capabilityStats.activeRecords}</span>
-                <span className="text-xs text-emerald-400">in progress</span>
+                <span className="text-2xl font-semibold text-text-primary">{capabilityStats.activeRecords}</span>
+                <span className="text-xs text-success">in progress</span>
               </div>
               <div className="mt-2 flex items-center text-xs text-text-muted">
                 <span>{capabilityStats.completedRecords} completed</span>
@@ -214,29 +215,29 @@ export function CustomWorkspace({
 
             <div className="bg-surface-elevated border border-border-subtle rounded-xl p-5 hover:border-border-strong transition-all">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">Team Personnel</span>
-                <div className="p-2 bg-cyan-500/10 text-cyan-400 rounded-lg">
+                <span className="text-xs font-semibold text-text-muted">Team Personnel</span>
+                <div className="p-2 bg-info/10 text-info rounded-lg">
                   <Users className="w-5 h-5" />
                 </div>
               </div>
               <div className="mt-3 flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-text-primary">{members.length}</span>
+                <span className="text-2xl font-semibold text-text-primary">{members.length}</span>
                 <span className="text-xs text-text-muted">members assigned</span>
               </div>
-              <div className="mt-2 flex items-center text-xs text-cyan-400">
+              <div className="mt-2 flex items-center text-xs text-info">
                 <span>Collaborating across domains</span>
               </div>
             </div>
 
             <div className="bg-surface-elevated border border-border-subtle rounded-xl p-5 hover:border-border-strong transition-all">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">Workspace Governance</span>
-                <div className="p-2 bg-amber-500/10 text-amber-400 rounded-lg">
+                <span className="text-xs font-semibold text-text-muted">Workspace Governance</span>
+                <div className="p-2 bg-warning/10 text-warning rounded-lg">
                   <Shield className="w-5 h-5" />
                 </div>
               </div>
               <div className="mt-3 flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-emerald-400">Secure</span>
+                <span className="text-2xl font-semibold text-success">Secure</span>
                 <span className="text-xs text-text-muted">RLS Enforced</span>
               </div>
               <div className="mt-2 flex items-center text-xs text-text-muted">
@@ -257,13 +258,13 @@ export function CustomWorkspace({
           <div className="bg-surface-elevated border border-border-subtle rounded-xl p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-semibold text-text-primary flex items-center gap-2">
-                <Layers className="w-4 h-4 text-indigo-400" />
+                <Layers className="w-4 h-4 text-muted" />
                 Enabled Capabilities ({activeCapabilities.length})
               </h3>
               {canAdminWorkspace && onOpenSettings && (
                 <button
                   onClick={onOpenSettings}
-                  className="text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1"
+                  className="text-xs text-info hover:text-info flex items-center gap-1"
                 >
                   <Settings className="w-3.5 h-3.5" />
                   Configure Capabilities
@@ -276,7 +277,7 @@ export function CustomWorkspace({
                 <div key={cap.id || cap.key} className="p-3 bg-surface-base border border-border-subtle rounded-lg">
                   <p className="text-sm font-semibold text-text-primary">{cap.name || cap.key}</p>
                   <p className="text-xs text-text-muted mt-1">{cap.description || 'Functional capability active.'}</p>
-                  <span className="inline-block mt-2 text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400">
+                  <span className="inline-block mt-2 text-2xs uppercase font-medium px-2 py-0.5 rounded bg-info/10 text-info">
                     {cap.category || 'Operational'}
                   </span>
                 </div>
@@ -290,10 +291,10 @@ export function CustomWorkspace({
       {activeTab === 'operations' && (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <h2 className="text-lg font-bold text-text-primary">Department Operational Items</h2>
+            <h2 className="text-lg font-semibold text-text-primary">Department Operational Items</h2>
             <button
               onClick={() => setIsRecordModalOpen(true)}
-              className="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-500 transition-colors shadow-sm"
+              className="btn btn-primary"
             >
               <Plus className="w-4 h-4 mr-1.5" />
               New Work Item
@@ -325,14 +326,14 @@ export function CustomWorkspace({
                       <tr key={rec.id} className="hover:bg-surface-base/50">
                         <td className="px-6 py-4 font-medium text-text-primary">{rec.title}</td>
                         <td className="px-6 py-4">
-                          <span className="text-xs px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400 font-medium">
+                          <span className="text-xs px-2 py-0.5 rounded bg-info/10 text-info font-medium">
                             {rec.module_key}
                           </span>
                         </td>
                         <td className="px-6 py-4">
-                          <span className={`text-xs px-2 py-0.5 rounded uppercase font-bold ${
-                            rec.priority === 'urgent' ? 'bg-red-500/10 text-red-400' :
-                            rec.priority === 'high' ? 'bg-amber-500/10 text-amber-400' :
+                          <span className={`text-xs px-2 py-0.5 rounded uppercase font-semibold ${
+ rec.priority === 'urgent' ? 'bg-danger/10 text-danger' :
+                            rec.priority === 'high' ? 'bg-warning/10 text-warning' :
                             'bg-surface-base text-text-muted'
                           }`}>
                             {rec.priority || 'normal'}
@@ -351,10 +352,10 @@ export function CustomWorkspace({
                           </select>
                         </td>
                         <td className="px-6 py-4 text-xs text-text-muted">
-                          {new Date(rec.created_at).toLocaleDateString()}
+                          {fmtDate(rec.created_at)}
                         </td>
                         <td className="px-6 py-4 text-right">
-                          <span className="text-xs text-emerald-400">Synced</span>
+                          <span className="text-xs text-success">Synced</span>
                         </td>
                       </tr>
                     ))
@@ -374,7 +375,7 @@ export function CustomWorkspace({
             {canAdminWorkspace && onOpenSettings && (
               <button
                 onClick={onOpenSettings}
-                className="px-3 py-1.5 text-xs bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg flex items-center gap-1.5"
+                className="btn btn-primary btn-sm"
               >
                 <Settings className="w-3.5 h-3.5" />
                 Manage Capabilities
@@ -386,10 +387,10 @@ export function CustomWorkspace({
             {activeCapabilities.map((cap) => (
               <div key={cap.id || cap.key} className="bg-surface-elevated border border-border-subtle rounded-xl p-5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400">
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded bg-info/10 text-info">
                     {cap.category || 'Operational'}
                   </span>
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                  <CheckCircle2 className="w-4 h-4 text-success" />
                 </div>
                 <h4 className="mt-3 text-base font-semibold text-text-primary">{cap.name || cap.key}</h4>
                 <p className="mt-1 text-xs text-text-muted">{cap.description || 'Active operational capability.'}</p>
@@ -409,7 +410,7 @@ export function CustomWorkspace({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {members.map((member) => (
               <div key={member.id} className="bg-surface-elevated border border-border-subtle rounded-xl p-4 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-indigo-500/10 text-indigo-400 flex items-center justify-center font-bold text-sm">
+                <div className="w-10 h-10 rounded-full bg-info/10 text-info flex items-center justify-center font-semibold text-sm">
                   {member.user?.name ? member.user.name.charAt(0).toUpperCase() : 'U'}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -424,13 +425,13 @@ export function CustomWorkspace({
 
       {/* Modal */}
       {isRecordModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/65 p-4">
           <div className="bg-surface-elevated border border-border-subtle rounded-xl w-full max-w-md p-6 space-y-4">
-            <h3 className="text-lg font-bold text-text-primary">Create Work Item</h3>
+            <h3 className="text-lg font-semibold text-text-primary">Create Work Item</h3>
             <form onSubmit={handleCreateRecord} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-text-muted mb-1">Title</label>
-                <input
+                <label htmlFor="customworkspace-title" className="block text-xs font-medium text-text-muted mb-1">Title</label>
+                <input id="customworkspace-title"
                   type="text"
                   required
                   value={recordTitle}
@@ -441,8 +442,8 @@ export function CustomWorkspace({
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-text-muted mb-1">Module</label>
-                  <select
+                  <label htmlFor="customworkspace-module" className="block text-xs font-medium text-text-muted mb-1">Module</label>
+                  <select id="customworkspace-module"
                     value={recordModule}
                     onChange={(e) => setRecordModule(e.target.value)}
                     className="w-full bg-surface-base border border-border-subtle rounded-lg px-3 py-2 text-sm text-text-primary"
@@ -458,8 +459,8 @@ export function CustomWorkspace({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-text-muted mb-1">Priority</label>
-                  <select
+                  <label htmlFor="customworkspace-priority" className="block text-xs font-medium text-text-muted mb-1">Priority</label>
+                  <select id="customworkspace-priority"
                     value={recordPriority}
                     onChange={(e) => setRecordPriority(e.target.value)}
                     className="w-full bg-surface-base border border-border-subtle rounded-lg px-3 py-2 text-sm text-text-primary"
@@ -471,8 +472,8 @@ export function CustomWorkspace({
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-text-muted mb-1">Description</label>
-                <textarea
+                <label htmlFor="customworkspace-description" className="block text-xs font-medium text-text-muted mb-1">Description</label>
+                <textarea id="customworkspace-description"
                   rows={3}
                   value={recordDesc}
                   onChange={(e) => setRecordDesc(e.target.value)}
@@ -491,7 +492,7 @@ export function CustomWorkspace({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg"
+                  className="btn btn-primary"
                 >
                   {submitting ? 'Creating...' : 'Create Item'}
                 </button>

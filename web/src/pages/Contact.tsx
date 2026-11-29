@@ -1,52 +1,65 @@
-import { Mail, MessageSquare } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import AuvrynLogo from '../components/AuvrynLogo';
+import { Mail, Shield } from 'lucide-react';
+import { PublicHeader, PublicFooter } from '../components/landing/PublicChrome';
+import { usePageMeta } from '../lib/usePageMeta';
+import { FOX_THINKING } from '../lib/mascot';
+
+const CHANNELS = [
+  {
+    icon: Mail,
+    title: 'Support',
+    body: 'Account access, billing questions and help using Auvryn.',
+    email: 'support@auvryn.com',
+  },
+  {
+    icon: Shield,
+    title: 'Privacy and legal',
+    body: 'Data requests, account deletion and questions about our policies.',
+    email: 'auvryn.support@gmail.com',
+  },
+];
 
 export default function Contact() {
+  usePageMeta({ title: 'Contact · Auvryn', description: 'Email Auvryn support, or the privacy and legal team.', path: '/contact' });
   return (
-    <div className="min-h-screen bg-app text-main font-sans selection:bg-[#FF6B4A]/30 selection:text-main pb-24">
-      <nav className="fixed top-0 w-full z-50 bg-app/80 backdrop-blur-md border-b border-divider">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-hover border border-divider flex items-center justify-center shrink-0">
-              <AuvrynLogo size={16} />
-            </div>
-            <span className="text-main font-bold text-sm tracking-tight">AUVRYN</span>
-          </Link>
-          <Link to="/login" className="px-4 py-2 bg-[#FF6B4A] hover:bg-[#FF552B] text-main text-xs font-semibold rounded-lg transition-colors">
-            Sign In
-          </Link>
+    <div className="min-h-screen bg-bg text-main flex flex-col">
+      <PublicHeader />
+      <main className="flex-1 max-w-[1600px] w-full mx-auto px-5 sm:px-8 lg:px-12 2xl:px-16 pt-14 pb-20 grid grid-cols-1 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-10 lg:gap-16 items-start">
+        <div className="relative">
+          <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-[-0.02em]">Contact us</h1>
+          <p className="mt-3 text-muted max-w-xl">
+            Email the team that can help. We reply from the same address you write to.
+          </p>
+          <p className="mt-6 text-sm text-muted max-w-xl">
+            Already signed in? The fox button in the top bar of the app explains the page you’re on and can replay
+            the guided tour.
+          </p>
+          <img
+            src={FOX_THINKING.src}
+            alt=""
+            width={FOX_THINKING.width}
+            height={FOX_THINKING.height}
+            loading="lazy"
+            className="hidden lg:block mt-8 w-60 h-auto object-contain select-none"
+            draggable={false}
+          />
         </div>
-      </nav>
 
-      <div className="pt-32 px-6 max-w-2xl mx-auto text-center">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#FF6B4A]/10 text-[#FF6B4A] mb-6">
-          <MessageSquare size={32} />
-        </div>
-        
-        <h1 className="text-4xl font-extrabold tracking-tight mb-4">Contact AUVRYN</h1>
-        <p className="text-muted text-lg mb-12">We are here to help. Reach out to our support and legal teams.</p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-left">
-          <div className="p-6 bg-card-bg border border-divider rounded-xl">
-            <div className="w-10 h-10 rounded-lg bg-hover border border-divider flex items-center justify-center text-main mb-4">
-              <Mail size={20} />
-            </div>
-            <h3 className="text-lg font-bold text-main mb-2">General Support</h3>
-            <p className="text-sm text-muted mb-4">For account issues, billing, and general inquiries.</p>
-            <a href="mailto:support@auvryn.com" className="text-[#FF6B4A] font-semibold hover:underline">support@auvryn.com</a>
-          </div>
-
-          <div className="p-6 bg-card-bg border border-divider rounded-xl">
-            <div className="w-10 h-10 rounded-lg bg-hover border border-divider flex items-center justify-center text-main mb-4">
-              <Mail size={20} />
-            </div>
-            <h3 className="text-lg font-bold text-main mb-2">Privacy & Legal</h3>
-            <p className="text-sm text-muted mb-4">For privacy concerns and data removal requests.</p>
-            <a href="mailto:auvryn.support@gmail.com" className="text-[#FF6B4A] font-semibold hover:underline">auvryn.support@gmail.com</a>
-          </div>
-        </div>
-      </div>
+        <ul className="border border-line rounded-xl divide-y divide-line bg-surface lg:mt-4">
+          {CHANNELS.map(({ icon: Icon, title, body, email }) => (
+            <li key={title} className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+              <Icon size={18} strokeWidth={1.75} className="text-accent shrink-0" aria-hidden />
+              <div className="flex-1 min-w-0">
+                <h2 className="text-sm font-semibold">{title}</h2>
+                <p className="text-sm text-muted mt-0.5">{body}</p>
+              </div>
+              <a href={`mailto:${email}`} className="btn btn-secondary btn-sm self-start sm:self-auto">
+                {email}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </main>
+      <PublicFooter />
     </div>
   );
 }

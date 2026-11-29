@@ -1,49 +1,18 @@
-import AuvrynLogo from '../AuvrynLogo';
-
 interface FoxLoaderProps {
   size?: 'sm' | 'md' | 'lg';
   text?: string;
   className?: string;
 }
 
-/**
- * Lightweight Auvryn-branded signature loading indicator
- * Uses the glowing orange ribbon ring and Auvryn geometric emblem.
- */
-export default function AuvrynFoxLoader({
-  size = 'md',
-  text,
-  className = '',
-}: FoxLoaderProps) {
-  const dimensions = {
-    sm: { container: 'w-7 h-7', logo: 14, ring: 'border-[2px]' },
-    md: { container: 'w-11 h-11', logo: 20, ring: 'border-[2.5px]' },
-    lg: { container: 'w-16 h-16', logo: 30, ring: 'border-[3px]' },
-  }[size];
+/** Quiet loading indicator: a thin accent spinner with an optional status line. */
+export default function AuvrynFoxLoader({ size = 'md', text, className = '' }: FoxLoaderProps) {
+  const dim = { sm: 'w-4 h-4 border-2', md: 'w-5 h-5 border-2', lg: 'w-6 h-6 border-[2.5px]' }[size];
+  const label = text ? text.charAt(0).toUpperCase() + text.slice(1).toLowerCase().replace(/\.+$/, '…') : undefined;
 
   return (
-    <div className={`inline-flex flex-col items-center justify-center gap-3 select-none ${className}`}>
-      <div className={`relative ${dimensions.container} flex items-center justify-center`}>
-        {/* Soft radial glow */}
-        <div className="absolute -inset-2 rounded-full bg-[#FF5A36]/20 blur-md animate-pulse pointer-events-none" />
-
-        {/* Outer glowing orange ribbon ring */}
-        <div
-          className={`absolute inset-0 rounded-full ${dimensions.ring} border-[#FF5A36]/30 border-t-[#FF5A36] border-r-[#FFA07A] animate-spin`}
-          style={{ animationDuration: '0.9s' }}
-        />
-
-        {/* Center geometric logo emblem */}
-        <div className="relative z-10 flex items-center justify-center">
-          <AuvrynLogo size={dimensions.logo} color="#FF5A36" />
-        </div>
-      </div>
-
-      {text && (
-        <span className="text-xs font-mono text-muted tracking-wide animate-pulse">
-          {text}
-        </span>
-      )}
+    <div role="status" aria-live="polite" className={`inline-flex flex-col items-center justify-center gap-3 ${className}`}>
+      <span className={`${dim} rounded-full border-line-strong border-t-accent animate-spin`} aria-hidden />
+      <span className={label ? 'text-sm text-muted' : 'sr-only'}>{label ?? 'Loading'}</span>
     </div>
   );
 }

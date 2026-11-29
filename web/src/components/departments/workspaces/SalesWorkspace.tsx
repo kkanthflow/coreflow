@@ -1,21 +1,36 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import {
-  Target, TrendingUp, Users, Megaphone, LineChart, FileText,
-  DollarSign, Plus, Search, Filter, CheckCircle2, Clock,
-  AlertTriangle, RefreshCw, Shield, ArrowRight, Check, X,
-  Calendar, User, Tag
+  Banknote,
+  LineChart,
+  Megaphone,
+  Plus,
+  Shield,
+  Target,
+  TrendingUp,
+  Users,
+  X,
 } from 'lucide-react';
+import { readMetaNumber, readMetaString } from '../../../hooks/seedScopeRegistry';
+import { useOpportunities } from '../../../hooks/useOpportunities';
 import { supabase } from '../../../lib/supabase';
+import { formatCurrency } from '../../../lib/currency';
+import { useWorkspace } from '../../../hooks/useWorkspace';
+import type {
+  DepartmentRecordRow,
+  WorkspaceDepartment,
+  WorkspaceMember,
+} from '../../../types/dashboard';
 import { toast } from '../../ui/Toast';
+import { OpportunityPipeline } from '../../pipeline/OpportunityPipeline';
 import { DepartmentHeader } from '../DepartmentHeader';
 import { DepartmentTabs, type TabDefinition } from '../DepartmentTabs';
-import type { DepartmentOperationalRecord } from '../modules/ModuleDetailView';
 
 interface SalesWorkspaceProps {
-  department: any;
+  department: WorkspaceDepartment | null;
   deptId: string;
   orgId: string;
-  members: any[];
+  members: WorkspaceMember[];
   canAdminWorkspace: boolean;
   isOwner: boolean;
   hasOrgOversight: boolean;
@@ -28,14 +43,17 @@ export function SalesWorkspace({
   orgId,
   members,
   canAdminWorkspace,
-  isOwner,
-  hasOrgOversight,
-  onRefresh,
 }: SalesWorkspaceProps) {
+  // Money is shown in the organisation's own currency (it was a hardcoded "$").
+  const { defaultCurrency } = useWorkspace();
+  const money = (n: number) => formatCurrency(n, defaultCurrency);
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState('overview');
-  const [leads, setLeads] = useState<DepartmentOperationalRecord[]>([]);
-  const [campaigns, setCampaigns] = useState<DepartmentOperationalRecord[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [leads, setLeads] = useState<DepartmentRecordRow[]>([]);
+  const [campaigns, setCampaigns] = useState<DepartmentRecordRow[]>([]);
+
+  const effectiveOrgId = orgId || department?.org_id || '';
+  const { opportunities } = useOpportunities(deptId, effectiveOrgId);
 
   // Modals
   const [isLeadModalOpen, setIsLeadModalOpen] = useState(false);
@@ -46,18 +64,16 @@ export function SalesWorkspace({
   const [leadTitle, setLeadTitle] = useState('');
   const [leadCompany, setLeadCompany] = useState('');
   const [leadAmount, setLeadAmount] = useState('');
-  const [leadStage, setLeadStage] = useState('new');
-  const [leadAssignee, setLeadAssignee] = useState('');
 
   // Campaign Form
   const [campaignTitle, setCampaignTitle] = useState('');
   const [campaignBudget, setCampaignBudget] = useState('');
   const [campaignChannel, setCampaignChannel] = useState('Email & Content');
-  const [campaignTarget, setCampaignTarget] = useState('Enterprise B2B');
+  const campaignTarget = 'Enterprise B2B';
 
   // Load Sales Data
-  const loadSalesData = async () => {
-    setLoading(true);
+  const loadSalesData = useCallback(async () => {
+    if (!deptId) return;
     try {
       const { data, error } = await supabase
         .from('department_records')
@@ -73,31 +89,31 @@ export function SalesWorkspace({
           .from('department_records')
           .select('*')
           .eq('department_id', deptId);
-        const allRecords = fallbackRecords || [];
-        setLeads(allRecords.filter(r => r.module_key === 'leads'));
-        setCampaigns(allRecords.filter(r => r.module_key === 'campaigns'));
+        const allRecords = (fallbackRecords ?? []) as DepartmentRecordRow[];
+        setLeads(allRecords.filter((r) => r.module_key === 'leads'));
+        setCampaigns(allRecords.filter((r) => r.module_key === 'campaigns'));
       } else {
-        const allRecords = data || [];
-        setLeads(allRecords.filter(r => r.module_key === 'leads'));
-        setCampaigns(allRecords.filter(r => r.module_key === 'campaigns'));
+        const allRecords = (data ?? []) as DepartmentRecordRow[];
+        setLeads(allRecords.filter((r) => r.module_key === 'leads'));
+        setCampaigns(allRecords.filter((r) => r.module_key === 'campaigns'));
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error loading sales workspace data:', err);
-    } finally {
-      setLoading(false);
     }
-  };
+  }, [deptId]);
 
   useEffect(() => {
-    loadSalesData();
-  }, [deptId, orgId]);
+    void loadSalesData();
+  }, [loadSalesData, orgId]);
 
   // Aggregate Metrics
   const metrics = useMemo(() => {
     let pipelineValue = 0;
     let wonRevenue = 0;
-    leads.forEach(l => {
-      const val = Number(l.metadata?.amount || l.metadata?.lead_value || 0);
+    leads.forEach((l) => {
+      const val =
+        readMetaNumber(l.metadata, 'amount', 0) ||
+        readMetaNumber(l.metadata, 'lead_value', 0);
       if (l.status === 'won') {
         wonRevenue += val;
       } else if (l.status !== 'lost') {
@@ -106,37 +122,38 @@ export function SalesWorkspace({
     });
 
     const totalDeals = leads.length;
-    const wonCount = leads.filter(l => l.status === 'won').length;
+    const wonCount = leads.filter((l) => l.status === 'won').length;
     const winRate = totalDeals > 0 ? Math.round((wonCount / totalDeals) * 100) : 0;
 
     return {
       pipelineValue,
       wonRevenue,
-      activeLeadsCount: leads.filter(l => l.status !== 'won' && l.status !== 'lost').length,
+      activeLeadsCount: leads.filter((l) => l.status !== 'won' && l.status !== 'lost').length,
       winRate,
       activeCampaignsCount: campaigns.length,
     };
   }, [leads, campaigns]);
 
   // Create Lead
-  const handleCreateLead = async (e: React.FormEvent) => {
+  const handleCreateLead = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!leadTitle.trim()) return;
 
     setSubmitting(true);
     try {
+      const parsedAmount = parseFloat(leadAmount) || 0;
       const { error } = await supabase.from('department_records').insert({
         org_id: orgId,
         department_id: deptId,
         module_key: 'leads',
         title: leadTitle.trim(),
         description: `Lead from ${leadCompany || 'Prospective Client'}`,
-        status: leadStage,
+        status: 'new',
         priority: 'high',
-        assigned_to: leadAssignee || null,
+        assigned_to: null,
         metadata: {
-          amount: parseFloat(leadAmount) || 0,
-          lead_value: parseFloat(leadAmount) || 0,
+          amount: parsedAmount,
+          lead_value: parsedAmount,
           company: leadCompany.trim() || 'Enterprise Prospect',
         },
       });
@@ -147,16 +164,18 @@ export function SalesWorkspace({
       setLeadTitle('');
       setLeadCompany('');
       setLeadAmount('');
-      loadSalesData();
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to create lead.');
+      await loadSalesData();
+      void queryClient.invalidateQueries({ queryKey: ['opportunities', deptId] });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to create lead.';
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }
   };
 
   // Create Campaign
-  const handleCreateCampaign = async (e: React.FormEvent) => {
+  const handleCreateCampaign = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!campaignTitle.trim()) return;
 
@@ -182,9 +201,10 @@ export function SalesWorkspace({
       setIsCampaignModalOpen(false);
       setCampaignTitle('');
       setCampaignBudget('');
-      loadSalesData();
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to create campaign.');
+      await loadSalesData();
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to create campaign.';
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }
@@ -200,66 +220,79 @@ export function SalesWorkspace({
 
       if (error) throw error;
       toast.success(`Deal stage updated to ${newStage}.`);
-      loadSalesData();
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to update stage.');
+      await loadSalesData();
+      void queryClient.invalidateQueries({ queryKey: ['opportunities', deptId] });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to update stage.';
+      toast.error(message);
     }
   };
 
   // Sales Navigation Tabs
-  const salesTabs: TabDefinition[] = [
-    { id: 'overview', label: 'Pipeline & Funnel', icon: Target },
-    { id: 'leads', label: 'Leads & Prospect Intake', count: leads.length, icon: TrendingUp },
-    { id: 'deals', label: 'Deals & Opportunities', count: leads.filter(l => ['qualified', 'proposal', 'negotiation', 'won'].includes(l.status)).length, icon: DollarSign },
-    { id: 'campaigns', label: 'Campaigns & Outreach', count: campaigns.length, icon: Megaphone },
-    { id: 'analytics', label: 'Acquisition & Attribution', icon: LineChart },
-    { id: 'team', label: 'Sales Team', count: members.length, icon: Users },
-  ];
+  const salesTabs: TabDefinition[] = useMemo(
+    () => [
+      { id: 'overview', label: 'Pipeline & Funnel', icon: Target },
+      { id: 'leads', label: 'Leads & Prospect Intake', count: leads.length, icon: TrendingUp },
+      {
+        id: 'deals',
+        label: 'Deals & Opportunities',
+        count: opportunities.length,
+        icon: Banknote,
+      },
+      { id: 'campaigns', label: 'Campaigns & Outreach', count: campaigns.length, icon: Megaphone },
+      { id: 'analytics', label: 'Acquisition & Attribution', icon: LineChart },
+      { id: 'team', label: 'Sales Team', count: members.length, icon: Users },
+    ],
+    [leads.length, opportunities.length, campaigns.length, members.length],
+  );
 
   return (
     <div className="space-y-6">
       {/* ── HEADER ── */}
       <DepartmentHeader
-        name={department.name}
-        description={department.description || 'Lead qualification, pipeline velocity, deal negotiation, and marketing campaigns.'}
-        color={department.color || '#F59E0B'}
+        name={department?.name || 'Sales & Marketing'}
+        description={
+          department?.description ||
+          'Lead qualification, pipeline velocity, deal negotiation, and marketing campaigns.'
+        }
+        color={department?.color || '#8A7F4E'}
         badge="SALES & MARKETING"
-        headUser={department.head_user}
-        parentDepartmentName={department.parent_department?.name}
+        headUser={department?.head_user}
+        parentDepartmentName={department?.parent_department?.name}
       />
 
       {/* ── SALES KPI METRIC STRIP ── */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="bg-surface-1 border border-border-subtle rounded-xl p-4 shadow-xs">
-          <div className="text-[11px] uppercase tracking-wider text-text-muted font-semibold">Active Pipeline Value</div>
-          <div className="text-xl font-bold font-mono text-amber-400 mt-1">
-            ${metrics.pipelineValue.toLocaleString()}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-line border border-line rounded-xl overflow-hidden">
+        <div className="bg-surface p-4 min-w-0">
+          <div className="text-xs text-text-muted">Active Pipeline Value</div>
+          <div className="text-xl font-semibold tabular-nums text-text-primary mt-1">
+            {money(metrics.pipelineValue)}
           </div>
-          <div className="text-[10px] text-text-muted mt-1">{metrics.activeLeadsCount} Deals in Pipeline</div>
+          <div className="text-2xs text-text-muted mt-1">{metrics.activeLeadsCount} Deals in Pipeline</div>
         </div>
 
-        <div className="bg-surface-1 border border-border-subtle rounded-xl p-4 shadow-xs">
-          <div className="text-[11px] uppercase tracking-wider text-text-muted font-semibold">Closed-Won Revenue</div>
-          <div className="text-xl font-bold font-mono text-emerald-400 mt-1">
-            ${metrics.wonRevenue.toLocaleString()}
+        <div className="bg-surface p-4 min-w-0">
+          <div className="text-xs text-text-muted">Closed-Won Revenue</div>
+          <div className="text-xl font-semibold tabular-nums text-text-primary mt-1">
+            {money(metrics.wonRevenue)}
           </div>
-          <div className="text-[10px] text-emerald-400 font-semibold mt-1">Realized Contract Value</div>
+          <div className="text-2xs text-text-muted mt-1">Realized Contract Value</div>
         </div>
 
-        <div className="bg-surface-1 border border-border-subtle rounded-xl p-4 shadow-xs">
-          <div className="text-[11px] uppercase tracking-wider text-text-muted font-semibold">Pipeline Win Rate</div>
-          <div className="text-xl font-bold font-mono text-text-primary mt-1">
+        <div className="bg-surface p-4 min-w-0">
+          <div className="text-xs text-text-muted">Pipeline Win Rate</div>
+          <div className="text-xl font-semibold tabular-nums text-text-primary mt-1">
             {metrics.winRate}%
           </div>
-          <div className="text-[10px] text-text-muted mt-1">Qualified Deal Conversions</div>
+          <div className="text-2xs text-text-muted mt-1">Qualified Deal Conversions</div>
         </div>
 
-        <div className="bg-surface-1 border border-border-subtle rounded-xl p-4 shadow-xs">
-          <div className="text-[11px] uppercase tracking-wider text-text-muted font-semibold">Active Campaigns</div>
-          <div className="text-xl font-bold font-mono text-accent mt-1">
+        <div className="bg-surface p-4 min-w-0">
+          <div className="text-xs text-text-muted">Active Campaigns</div>
+          <div className="text-xl font-semibold tabular-nums text-text-primary mt-1">
             {metrics.activeCampaignsCount}
           </div>
-          <div className="text-[10px] text-text-muted mt-1">Multi-Channel Marketing</div>
+          <div className="text-2xs text-text-muted mt-1">Multi-Channel Marketing</div>
         </div>
       </div>
 
@@ -279,8 +312,8 @@ export function SalesWorkspace({
               <div className="bg-surface-1 border border-border-subtle rounded-xl p-5 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-sm font-bold text-text-primary flex items-center gap-2">
-                      <Target className="w-4 h-4 text-amber-400" />
+                    <h3 className="text-sm font-semibold text-text-primary flex items-center gap-2">
+                      <Target className="w-4 h-4 text-muted" />
                       <span>Sales Pipeline & Velocity Funnel</span>
                     </h3>
                     <p className="text-xs text-text-muted mt-0.5">Stage-by-stage deal progression and potential valuation.</p>
@@ -288,7 +321,7 @@ export function SalesWorkspace({
                   {canAdminWorkspace && (
                     <button
                       onClick={() => setIsLeadModalOpen(true)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent hover:bg-accent-hover whitespace-nowrap shrink-0 text-accent-fg text-xs font-semibold rounded-lg shadow-xs transition-colors"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>New Lead</span>
@@ -298,27 +331,27 @@ export function SalesWorkspace({
 
                 <div className="grid grid-cols-4 gap-2 pt-2 text-center text-xs">
                   <div className="p-3 bg-surface-2 rounded-lg border border-border-subtle space-y-1">
-                    <span className="text-[10px] uppercase font-semibold text-text-muted">Discovery</span>
-                    <div className="text-base font-bold font-mono text-text-primary">
-                      {leads.filter(l => l.status === 'new' || l.status === 'contacted').length}
+                    <span className="text-2xs font-semibold text-text-muted">Discovery</span>
+                    <div className="text-base font-semibold tabular-nums text-text-primary">
+                      {leads.filter((l) => l.status === 'new' || l.status === 'contacted').length}
                     </div>
                   </div>
                   <div className="p-3 bg-surface-2 rounded-lg border border-border-subtle space-y-1">
-                    <span className="text-[10px] uppercase font-semibold text-text-muted">Qualified</span>
-                    <div className="text-base font-bold font-mono text-blue-400">
-                      {leads.filter(l => l.status === 'qualified').length}
+                    <span className="text-2xs font-semibold text-text-muted">Qualified</span>
+                    <div className="text-base font-semibold tabular-nums text-info">
+                      {leads.filter((l) => l.status === 'qualified').length}
                     </div>
                   </div>
                   <div className="p-3 bg-surface-2 rounded-lg border border-border-subtle space-y-1">
-                    <span className="text-[10px] uppercase font-semibold text-text-muted">Proposal</span>
-                    <div className="text-base font-bold font-mono text-amber-400">
-                      {leads.filter(l => l.status === 'proposal').length}
+                    <span className="text-2xs font-semibold text-text-muted">Proposal</span>
+                    <div className="text-base font-semibold tabular-nums text-warning">
+                      {leads.filter((l) => l.status === 'proposal').length}
                     </div>
                   </div>
                   <div className="p-3 bg-surface-2 rounded-lg border border-border-subtle space-y-1">
-                    <span className="text-[10px] uppercase font-semibold text-text-muted">Closed Won</span>
-                    <div className="text-base font-bold font-mono text-emerald-400">
-                      {leads.filter(l => l.status === 'won').length}
+                    <span className="text-2xs font-semibold text-text-muted">Closed Won</span>
+                    <div className="text-base font-semibold tabular-nums text-success">
+                      {leads.filter((l) => l.status === 'won').length}
                     </div>
                   </div>
                 </div>
@@ -330,17 +363,19 @@ export function SalesWorkspace({
                     <p className="text-xs text-text-muted py-2">No active leads. Click 'New Lead' to intake your first deal.</p>
                   ) : (
                     <div className="space-y-2">
-                      {leads.slice(0, 4).map(l => (
+                      {leads.slice(0, 4).map((l) => (
                         <div key={l.id} className="p-3 bg-surface-2 border border-border-subtle rounded-lg flex justify-between items-center text-xs">
                           <div>
                             <div className="font-semibold text-text-primary">{l.title}</div>
-                            <div className="text-[11px] text-text-muted">{l.metadata?.company || 'Enterprise Account'}</div>
+                            <div className="text-2xs text-text-muted">
+                              {readMetaString(l.metadata, 'company', 'Enterprise Account')}
+                            </div>
                           </div>
                           <div className="flex items-center gap-3">
-                            <span className="font-mono font-bold text-amber-400">
-                              ${Number(l.metadata?.amount || l.metadata?.lead_value || 0).toLocaleString()}
+                            <span className="tabular-nums font-semibold text-warning">
+                              ${(readMetaNumber(l.metadata, 'amount', 0) || readMetaNumber(l.metadata, 'lead_value', 0)).toLocaleString()}
                             </span>
-                            <span className="px-2 py-0.5 rounded text-[10px] uppercase font-semibold bg-surface-1 border border-border-subtle text-text-muted">
+                            <span className="px-2 py-0.5 rounded text-2xs uppercase font-semibold bg-surface-1 border border-border-subtle text-text-muted">
                               {l.status}
                             </span>
                           </div>
@@ -357,8 +392,8 @@ export function SalesWorkspace({
               {/* Marketing Campaigns Overview */}
               <div className="bg-surface-1 border border-border-subtle rounded-xl p-5 shadow-xs space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-text-primary flex items-center gap-2">
-                    <Megaphone className="w-4 h-4 text-amber-400" />
+                  <h3 className="text-sm font-semibold text-text-primary flex items-center gap-2">
+                    <Megaphone className="w-4 h-4 text-muted" />
                     <span>Active Outreach</span>
                   </h3>
                   {canAdminWorkspace && (
@@ -375,15 +410,15 @@ export function SalesWorkspace({
                   <p className="text-xs text-text-muted">No promotional campaigns scheduled.</p>
                 ) : (
                   <div className="space-y-2">
-                    {campaigns.slice(0, 3).map(c => (
+                    {campaigns.slice(0, 3).map((c) => (
                       <div key={c.id} className="p-2.5 bg-surface-2 rounded-lg border border-border-subtle text-xs space-y-1">
-                        <div className="flex justify-between items-center font-bold">
+                        <div className="flex justify-between items-center font-semibold">
                           <span className="text-text-primary">{c.title}</span>
-                          <span className="text-emerald-400 font-mono text-[11px]">
-                            ${Number(c.metadata?.budget || 0).toLocaleString()}
+                          <span className="text-success tabular-nums text-2xs">
+                            ${readMetaNumber(c.metadata, 'budget', 0).toLocaleString()}
                           </span>
                         </div>
-                        <div className="text-[11px] text-text-muted">{c.description}</div>
+                        <div className="text-2xs text-text-muted">{c.description}</div>
                       </div>
                     ))}
                   </div>
@@ -392,8 +427,8 @@ export function SalesWorkspace({
 
               {/* Sales Governance */}
               <div className="bg-surface-1 border border-border-subtle rounded-xl p-5 shadow-xs space-y-3">
-                <h3 className="text-sm font-bold text-text-primary flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-accent" />
+                <h3 className="text-sm font-semibold text-text-primary flex items-center gap-2">
+                  <Shield className="w-4 h-4 text-muted" />
                   <span>Sales Operations</span>
                 </h3>
                 <div className="text-xs text-text-muted space-y-2">
@@ -403,11 +438,11 @@ export function SalesWorkspace({
                   </div>
                   <div className="flex justify-between py-1 border-b border-border-subtle">
                     <span>Territory Coverage:</span>
-                    <strong className="text-emerald-400">Global / Multi-region</strong>
+                    <strong className="text-success">Global / Multi-region</strong>
                   </div>
                   <div className="flex justify-between py-1">
                     <span>Sales Director:</span>
-                    <strong className="text-text-primary">{department.head_user?.full_name || 'Unassigned'}</strong>
+                    <strong className="text-text-primary">{department?.head_user?.full_name || 'Unassigned'}</strong>
                   </div>
                 </div>
               </div>
@@ -421,13 +456,13 @@ export function SalesWorkspace({
         <div className="space-y-4 animate-fade-in">
           <div className="flex justify-between items-center">
             <div>
-              <h3 className="text-sm font-bold text-text-primary">Prospect & Lead Pipeline</h3>
+              <h3 className="text-sm font-semibold text-text-primary">Prospect & Lead Pipeline</h3>
               <p className="text-xs text-text-muted">Intake inbound inquiries, set deal values, and qualify opportunities.</p>
             </div>
             {canAdminWorkspace && (
               <button
                 onClick={() => setIsLeadModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent hover:bg-accent-hover whitespace-nowrap shrink-0 text-accent-fg text-xs font-semibold rounded-lg shadow-xs transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Create Lead</span>
@@ -437,7 +472,7 @@ export function SalesWorkspace({
 
           <div className="bg-surface-1 border border-border-subtle rounded-xl overflow-hidden shadow-xs">
             <table className="w-full text-left text-xs">
-              <thead className="bg-surface-2 border-b border-border-subtle text-text-muted uppercase text-[10px] tracking-wider">
+              <thead className="bg-surface-2 border-b border-border-subtle text-text-muted uppercase text-2xs tracking-wide">
                 <tr>
                   <th className="py-3 px-4">Deal Title</th>
                   <th className="py-3 px-4">Company</th>
@@ -448,22 +483,24 @@ export function SalesWorkspace({
                 </tr>
               </thead>
               <tbody className="divide-y divide-border-subtle">
-                {leads.map(l => (
+                {leads.map((l) => (
                   <tr key={l.id} className="hover:bg-surface-2/40 transition-colors">
                     <td className="py-3 px-4 font-semibold text-text-primary">{l.title}</td>
-                    <td className="py-3 px-4 text-text-muted">{l.metadata?.company || 'General'}</td>
-                    <td className="py-3 px-4 font-mono font-bold text-amber-400">
-                      ${Number(l.metadata?.amount || l.metadata?.lead_value || 0).toLocaleString()}
+                    <td className="py-3 px-4 text-text-muted">{readMetaString(l.metadata, 'company', 'General')}</td>
+                    <td className="py-3 px-4 tabular-nums font-semibold text-warning">
+                      ${(readMetaNumber(l.metadata, 'amount', 0) || readMetaNumber(l.metadata, 'lead_value', 0)).toLocaleString()}
                     </td>
                     <td className="py-3 px-4 text-text-muted">{l.assigned_user?.full_name || 'Unassigned'}</td>
                     <td className="py-3 px-4">
                       <select
                         value={l.status}
-                        onChange={e => handleLeadStage(l.id, e.target.value)}
-                        className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-surface-2 border ${
-                          l.status === 'won' ? 'text-emerald-400 border-emerald-500/20' :
-                          l.status === 'lost' ? 'text-red-400 border-red-500/20' :
-                          'text-amber-400 border-amber-500/20'
+                        onChange={(e) => {
+                          void handleLeadStage(l.id, e.target.value);
+                        }}
+                        className={`px-2 py-0.5 rounded text-2xs font-semibold uppercase bg-surface-2 border ${
+ l.status === 'won' ? 'text-success border-success/20' :
+                          l.status === 'lost' ? 'text-danger border-danger/20' :
+                          'text-warning border-warning/20'
                         }`}
                       >
                         <option value="new">New</option>
@@ -479,8 +516,10 @@ export function SalesWorkspace({
                       <td className="py-3 px-4 text-right">
                         {l.status !== 'won' && (
                           <button
-                            onClick={() => handleLeadStage(l.id, 'won')}
-                            className="px-2 py-1 bg-emerald-500/10 text-emerald-400 rounded hover:bg-emerald-500/20 font-semibold"
+                            onClick={() => {
+                              void handleLeadStage(l.id, 'won');
+                            }}
+                            className="px-2 py-1 bg-success/10 text-success rounded hover:bg-success/20 font-semibold"
                           >
                             Mark Won
                           </button>
@@ -495,40 +534,26 @@ export function SalesWorkspace({
         </div>
       )}
 
-      {/* ── TAB 3: DEALS ── */}
+      {/* ── TAB 3: DEALS / OPPORTUNITY STAGE PIPELINE ── */}
       {activeTab === 'deals' && (
-        <div className="space-y-4 animate-fade-in">
-          <h3 className="text-sm font-bold text-text-primary">Opportunity Stage Pipeline</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {leads
-              .filter(l => ['qualified', 'proposal', 'negotiation', 'won'].includes(l.status))
-              .map(d => (
-                <div key={d.id} className="bg-surface-1 border border-border-subtle rounded-xl p-4 shadow-xs space-y-2">
-                  <div className="flex justify-between items-start">
-                    <span className="text-xs font-bold text-text-primary">{d.title}</span>
-                    <span className="px-1.5 py-0.2 rounded text-[10px] uppercase font-bold text-emerald-400 bg-emerald-500/10">
-                      {d.status}
-                    </span>
-                  </div>
-                  <div className="text-sm font-mono font-bold text-amber-400">
-                    ${Number(d.metadata?.amount || d.metadata?.lead_value || 0).toLocaleString()}
-                  </div>
-                  <div className="text-[11px] text-text-muted">{d.metadata?.company || 'Enterprise Account'}</div>
-                </div>
-              ))}
-          </div>
-        </div>
+        <OpportunityPipeline
+          deptId={deptId}
+          orgId={effectiveOrgId}
+          onMutated={() => {
+            void loadSalesData();
+          }}
+        />
       )}
 
       {/* ── TAB 4: CAMPAIGNS ── */}
       {activeTab === 'campaigns' && (
         <div className="space-y-4 animate-fade-in">
           <div className="flex justify-between items-center">
-            <h3 className="text-sm font-bold text-text-primary">Promotional Campaigns</h3>
+            <h3 className="text-sm font-semibold text-text-primary">Promotional Campaigns</h3>
             {canAdminWorkspace && (
               <button
                 onClick={() => setIsCampaignModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent hover:bg-accent-hover whitespace-nowrap shrink-0 text-accent-fg text-xs font-semibold rounded-lg shadow-xs transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>New Campaign</span>
@@ -537,18 +562,18 @@ export function SalesWorkspace({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {campaigns.map(c => (
+            {campaigns.map((c) => (
               <div key={c.id} className="bg-surface-1 border border-border-subtle rounded-xl p-5 shadow-xs space-y-3">
                 <div className="flex justify-between items-start">
-                  <h4 className="text-sm font-bold text-text-primary">{c.title}</h4>
-                  <span className="text-xs font-mono font-bold text-emerald-400">
-                    ${Number(c.metadata?.budget || 0).toLocaleString()} Budget
+                  <h4 className="text-sm font-semibold text-text-primary">{c.title}</h4>
+                  <span className="text-xs tabular-nums font-semibold text-success">
+                    ${readMetaNumber(c.metadata, 'budget', 0).toLocaleString()} Budget
                   </span>
                 </div>
                 <p className="text-xs text-text-muted">{c.description}</p>
                 <div className="pt-2 border-t border-border-subtle flex justify-between text-xs text-text-muted">
-                  <span>Channel: {c.metadata?.channel || 'Digital'}</span>
-                  <span>Target: {c.metadata?.target_audience || 'B2B'}</span>
+                  <span>Channel: {readMetaString(c.metadata, 'channel', 'Digital')}</span>
+                  <span>Target: {readMetaString(c.metadata, 'target_audience', 'B2B')}</span>
                 </div>
               </div>
             ))}
@@ -559,11 +584,11 @@ export function SalesWorkspace({
       {/* ── TAB 5: ANALYTICS ── */}
       {activeTab === 'analytics' && (
         <div className="space-y-4 animate-fade-in">
-          <h3 className="text-sm font-bold text-text-primary">Acquisition & CAC Analytics</h3>
+          <h3 className="text-sm font-semibold text-text-primary">Acquisition & CAC Analytics</h3>
           <div className="bg-surface-1 border border-border-subtle rounded-xl p-8 text-center text-xs text-text-muted">
-            <LineChart className="w-8 h-8 mx-auto text-amber-400 mb-2" />
-            <p className="font-semibold text-text-primary">Marketing Attribution Engine Active</p>
-            <p className="mt-1">Campaign conversion velocity, MQL-to-SQL drop-offs, and CAC metrics are recorded.</p>
+            <LineChart className="w-8 h-8 mx-auto text-warning mb-2" />
+            <p className="font-semibold text-text-primary">Acquisition analytics aren’t available yet</p>
+            <p className="mt-1">Campaign conversion and acquisition cost reporting will appear here once this module ships.</p>
           </div>
         </div>
       )}
@@ -571,16 +596,16 @@ export function SalesWorkspace({
       {/* ── TAB 6: TEAM ── */}
       {activeTab === 'team' && (
         <div className="space-y-4 animate-fade-in">
-          <h3 className="text-sm font-bold text-text-primary">Sales Executives & Account Reps</h3>
+          <h3 className="text-sm font-semibold text-text-primary">Sales Executives & Account Reps</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {members.map(m => (
+            {members.map((m) => (
               <div key={m.id} className="bg-surface-1 border border-border-subtle rounded-xl p-4 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-sm">
+                <div className="w-10 h-10 rounded-full bg-warning/10 border border-warning/20 text-warning flex items-center justify-center font-semibold text-sm">
                   {m.user?.full_name?.charAt(0) || 'S'}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-text-primary truncate">{m.user?.full_name || m.user?.email}</div>
-                  <div className="text-[11px] text-text-muted capitalize">{m.department_role || 'sales_rep'}</div>
+                  <div className="text-xs font-semibold text-text-primary truncate">{m.user?.full_name || m.user?.email}</div>
+                  <div className="text-2xs text-text-muted capitalize">{m.department_role || 'sales_rep'}</div>
                 </div>
               </div>
             ))}
@@ -590,47 +615,47 @@ export function SalesWorkspace({
 
       {/* ── CREATE LEAD MODAL ── */}
       {isLeadModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="bg-surface-1 border border-border-subtle rounded-xl max-w-md w-full p-5 space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/65 backdrop-blur-xs animate-fade-in">
+          <div className="bg-elevated border border-border-subtle rounded-xl max-w-md w-full p-5 space-y-4 shadow-xl">
             <div className="flex justify-between items-center">
-              <h3 className="text-sm font-bold text-text-primary">New Sales Lead</h3>
+              <h3 className="text-sm font-semibold text-text-primary">New Sales Lead</h3>
               <button onClick={() => setIsLeadModalOpen(false)} className="text-text-muted hover:text-text-primary">
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleCreateLead} className="space-y-3">
               <div>
-                <label className="text-xs font-semibold text-text-primary">Opportunity Name</label>
-                <input
+                <label htmlFor="salesworkspace-opportunity-name" className="text-xs font-semibold text-text-primary">Opportunity Name</label>
+                <input id="salesworkspace-opportunity-name"
                   type="text"
                   required
                   placeholder="e.g. Enterprise Cloud Licensing"
                   value={leadTitle}
-                  onChange={e => setLeadTitle(e.target.value)}
+                  onChange={(e) => setLeadTitle(e.target.value)}
                   className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-lg text-xs text-text-primary focus:outline-hidden"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-text-primary">Company / Client</label>
-                  <input
+                  <label htmlFor="salesworkspace-company-client" className="text-xs font-semibold text-text-primary">Company / Client</label>
+                  <input id="salesworkspace-company-client"
                     type="text"
                     required
                     placeholder="e.g. Apex Global Inc"
                     value={leadCompany}
-                    onChange={e => setLeadCompany(e.target.value)}
+                    onChange={(e) => setLeadCompany(e.target.value)}
                     className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-lg text-xs text-text-primary focus:outline-hidden"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-text-primary">Estimated Value ($)</label>
-                  <input
+                  <label htmlFor="salesworkspace-estimated-value" className="text-xs font-semibold text-text-primary">Estimated Value ($)</label>
+                  <input id="salesworkspace-estimated-value"
                     type="number"
                     required
                     placeholder="50000"
                     value={leadAmount}
-                    onChange={e => setLeadAmount(e.target.value)}
-                    className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-lg text-xs font-mono text-text-primary focus:outline-hidden"
+                    onChange={(e) => setLeadAmount(e.target.value)}
+                    className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-lg text-xs tabular-nums text-text-primary focus:outline-hidden"
                   />
                 </div>
               </div>
@@ -645,7 +670,7 @@ export function SalesWorkspace({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-lg"
+                  className="px-4 py-1.5 bg-accent hover:bg-accent-hover whitespace-nowrap shrink-0 text-accent-fg text-xs font-semibold rounded-lg"
                 >
                   Save Lead
                 </button>
@@ -657,43 +682,43 @@ export function SalesWorkspace({
 
       {/* ── CREATE CAMPAIGN MODAL ── */}
       {isCampaignModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="bg-surface-1 border border-border-subtle rounded-xl max-w-md w-full p-5 space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/65 backdrop-blur-xs animate-fade-in">
+          <div className="bg-elevated border border-border-subtle rounded-xl max-w-md w-full p-5 space-y-4 shadow-xl">
             <div className="flex justify-between items-center">
-              <h3 className="text-sm font-bold text-text-primary">New Marketing Campaign</h3>
+              <h3 className="text-sm font-semibold text-text-primary">New Marketing Campaign</h3>
               <button onClick={() => setIsCampaignModalOpen(false)} className="text-text-muted hover:text-text-primary">
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleCreateCampaign} className="space-y-3">
               <div>
-                <label className="text-xs font-semibold text-text-primary">Campaign Title</label>
-                <input
+                <label htmlFor="salesworkspace-campaign-title" className="text-xs font-semibold text-text-primary">Campaign Title</label>
+                <input id="salesworkspace-campaign-title"
                   type="text"
                   required
                   placeholder="e.g. Q4 Cloud Migration Webinar"
                   value={campaignTitle}
-                  onChange={e => setCampaignTitle(e.target.value)}
+                  onChange={(e) => setCampaignTitle(e.target.value)}
                   className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-lg text-xs text-text-primary focus:outline-hidden"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-text-primary">Budget ($)</label>
-                  <input
+                  <label htmlFor="salesworkspace-budget" className="text-xs font-semibold text-text-primary">Budget ($)</label>
+                  <input id="salesworkspace-budget"
                     type="number"
                     required
                     placeholder="10000"
                     value={campaignBudget}
-                    onChange={e => setCampaignBudget(e.target.value)}
-                    className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-lg text-xs font-mono text-text-primary focus:outline-hidden"
+                    onChange={(e) => setCampaignBudget(e.target.value)}
+                    className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-lg text-xs tabular-nums text-text-primary focus:outline-hidden"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-text-primary">Channel</label>
-                  <select
+                  <label htmlFor="salesworkspace-channel" className="text-xs font-semibold text-text-primary">Channel</label>
+                  <select id="salesworkspace-channel"
                     value={campaignChannel}
-                    onChange={e => setCampaignChannel(e.target.value)}
+                    onChange={(e) => setCampaignChannel(e.target.value)}
                     className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-lg text-xs text-text-primary focus:outline-hidden"
                   >
                     <option value="Email & Outreach">Email & Outreach</option>
@@ -714,7 +739,7 @@ export function SalesWorkspace({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-lg"
+                  className="px-4 py-1.5 bg-accent hover:bg-accent-hover whitespace-nowrap shrink-0 text-accent-fg text-xs font-semibold rounded-lg"
                 >
                   Launch Campaign
                 </button>

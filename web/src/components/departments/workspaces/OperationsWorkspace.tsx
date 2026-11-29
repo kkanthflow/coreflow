@@ -6,10 +6,13 @@ import {
   ChevronRight, ArrowUpRight, BarChart2, Layers
 } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
+import { formatCurrency } from '../../../lib/currency';
+import { useWorkspace } from '../../../hooks/useWorkspace';
 import { toast } from '../../ui/Toast';
 import { DepartmentHeader } from '../DepartmentHeader';
 import { DepartmentTabs, type TabDefinition } from '../DepartmentTabs';
 import type { DepartmentOperationalRecord } from '../modules/ModuleDetailView';
+import { fmtDate } from '../../../lib/dates';
 
 interface OperationsWorkspaceProps {
   department: any;
@@ -32,6 +35,9 @@ export function OperationsWorkspace({
   hasOrgOversight,
   onRefresh,
 }: OperationsWorkspaceProps) {
+  // Money is shown in the organisation's own currency (it was a hardcoded "$").
+  const { defaultCurrency } = useWorkspace();
+  const money = (n: number) => formatCurrency(n, defaultCurrency);
   const [activeTab, setActiveTab] = useState('overview');
   const [sops, setSops] = useState<DepartmentOperationalRecord[]>([]);
   const [vendors, setVendors] = useState<DepartmentOperationalRecord[]>([]);
@@ -324,16 +330,16 @@ export function OperationsWorkspace({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-surface-elevated border border-border-subtle rounded-xl p-5 hover:border-border-strong transition-all">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">Standard Runbooks</span>
-                <div className="p-2 bg-emerald-500/10 text-emerald-400 rounded-lg">
+                <span className="text-xs font-semibold text-text-muted">Standard Runbooks</span>
+                <div className="p-2 bg-success/10 text-success rounded-lg">
                   <CheckSquare className="w-5 h-5" />
                 </div>
               </div>
               <div className="mt-3 flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-text-primary">{stats.completedSops}</span>
+                <span className="text-2xl font-semibold text-text-primary">{stats.completedSops}</span>
                 <span className="text-xs text-text-muted">/ {stats.totalSops} active</span>
               </div>
-              <div className="mt-2 flex items-center text-xs text-emerald-400">
+              <div className="mt-2 flex items-center text-xs text-success">
                 <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
                 <span>Operational Compliance High</span>
               </div>
@@ -341,14 +347,14 @@ export function OperationsWorkspace({
 
             <div className="bg-surface-elevated border border-border-subtle rounded-xl p-5 hover:border-border-strong transition-all">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">Partnered Vendors</span>
-                <div className="p-2 bg-cyan-500/10 text-cyan-400 rounded-lg">
+                <span className="text-xs font-semibold text-text-muted">Partnered Vendors</span>
+                <div className="p-2 bg-info/10 text-info rounded-lg">
                   <Truck className="w-5 h-5" />
                 </div>
               </div>
               <div className="mt-3 flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-text-primary">{stats.activeVendors}</span>
-                <span className="text-xs text-cyan-400">contracted</span>
+                <span className="text-2xl font-semibold text-text-primary">{stats.activeVendors}</span>
+                <span className="text-xs text-info">contracted</span>
               </div>
               <div className="mt-2 flex items-center text-xs text-text-muted">
                 <span>Supply Chain SLA: 99.4%</span>
@@ -357,32 +363,32 @@ export function OperationsWorkspace({
 
             <div className="bg-surface-elevated border border-border-subtle rounded-xl p-5 hover:border-border-strong transition-all">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">Procurement Requisitions</span>
-                <div className="p-2 bg-amber-500/10 text-amber-400 rounded-lg">
+                <span className="text-xs font-semibold text-text-muted">Procurement Requisitions</span>
+                <div className="p-2 bg-warning/10 text-warning rounded-lg">
                   <ShoppingBag className="w-5 h-5" />
                 </div>
               </div>
               <div className="mt-3 flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-amber-400">{stats.pendingProc}</span>
+                <span className="text-2xl font-semibold text-warning">{stats.pendingProc}</span>
                 <span className="text-xs text-text-muted">awaiting approval</span>
               </div>
               <div className="mt-2 flex items-center text-xs text-text-muted">
-                <span>Total Value: ${stats.totalProcVal.toLocaleString()}</span>
+                <span>Total Value: {money(stats.totalProcVal)}</span>
               </div>
             </div>
 
             <div className="bg-surface-elevated border border-border-subtle rounded-xl p-5 hover:border-border-strong transition-all">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">Inventory & Equipment</span>
-                <div className="p-2 bg-purple-500/10 text-purple-400 rounded-lg">
+                <span className="text-xs font-semibold text-text-muted">Inventory & Equipment</span>
+                <div className="p-2 bg-ledger/10 text-ledger rounded-lg">
                   <Package className="w-5 h-5" />
                 </div>
               </div>
               <div className="mt-3 flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-text-primary">{stats.activeAssets}</span>
+                <span className="text-2xl font-semibold text-text-primary">{stats.activeAssets}</span>
                 <span className="text-xs text-text-muted">/ {stats.totalAssets} monitored</span>
               </div>
-              <div className="mt-2 flex items-center text-xs text-purple-400">
+              <div className="mt-2 flex items-center text-xs text-ledger">
                 <span>All facilities operational</span>
               </div>
             </div>
@@ -394,12 +400,12 @@ export function OperationsWorkspace({
             <div className="bg-surface-elevated border border-border-subtle rounded-xl p-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-base font-semibold text-text-primary flex items-center gap-2">
-                  <CheckSquare className="w-4 h-4 text-emerald-400" />
+                  <CheckSquare className="w-4 h-4 text-muted" />
                   Active Runbooks & Procedures
                 </h3>
                 <button
                   onClick={() => setIsSopModalOpen(true)}
-                  className="text-xs text-emerald-400 hover:text-emerald-300 flex items-center gap-1"
+                  className="text-xs text-success hover:text-success flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   New SOP
@@ -415,13 +421,13 @@ export function OperationsWorkspace({
                   {sops.slice(0, 4).map((sop) => (
                     <div
                       key={sop.id}
-                      className="flex items-center justify-between p-3 bg-surface-base border border-border-subtle rounded-lg hover:border-emerald-500/40 transition-colors"
+                      className="flex items-center justify-between p-3 bg-surface-base border border-border-subtle rounded-lg hover:border-success/40 transition-colors"
                     >
                       <div className="min-w-0 pr-3">
                         <p className="text-sm font-medium text-text-primary truncate">{sop.title}</p>
                         <p className="text-xs text-text-muted">{sop.metadata?.category || 'General'} • Frequency: {sop.metadata?.frequency || 'Daily'}</p>
                       </div>
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-success/10 text-success border border-success/20">
                         {sop.status}
                       </span>
                     </div>
@@ -434,12 +440,12 @@ export function OperationsWorkspace({
             <div className="bg-surface-elevated border border-border-subtle rounded-xl p-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-base font-semibold text-text-primary flex items-center gap-2">
-                  <ShoppingBag className="w-4 h-4 text-amber-400" />
+                  <ShoppingBag className="w-4 h-4 text-muted" />
                   Recent Purchase Requisitions
                 </h3>
                 <button
                   onClick={() => setIsProcurementModalOpen(true)}
-                  className="text-xs text-amber-400 hover:text-amber-300 flex items-center gap-1"
+                  className="text-xs text-warning hover:text-warning flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Request PO
@@ -455,20 +461,20 @@ export function OperationsWorkspace({
                   {procurements.slice(0, 4).map((proc) => (
                     <div
                       key={proc.id}
-                      className="flex items-center justify-between p-3 bg-surface-base border border-border-subtle rounded-lg hover:border-amber-500/40 transition-colors"
+                      className="flex items-center justify-between p-3 bg-surface-base border border-border-subtle rounded-lg hover:border-warning/40 transition-colors"
                     >
                       <div className="min-w-0 pr-3">
                         <p className="text-sm font-medium text-text-primary truncate">{proc.title}</p>
                         <p className="text-xs text-text-muted">Vendor: {proc.metadata?.vendor || 'TBD'}</p>
                       </div>
                       <div className="text-right shrink-0">
-                        <p className="text-sm font-bold text-text-primary">
+                        <p className="text-sm font-semibold text-text-primary">
                           ${(Number(proc.metadata?.amount) || 0).toLocaleString()}
                         </p>
                         <span className={`inline-flex text-xs px-2 py-0.5 rounded capitalize ${
-                          proc.status === 'approved' ? 'bg-emerald-500/10 text-emerald-400' :
-                          proc.status === 'rejected' ? 'bg-red-500/10 text-red-400' :
-                          'bg-amber-500/10 text-amber-400'
+ proc.status === 'approved' ? 'bg-success/10 text-success' :
+                          proc.status === 'rejected' ? 'bg-danger/10 text-danger' :
+                          'bg-warning/10 text-warning'
                         }`}>
                           {proc.status}
                         </span>
@@ -486,10 +492,10 @@ export function OperationsWorkspace({
       {activeTab === 'sops' && (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <h2 className="text-lg font-bold text-text-primary">Standard Operating Procedures</h2>
+            <h2 className="text-lg font-semibold text-text-primary">Standard Operating Procedures</h2>
             <button
               onClick={() => setIsSopModalOpen(true)}
-              className="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg text-white bg-emerald-600 hover:bg-emerald-500 transition-colors shadow-sm"
+              className="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg text-accent-fg bg-accent hover:bg-accent-hover whitespace-nowrap shrink-0 transition-colors shadow-sm"
             >
               <Plus className="w-4 h-4 mr-1.5" />
               New SOP
@@ -498,10 +504,10 @@ export function OperationsWorkspace({
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {sops.map((sop) => (
-              <div key={sop.id} className="bg-surface-elevated border border-border-subtle rounded-xl p-5 hover:border-emerald-500/40 transition-all flex flex-col justify-between">
+              <div key={sop.id} className="bg-surface-elevated border border-border-subtle rounded-xl p-5 hover:border-success/40 transition-all flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs px-2 py-0.5 bg-emerald-500/10 text-emerald-400 rounded-md border border-emerald-500/20 font-medium">
+                    <span className="text-xs px-2 py-0.5 bg-success/10 text-success rounded-md border border-success/20 font-medium">
                       {sop.metadata?.frequency || 'Daily'}
                     </span>
                     <select
@@ -519,7 +525,7 @@ export function OperationsWorkspace({
                 </div>
                 <div className="mt-4 pt-3 border-t border-border-subtle text-xs text-text-muted flex items-center justify-between">
                   <span>Category: {sop.metadata?.category || 'General'}</span>
-                  <span>{new Date(sop.created_at).toLocaleDateString()}</span>
+                  <span>{fmtDate(sop.created_at)}</span>
                 </div>
               </div>
             ))}
@@ -531,10 +537,10 @@ export function OperationsWorkspace({
       {activeTab === 'vendors' && (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <h2 className="text-lg font-bold text-text-primary">Suppliers & Vendor Network</h2>
+            <h2 className="text-lg font-semibold text-text-primary">Suppliers & Vendor Network</h2>
             <button
               onClick={() => setIsVendorModalOpen(true)}
-              className="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg text-white bg-cyan-600 hover:bg-cyan-500 transition-colors shadow-sm"
+              className="btn btn-primary"
             >
               <Plus className="w-4 h-4 mr-1.5" />
               Add Vendor
@@ -543,10 +549,10 @@ export function OperationsWorkspace({
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {vendors.map((vendor) => (
-              <div key={vendor.id} className="bg-surface-elevated border border-border-subtle rounded-xl p-5 hover:border-cyan-500/40 transition-all flex flex-col justify-between">
+              <div key={vendor.id} className="bg-surface-elevated border border-border-subtle rounded-xl p-5 hover:border-info/40 transition-all flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs px-2 py-0.5 bg-cyan-500/10 text-cyan-400 rounded-md border border-cyan-500/20 font-medium">
+                    <span className="text-xs px-2 py-0.5 bg-info/10 text-info rounded-md border border-info/20 font-medium">
                       {vendor.metadata?.tier || 'Tier 1'}
                     </span>
                     <span className="text-xs text-text-muted">SLA: {vendor.metadata?.sla || '99.9%'}</span>
@@ -577,10 +583,10 @@ export function OperationsWorkspace({
       {activeTab === 'procurement' && (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <h2 className="text-lg font-bold text-text-primary">Procurement Requisitions & POs</h2>
+            <h2 className="text-lg font-semibold text-text-primary">Procurement Requisitions & POs</h2>
             <button
               onClick={() => setIsProcurementModalOpen(true)}
-              className="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg text-white bg-amber-600 hover:bg-amber-500 transition-colors shadow-sm"
+              className="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg text-accent-fg bg-accent hover:bg-accent-hover whitespace-nowrap shrink-0 transition-colors shadow-sm"
             >
               <Plus className="w-4 h-4 mr-1.5" />
               Request Requisition
@@ -609,9 +615,9 @@ export function OperationsWorkspace({
                         ${(Number(proc.metadata?.amount) || 0).toLocaleString()}
                       </td>
                       <td className="px-6 py-4">
-                        <span className={`text-xs px-2 py-0.5 rounded uppercase font-bold ${
-                          proc.priority === 'urgent' ? 'bg-red-500/10 text-red-400' :
-                          proc.priority === 'high' ? 'bg-amber-500/10 text-amber-400' :
+                        <span className={`text-xs px-2 py-0.5 rounded uppercase font-semibold ${
+ proc.priority === 'urgent' ? 'bg-danger/10 text-danger' :
+                          proc.priority === 'high' ? 'bg-warning/10 text-warning' :
                           'bg-surface-base text-text-muted'
                         }`}>
                           {proc.priority || 'normal'}
@@ -619,9 +625,9 @@ export function OperationsWorkspace({
                       </td>
                       <td className="px-6 py-4">
                         <span className={`text-xs px-2.5 py-1 rounded-full font-medium capitalize ${
-                          proc.status === 'approved' ? 'bg-emerald-500/10 text-emerald-400' :
-                          proc.status === 'rejected' ? 'bg-red-500/10 text-red-400' :
-                          'bg-amber-500/10 text-amber-400'
+ proc.status === 'approved' ? 'bg-success/10 text-success' :
+                          proc.status === 'rejected' ? 'bg-danger/10 text-danger' :
+                          'bg-warning/10 text-warning'
                         }`}>
                           {proc.status}
                         </span>
@@ -631,13 +637,13 @@ export function OperationsWorkspace({
                           <div className="inline-flex gap-2">
                             <button
                               onClick={() => handleStatusChange(proc.id, 'approved')}
-                              className="px-2 py-1 bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600/30 text-xs rounded font-medium"
+                              className="px-2 py-1 bg-success/20 text-success hover:bg-success/30 text-xs rounded font-medium"
                             >
                               Approve
                             </button>
                             <button
                               onClick={() => handleStatusChange(proc.id, 'rejected')}
-                              className="px-2 py-1 bg-red-600/20 text-red-400 hover:bg-red-600/30 text-xs rounded font-medium"
+                              className="px-2 py-1 bg-danger/20 text-danger hover:bg-danger/30 text-xs rounded font-medium"
                             >
                               Reject
                             </button>
@@ -657,10 +663,10 @@ export function OperationsWorkspace({
       {activeTab === 'assets' && (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <h2 className="text-lg font-bold text-text-primary">Facilities & Physical Assets</h2>
+            <h2 className="text-lg font-semibold text-text-primary">Facilities & Physical Assets</h2>
             <button
               onClick={() => setIsAssetModalOpen(true)}
-              className="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg text-white bg-purple-600 hover:bg-purple-500 transition-colors shadow-sm"
+              className="btn btn-primary"
             >
               <Plus className="w-4 h-4 mr-1.5" />
               Register Asset
@@ -669,9 +675,9 @@ export function OperationsWorkspace({
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {assets.map((asset) => (
-              <div key={asset.id} className="bg-surface-elevated border border-border-subtle rounded-xl p-5 hover:border-purple-500/40 transition-all">
+              <div key={asset.id} className="bg-surface-elevated border border-border-subtle rounded-xl p-5 hover:border-ledger/40 transition-all">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs px-2 py-0.5 bg-purple-500/10 text-purple-400 rounded-md border border-purple-500/20 font-medium">
+                  <span className="text-xs px-2 py-0.5 bg-ledger/10 text-ledger rounded-md border border-ledger/20 font-medium">
                     {asset.metadata?.type || 'Equipment'}
                   </span>
                   <span className="text-xs text-text-muted">{asset.metadata?.location || 'HQ'}</span>
@@ -706,7 +712,7 @@ export function OperationsWorkspace({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {members.map((member) => (
               <div key={member.id} className="bg-surface-elevated border border-border-subtle rounded-xl p-4 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-bold text-sm">
+                <div className="w-10 h-10 rounded-full bg-success/10 text-success flex items-center justify-center font-semibold text-sm">
                   {member.user?.name ? member.user.name.charAt(0).toUpperCase() : 'U'}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -722,13 +728,13 @@ export function OperationsWorkspace({
       {/* MODALS */}
       {/* SOP Modal */}
       {isSopModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/65 p-4">
           <div className="bg-surface-elevated border border-border-subtle rounded-xl w-full max-w-md p-6 space-y-4">
-            <h3 className="text-lg font-bold text-text-primary">Create Standard Operating Procedure</h3>
+            <h3 className="text-lg font-semibold text-text-primary">Create Standard Operating Procedure</h3>
             <form onSubmit={handleCreateSop} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-text-muted mb-1">Title</label>
-                <input
+                <label htmlFor="operationsworkspace-title" className="block text-xs font-medium text-text-muted mb-1">Title</label>
+                <input id="operationsworkspace-title"
                   type="text"
                   required
                   value={sopTitle}
@@ -739,8 +745,8 @@ export function OperationsWorkspace({
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-text-muted mb-1">Category</label>
-                  <select
+                  <label htmlFor="operationsworkspace-category" className="block text-xs font-medium text-text-muted mb-1">Category</label>
+                  <select id="operationsworkspace-category"
                     value={sopCategory}
                     onChange={(e) => setSopCategory(e.target.value)}
                     className="w-full bg-surface-base border border-border-subtle rounded-lg px-3 py-2 text-sm text-text-primary"
@@ -752,8 +758,8 @@ export function OperationsWorkspace({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-text-muted mb-1">Frequency</label>
-                  <select
+                  <label htmlFor="operationsworkspace-frequency" className="block text-xs font-medium text-text-muted mb-1">Frequency</label>
+                  <select id="operationsworkspace-frequency"
                     value={sopFrequency}
                     onChange={(e) => setSopFrequency(e.target.value)}
                     className="w-full bg-surface-base border border-border-subtle rounded-lg px-3 py-2 text-sm text-text-primary"
@@ -766,8 +772,8 @@ export function OperationsWorkspace({
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-text-muted mb-1">Instructions / Description</label>
-                <textarea
+                <label htmlFor="operationsworkspace-instructions-description" className="block text-xs font-medium text-text-muted mb-1">Instructions / Description</label>
+                <textarea id="operationsworkspace-instructions-description"
                   rows={3}
                   value={sopDescription}
                   onChange={(e) => setSopDescription(e.target.value)}
@@ -786,7 +792,7 @@ export function OperationsWorkspace({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 text-sm font-medium bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg"
+                  className="px-4 py-2 text-sm font-medium bg-accent hover:bg-accent-hover whitespace-nowrap shrink-0 text-accent-fg rounded-lg"
                 >
                   {submitting ? 'Saving...' : 'Save SOP'}
                 </button>
@@ -798,13 +804,13 @@ export function OperationsWorkspace({
 
       {/* Vendor Modal */}
       {isVendorModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/65 p-4">
           <div className="bg-surface-elevated border border-border-subtle rounded-xl w-full max-w-md p-6 space-y-4">
-            <h3 className="text-lg font-bold text-text-primary">Add Vendor / Supplier</h3>
+            <h3 className="text-lg font-semibold text-text-primary">Add Vendor / Supplier</h3>
             <form onSubmit={handleCreateVendor} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-text-muted mb-1">Vendor Name</label>
-                <input
+                <label htmlFor="operationsworkspace-vendor-name" className="block text-xs font-medium text-text-muted mb-1">Vendor Name</label>
+                <input id="operationsworkspace-vendor-name"
                   type="text"
                   required
                   value={vendorName}
@@ -815,8 +821,8 @@ export function OperationsWorkspace({
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-text-muted mb-1">Tier</label>
-                  <select
+                  <label htmlFor="operationsworkspace-tier" className="block text-xs font-medium text-text-muted mb-1">Tier</label>
+                  <select id="operationsworkspace-tier"
                     value={vendorTier}
                     onChange={(e) => setVendorTier(e.target.value)}
                     className="w-full bg-surface-base border border-border-subtle rounded-lg px-3 py-2 text-sm text-text-primary"
@@ -827,8 +833,8 @@ export function OperationsWorkspace({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-text-muted mb-1">Target SLA</label>
-                  <input
+                  <label htmlFor="operationsworkspace-target-sla" className="block text-xs font-medium text-text-muted mb-1">Target SLA</label>
+                  <input id="operationsworkspace-target-sla"
                     type="text"
                     value={vendorSla}
                     onChange={(e) => setVendorSla(e.target.value)}
@@ -838,8 +844,8 @@ export function OperationsWorkspace({
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-text-muted mb-1">Contact Email / Phone</label>
-                <input
+                <label htmlFor="operationsworkspace-contact-email-phone" className="block text-xs font-medium text-text-muted mb-1">Contact Email / Phone</label>
+                <input id="operationsworkspace-contact-email-phone"
                   type="text"
                   value={vendorContact}
                   onChange={(e) => setVendorContact(e.target.value)}
@@ -858,7 +864,7 @@ export function OperationsWorkspace({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 text-sm font-medium bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg"
+                  className="btn btn-primary"
                 >
                   {submitting ? 'Saving...' : 'Register Vendor'}
                 </button>
@@ -870,13 +876,13 @@ export function OperationsWorkspace({
 
       {/* Procurement Modal */}
       {isProcurementModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/65 p-4">
           <div className="bg-surface-elevated border border-border-subtle rounded-xl w-full max-w-md p-6 space-y-4">
-            <h3 className="text-lg font-bold text-text-primary">New Purchase Requisition</h3>
+            <h3 className="text-lg font-semibold text-text-primary">New Purchase Requisition</h3>
             <form onSubmit={handleCreateProcurement} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-text-muted mb-1">Item / Description</label>
-                <input
+                <label htmlFor="operationsworkspace-item-description" className="block text-xs font-medium text-text-muted mb-1">Item / Description</label>
+                <input id="operationsworkspace-item-description"
                   type="text"
                   required
                   value={procTitle}
@@ -887,8 +893,8 @@ export function OperationsWorkspace({
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-text-muted mb-1">Estimated Cost ($)</label>
-                  <input
+                  <label htmlFor="operationsworkspace-estimated-cost" className="block text-xs font-medium text-text-muted mb-1">Estimated Cost ($)</label>
+                  <input id="operationsworkspace-estimated-cost"
                     type="number"
                     step="0.01"
                     required
@@ -899,8 +905,8 @@ export function OperationsWorkspace({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-text-muted mb-1">Priority</label>
-                  <select
+                  <label htmlFor="operationsworkspace-priority" className="block text-xs font-medium text-text-muted mb-1">Priority</label>
+                  <select id="operationsworkspace-priority"
                     value={procPriority}
                     onChange={(e) => setProcPriority(e.target.value)}
                     className="w-full bg-surface-base border border-border-subtle rounded-lg px-3 py-2 text-sm text-text-primary"
@@ -912,8 +918,8 @@ export function OperationsWorkspace({
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-text-muted mb-1">Preferred Vendor</label>
-                <input
+                <label htmlFor="operationsworkspace-preferred-vendor" className="block text-xs font-medium text-text-muted mb-1">Preferred Vendor</label>
+                <input id="operationsworkspace-preferred-vendor"
                   type="text"
                   value={procVendor}
                   onChange={(e) => setProcVendor(e.target.value)}
@@ -932,7 +938,7 @@ export function OperationsWorkspace({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 text-sm font-medium bg-amber-600 hover:bg-amber-500 text-white rounded-lg"
+                  className="px-4 py-2 text-sm font-medium bg-accent hover:bg-accent-hover whitespace-nowrap shrink-0 text-accent-fg rounded-lg"
                 >
                   {submitting ? 'Submitting...' : 'Submit Requisition'}
                 </button>
@@ -944,13 +950,13 @@ export function OperationsWorkspace({
 
       {/* Asset Modal */}
       {isAssetModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/65 p-4">
           <div className="bg-surface-elevated border border-border-subtle rounded-xl w-full max-w-md p-6 space-y-4">
-            <h3 className="text-lg font-bold text-text-primary">Track Inventory / Asset</h3>
+            <h3 className="text-lg font-semibold text-text-primary">Track Inventory / Asset</h3>
             <form onSubmit={handleCreateAsset} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-text-muted mb-1">Asset Name</label>
-                <input
+                <label htmlFor="operationsworkspace-asset-name" className="block text-xs font-medium text-text-muted mb-1">Asset Name</label>
+                <input id="operationsworkspace-asset-name"
                   type="text"
                   required
                   value={assetName}
@@ -961,8 +967,8 @@ export function OperationsWorkspace({
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-text-muted mb-1">Type</label>
-                  <select
+                  <label htmlFor="operationsworkspace-type" className="block text-xs font-medium text-text-muted mb-1">Type</label>
+                  <select id="operationsworkspace-type"
                     value={assetType}
                     onChange={(e) => setAssetType(e.target.value)}
                     className="w-full bg-surface-base border border-border-subtle rounded-lg px-3 py-2 text-sm text-text-primary"
@@ -974,8 +980,8 @@ export function OperationsWorkspace({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-text-muted mb-1">Location</label>
-                  <input
+                  <label htmlFor="operationsworkspace-location" className="block text-xs font-medium text-text-muted mb-1">Location</label>
+                  <input id="operationsworkspace-location"
                     type="text"
                     value={assetLocation}
                     onChange={(e) => setAssetLocation(e.target.value)}
@@ -985,8 +991,8 @@ export function OperationsWorkspace({
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-text-muted mb-1">Serial / Asset Tag</label>
-                <input
+                <label htmlFor="operationsworkspace-serial-asset-tag" className="block text-xs font-medium text-text-muted mb-1">Serial / Asset Tag</label>
+                <input id="operationsworkspace-serial-asset-tag"
                   type="text"
                   value={assetSerial}
                   onChange={(e) => setAssetSerial(e.target.value)}
@@ -1005,7 +1011,7 @@ export function OperationsWorkspace({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 text-sm font-medium bg-purple-600 hover:bg-purple-500 text-white rounded-lg"
+                  className="btn btn-primary"
                 >
                   {submitting ? 'Saving...' : 'Add Asset'}
                 </button>

@@ -88,9 +88,9 @@ interface SettingsContextType {
 }
 
 const DEFAULT_USER_SETTINGS: UserSettings = {
-  theme: 'system',
+  theme: 'light',
   density: 'comfortable',
-  accent: '#ff5a36',
+  accent: '#5d866c',
   reduceMotion: false,
   hapticAudioFeedback: true,
   language: 'en-US',
@@ -133,6 +133,16 @@ const DEFAULT_WORKSPACE_SETTINGS: WorkspaceSettings = {
 
 const SettingsContext = createContext<SettingsContextType | null>(null);
 
+
+/** Light unless the person chose a theme themselves. Earlier builds stored 'system' automatically. */
+function initialTheme(): 'light' | 'dark' | 'system' {
+  if (typeof window === 'undefined') return 'light';
+  const saved = localStorage.getItem('app-theme');
+  if (saved === 'light' || saved === 'dark') return saved;
+  if (saved === 'system' && localStorage.getItem('app-theme-chosen')) return 'system';
+  return 'light';
+}
+
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const { user, fullName: authFullName } = useAuth();
   const { 
@@ -149,27 +159,18 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const canEditWorkspace = isOwner || canManageBilling;
 
   // ── Initial Theme Resolution from LocalStorage or Pre-Paint ──
-  const [theme, setThemeState] = useState<ThemeMode>(() => {
-    if (typeof window === 'undefined') return 'system';
-    const saved = localStorage.getItem('app-theme');
-    if (saved === 'light' || saved === 'dark' || saved === 'system') {
-      return saved as ThemeMode;
-    }
-    return 'system';
-  });
+  const [theme, setThemeState] = useState<ThemeMode>(initialTheme);
 
   const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>(() => {
-    if (typeof window === 'undefined') return 'dark';
-    const saved = localStorage.getItem('app-theme');
-    if (saved === 'light') return 'light';
-    if (saved === 'dark') return 'dark';
+    const t = initialTheme();
+    if (t !== 'system') return t;
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   });
 
   // ── Settings State ──
   const [userSettings, setUserSettings] = useState<UserSettings>(() => ({
     ...DEFAULT_USER_SETTINGS,
-    theme: (typeof window !== 'undefined' ? (localStorage.getItem('app-theme') as ThemeMode) : 'system') || 'system',
+    theme: initialTheme(),
     fullName: authFullName || user?.email?.split('@')[0] || '',
     email: user?.email || '',
   }));
@@ -224,19 +225,16 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     return () => mediaQuery.removeEventListener('change', handleSystemChange);
   }, [theme, applyThemeToDOM]);
 
-  // Set Theme Handler
-  const setTheme = useCallback((newTheme: ThemeMode) => {
-    setThemeState(newTheme);
-    setUserSettings(prev => ({ ...prev, theme: newTheme }));
-    applyThemeToDOM(newTheme);
-
-    // Save preference to Supabase asynchronously if authenticated
+  // Save a chosen theme to the account (users.preferences.theme), so it follows the person.
+  const persistTheme = useCallback((newTheme: ThemeMode) => {
     if (user?.id) {
-      supabase
-        .from('users')
-        .select('preferences')
-        .eq('id', user.id)
-        .maybeSingle()
+      Promise.resolve(
+        supabase
+          .from('users')
+          .select('preferences')
+          .eq('id', user.id)
+          .maybeSingle()
+      )
         .then(({ data }) => {
           const currentPrefs = data?.preferences || {};
           return supabase
@@ -244,9 +242,32 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
             .update({ preferences: { ...currentPrefs, theme: newTheme } })
             .eq('id', user.id);
         })
-        .catch(err => console.warn('[SettingsStore] Failed to sync theme to DB:', err));
+        .catch((err: unknown) => console.warn('[SettingsStore] Failed to sync theme to DB:', err));
     }
-  }, [user?.id, applyThemeToDOM]);
+  }, [user?.id]);
+
+  // Set Theme Handler
+  const setTheme = useCallback((newTheme: ThemeMode) => {
+    localStorage.setItem('app-theme-chosen', '1');
+    setThemeState(newTheme);
+    setUserSettings(prev => ({ ...prev, theme: newTheme }));
+    applyThemeToDOM(newTheme);
+    persistTheme(newTheme);
+    window.dispatchEvent(new CustomEvent('auvryn:theme-sync', { detail: newTheme }));
+  }, [applyThemeToDOM, persistTheme]);
+
+  // The top-bar toggle and the Settings switch use ThemeContext; save their choice too.
+  useEffect(() => {
+    const onChosen = (e: Event) => {
+      const t = (e as CustomEvent<ThemeMode>).detail;
+      if (t !== 'light' && t !== 'dark' && t !== 'system') return;
+      setThemeState(t);
+      setUserSettings(prev => ({ ...prev, theme: t }));
+      persistTheme(t);
+    };
+    window.addEventListener('auvryn:theme-chosen', onChosen);
+    return () => window.removeEventListener('auvryn:theme-chosen', onChosen);
+  }, [persistTheme]);
 
   const toggleTheme = useCallback(() => {
     setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
@@ -303,8 +324,10 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
           // If DB has a stored theme preference, apply it
           if (prefs.theme && prefs.theme !== theme) {
+            localStorage.setItem('app-theme-chosen', '1');
             setThemeState(prefs.theme);
             applyThemeToDOM(prefs.theme);
+            window.dispatchEvent(new CustomEvent('auvryn:theme-sync', { detail: prefs.theme }));
           }
         }
 

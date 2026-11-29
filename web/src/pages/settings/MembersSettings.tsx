@@ -26,6 +26,7 @@ import {
   formatAccessRole 
 } from '../../lib/jobTitles';
 import { JobTitleSelect } from '../../components/ui/JobTitleSelect';
+import { fmtDate } from '../../lib/dates';
 
 interface OrgMember {
   userId: string;
@@ -315,21 +316,21 @@ export default function MembersSettings() {
                     className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-2/30 transition-colors"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-surface-2 border border-line flex items-center justify-center font-bold text-text text-xs shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-surface-2 border border-line flex items-center justify-center font-semibold text-text text-xs shrink-0">
                         {(req.full_name || 'U').charAt(0).toUpperCase()}
                       </div>
                       <div className="min-w-0">
                         <div className="text-xs font-semibold text-text truncate flex items-center gap-2">
                           <span>{req.full_name || 'Anonymous User'}</span>
-                          <span className="px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[10px] font-mono">
+                          <span className="px-1.5 py-0.2 rounded bg-warning/10 text-warning border border-warning/20 text-2xs tabular-nums">
                             Pending
                           </span>
                         </div>
-                        <div className="text-[11px] text-muted truncate">
+                        <div className="text-2xs text-muted truncate">
                           {req.email} • Requested: <span className="text-text font-medium">{req.job_title || 'Team Member'}</span>
                         </div>
-                        <div className="text-[10px] font-mono text-zinc-500">
-                          Applied {new Date(req.created_at).toLocaleDateString()}
+                        <div className="text-2xs tabular-nums text-muted">
+                          Applied {fmtDate(req.created_at)}
                         </div>
                       </div>
                     </div>
@@ -357,7 +358,7 @@ export default function MembersSettings() {
                         type="button"
                         onClick={() => handleApproveRequest(req)}
                         disabled={isActing}
-                        className="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                        className="px-3 py-1.5 rounded bg-success hover:bg-success/90 disabled:opacity-50 text-surface text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
                       >
                         {isActing ? <RefreshCw size={12} className="animate-spin" /> : <Check size={12} />}
                         <span>Approve</span>
@@ -367,7 +368,7 @@ export default function MembersSettings() {
                         type="button"
                         onClick={() => handleRejectRequest(req)}
                         disabled={isActing}
-                        className="px-2.5 py-1.5 rounded bg-surface-2 hover:bg-red-500/10 border border-line hover:border-red-500/30 text-muted hover:text-red-400 text-xs font-medium transition-colors cursor-pointer"
+                        className="px-2.5 py-1.5 rounded bg-surface-2 hover:bg-danger/10 border border-line hover:border-danger/30 text-muted hover:text-danger text-xs font-medium transition-colors cursor-pointer"
                       >
                         <X size={12} />
                         <span>Reject</span>
@@ -401,7 +402,7 @@ export default function MembersSettings() {
               <button
                 type="button"
                 onClick={() => setShowInviteModal(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-accent hover:bg-accent/90 text-white text-[11px] font-semibold transition-colors cursor-pointer"
+                className="btn btn-primary btn-sm"
               >
                 <UserPlus size={12} />
                 <span>Invite Member</span>
@@ -414,7 +415,7 @@ export default function MembersSettings() {
         <div className="p-3 sm:p-4 border-b border-line bg-surface-2/30">
           <div className="relative">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input
+            <input aria-label="Search members by name, email, or role"
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -445,11 +446,11 @@ export default function MembersSettings() {
                 >
                   {/* Left: Avatar + Identity */}
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-10 h-10 rounded-2xl bg-surface-2 border border-line flex items-center justify-center font-bold text-text overflow-hidden shrink-0">
+                    <div className="w-10 h-10 rounded-2xl bg-surface-2 border border-line flex items-center justify-center font-semibold text-text overflow-hidden shrink-0">
                       {member.avatarUrl ? (
                         <img src={member.avatarUrl} alt="" className="w-full h-full object-cover" />
                       ) : (
-                        <span className="text-xs font-mono">
+                        <span className="text-xs tabular-nums">
                           {member.fullName.charAt(0).toUpperCase()}
                         </span>
                       )}
@@ -461,24 +462,24 @@ export default function MembersSettings() {
                           {member.fullName}
                         </span>
                         {member.careerLevel && (
-                          <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-surface-2 text-muted border border-line">
+                          <span className="px-1.5 py-0.5 rounded text-2xs tabular-nums font-semibold bg-surface-2 text-muted border border-line">
                             {member.careerLevel}
                           </span>
                         )}
                         {isSelf && (
-                          <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-accent-soft text-accent border border-accent/20">
+                          <span className="px-1.5 py-0.5 rounded text-2xs tabular-nums font-semibold bg-accent-soft text-accent border border-accent/20">
                             You
                           </span>
                         )}
                         {isOwner && (
-                          <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20">
+                          <span className="px-1.5 py-0.5 rounded text-2xs tabular-nums font-semibold bg-warning/10 text-warning border border-warning/20">
                             Owner
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] text-muted font-mono truncate mt-0.5">
+                      <div className="text-2xs text-muted tabular-nums truncate mt-0.5">
                         {member.jobTitle && <span className="text-text font-sans font-medium mr-1.5">{member.jobTitle} ·</span>}
-                        {member.email} · Joined {new Date(member.createdAt).toLocaleDateString()}
+                        {member.email} · Joined {fmtDate(member.createdAt)}
                       </div>
                     </div>
                   </div>
@@ -510,7 +511,7 @@ export default function MembersSettings() {
                             {member.jobTitle}
                           </span>
                         )}
-                        <span className="px-2.5 py-1 rounded-xl text-[11px] font-mono font-semibold uppercase tracking-wider bg-surface-2 border border-line text-muted">
+                        <span className="px-2.5 py-1 rounded-xl text-2xs font-semibold uppercase tracking-wide bg-surface-2 border border-line text-muted">
                           {formatAccessRole(member.role)}
                         </span>
                       </div>
@@ -522,7 +523,7 @@ export default function MembersSettings() {
                         onClick={() => handleRemoveMember(member)}
                         disabled={removingMemberId === member.userId}
                         title={`Remove ${member.fullName}`}
-                        className="p-2 text-muted hover:text-red-400 rounded-xl hover:bg-red-500/10 transition-colors cursor-pointer"
+                        className="p-2 text-muted hover:text-danger rounded-xl hover:bg-danger/10 transition-colors cursor-pointer"
                       >
                         <Trash2 size={14} />
                       </button>
@@ -537,12 +538,12 @@ export default function MembersSettings() {
 
       {/* ── Invite Member Modal / State ── */}
       {showInviteModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-surface border border-line rounded-2xl p-5 sm:p-6 space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-50 bg-scrim/65 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-elevated border border-line rounded-2xl p-5 sm:p-6 space-y-4 shadow-xl">
             <div className="flex items-center justify-between pb-2 border-b border-line">
               <div className="flex items-center gap-2">
                 <UserPlus size={16} className="text-accent" />
-                <h3 className="font-bold text-sm text-text">Invite Team Member</h3>
+                <h3 className="font-semibold text-sm text-text">Invite Team Member</h3>
               </div>
               <button
                 type="button"
@@ -567,7 +568,7 @@ export default function MembersSettings() {
               <button
                 type="button"
                 onClick={() => setShowInviteModal(false)}
-                className="px-4 py-2 rounded-xl bg-accent text-white text-xs font-semibold shadow-2xs cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-accent text-accent-fg text-xs font-semibold shadow-2xs cursor-pointer"
               >
                 Close
               </button>

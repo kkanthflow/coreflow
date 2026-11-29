@@ -21,6 +21,8 @@ import { useAuth } from '../hooks/useAuth';
 import { supabase } from '../lib/supabase';
 import AuvrynLogo from '../components/AuvrynLogo';
 import { JobTitleSelect } from '../components/ui/JobTitleSelect';
+import { fmtDate } from '../lib/dates';
+import FoxStage from '../components/fox/FoxStage';
 
 type SetupMode = 'freelancer' | 'create_org' | 'join_org' | null;
 
@@ -224,7 +226,7 @@ export default function RegisterSetup() {
     }
   };
 
-  // Handle explicit Create Organization setup
+  // Handle explicit Create an organisation setup
   const handleCreateOrgSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user?.id) return;
@@ -307,7 +309,7 @@ export default function RegisterSetup() {
     }
   };
 
-  // Handle Self-Service Join Organization Submit
+  // Handle Self-Service Join an organisation Submit
   const handleJoinOrgSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user?.id) return;
@@ -440,45 +442,42 @@ export default function RegisterSetup() {
   };
 
   return (
-    <div className="min-h-screen bg-[#07070A] text-zinc-100 flex flex-col justify-between selection:bg-[#FF6B4A]/30 font-sans relative overflow-x-hidden">
-      {/* Background Ambience */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute top-[-10%] left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-b from-[#FF6B4A]/10 to-transparent blur-[140px] rounded-full" />
-        <div className="absolute bottom-[-10%] right-[-5%] w-[500px] h-[500px] bg-blue-500/5 blur-[120px] rounded-full" />
-      </div>
+    <div className="min-h-screen bg-bg text-main flex flex-col justify-between selection:bg-accent/30 font-sans relative overflow-x-hidden">
 
       {/* Header */}
-      <header className="relative z-10 w-full max-w-6xl mx-auto px-6 py-8 flex items-center justify-between border-b border-white/[0.06]">
+      <header className="relative z-10 w-full max-w-[1500px] mx-auto px-5 sm:px-8 lg:px-10 h-16 flex items-center justify-between border-b border-line">
         <div className="flex items-center gap-3">
-          <AuvrynLogo className="h-8 w-auto text-[#FF6B4A]" />
-          <span className="font-extrabold text-lg tracking-wider text-white">AUVRYN</span>
-          <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-white/[0.05] border border-white/[0.08] text-zinc-400">
-            Account Architecture
+          <AuvrynLogo size={22} />
+          <span className="font-semibold text-base tracking-tight text-main">Auvryn</span>
+          <span className="text-xs px-2 py-0.5 rounded bg-surface-2 border border-line text-muted">
+            Account setup
           </span>
         </div>
         <div className="flex items-center gap-4">
-          <div className="text-xs text-zinc-400 font-mono hidden sm:block">
-            {pendingRequest?.has_pending_request ? 'Status: Verification Pending' : 'Step 2 of 2: Workspace Setup'}
+          <div className="text-sm text-muted hidden sm:block">
+            {pendingRequest?.has_pending_request ? 'Waiting for approval' : `Step ${selectedMode ? 3 : 2} of 4`}
           </div>
           <button
             onClick={() => signOut()}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-mono text-zinc-400 hover:text-white transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ink/[0.04] hover:bg-ink/[0.08] border border-ink/[0.08] text-xs text-muted hover:text-main transition-colors cursor-pointer"
             title="Sign out of current account"
           >
             <LogOut size={13} />
-            <span>Sign Out</span>
+            <span>Sign out</span>
           </button>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="relative z-10 flex-1 flex flex-col items-center justify-center p-4 sm:p-6 max-w-4xl mx-auto w-full my-6">
-        
+      <div className="relative z-10 flex-1 w-full max-w-[1500px] mx-auto px-5 sm:px-8 lg:px-10 py-8 lg:py-12 grid lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[360px_minmax(0,1fr)] gap-8 xl:gap-14 items-start">
+      <SetupGuide mode={selectedMode} pending={!!pendingRequest?.has_pending_request} firstName={(fullName || '').trim().split(/\s+/)[0]} />
+      <main className="flex flex-col items-start w-full min-w-0">
+
         {/* Loading state for pending status check */}
         {checkingPendingStatus ? (
-          <div className="py-24 flex flex-col items-center justify-center text-center space-y-3">
-            <Loader2 size={32} className="animate-spin text-[#FF6B4A]" />
-            <p className="text-xs font-mono text-zinc-400">Verifying account & organization status...</p>
+          <div className="py-24 w-full flex flex-col items-center justify-center text-center space-y-3">
+            <Loader2 size={32} className="animate-spin text-accent" />
+            <p className="text-xs tabular-nums text-muted">Verifying account & organization status...</p>
           </div>
         ) : pendingRequest?.has_pending_request ? (
           /* ═══════════════════════════════════════════════════════════════
@@ -487,42 +486,40 @@ export default function RegisterSetup() {
           <motion.div
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="w-full max-w-xl bg-white/[0.03] border border-amber-500/30 rounded-2xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6 relative overflow-hidden"
+            className="w-full max-w-2xl bg-surface border border-line rounded-2xl p-6 sm:p-8 shadow-sm space-y-6 relative overflow-hidden"
           >
-            {/* Top decorative gradient bar */}
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 via-[#FF6B4A] to-amber-400" />
 
             {/* Status Pill */}
             <div className="flex items-center justify-between">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-mono font-semibold">
-                <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
-                <span>PENDING MANAGEMENT APPROVAL</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-warning/10 border border-warning/30 text-warning text-xs tabular-nums font-semibold">
+                <span className="w-2 h-2 rounded-full bg-warning motion-safe:animate-pulse" />
+                <span>Pending management approval</span>
               </div>
-              <span className="text-[11px] font-mono text-zinc-500">
-                {pendingRequest.created_at ? new Date(pendingRequest.created_at).toLocaleDateString() : 'Recent'}
+              <span className="text-2xs tabular-nums text-muted">
+                {pendingRequest.created_at ? fmtDate(pendingRequest.created_at) : 'Recent'}
               </span>
             </div>
 
             {/* Title & Description */}
             <div className="space-y-2">
-              <h2 className="text-2xl font-extrabold text-white tracking-tight flex items-center gap-2.5">
-                <Clock className="text-amber-400 shrink-0" size={24} />
-                <span>Join Request Under Review</span>
+              <h2 className="text-2xl font-semibold text-main tracking-tight flex items-center gap-2.5">
+                <Clock className="text-muted shrink-0" size={24} />
+                <span>Your join request is with the team</span>
               </h2>
-              <p className="text-zinc-300 text-xs sm:text-sm leading-relaxed">
-                Your request to join <strong className="text-white font-semibold">{pendingRequest.org_name}</strong> has been securely routed to the company's authorized administrators and department managers.
+              <p className="text-muted text-xs sm:text-sm leading-relaxed">
+                Your request to join <strong className="text-main font-semibold">{pendingRequest.org_name}</strong> has been securely routed to the company's authorized administrators and department managers.
               </p>
             </div>
 
             {/* Organization & Application Summary Card */}
-            <div className="p-4 rounded-xl bg-black/40 border border-white/[0.08] space-y-3">
+            <div className="p-4 rounded-xl bg-surface-2 border border-ink/[0.08] space-y-3">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-lg bg-white/[0.05] border border-white/[0.1] flex items-center justify-center text-[#FF6B4A] shrink-0">
+                <div className="w-10 h-10 rounded-lg bg-ink/[0.05] border border-ink/[0.1] flex items-center justify-center text-accent shrink-0">
                   <Building2 size={20} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h4 className="text-sm font-bold text-white truncate">{pendingRequest.org_name}</h4>
-                  <div className="flex items-center gap-2 text-[11px] text-zinc-400 mt-0.5">
+                  <h4 className="text-sm font-semibold text-main truncate">{pendingRequest.org_name}</h4>
+                  <div className="flex items-center gap-2 text-2xs text-muted mt-0.5">
                     {pendingRequest.industry && <span>{pendingRequest.industry}</span>}
                     {pendingRequest.industry && pendingRequest.size_category && <span>•</span>}
                     {pendingRequest.size_category && <span>{pendingRequest.size_category} team</span>}
@@ -530,30 +527,30 @@ export default function RegisterSetup() {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-white/[0.06] grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div className="pt-3 border-t border-ink/[0.06] grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 <div>
-                  <span className="text-zinc-500 text-[10px] uppercase font-mono block">Applicant</span>
-                  <span className="text-zinc-200 font-medium">{fullName || verifiedEmail}</span>
+                  <span className="text-muted text-2xs block">Applicant</span>
+                  <span className="text-main font-medium">{fullName || verifiedEmail}</span>
                 </div>
                 <div>
-                  <span className="text-zinc-500 text-[10px] uppercase font-mono block">Requested Role</span>
-                  <span className="text-zinc-200 font-medium">{pendingRequest.job_title || 'Team Member'}</span>
+                  <span className="text-muted text-2xs block">Requested Role</span>
+                  <span className="text-main font-medium">{pendingRequest.job_title || 'Team Member'}</span>
                 </div>
               </div>
             </div>
 
             {/* Security Notice */}
-            <div className="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-start gap-3 text-xs text-blue-300 leading-relaxed">
-              <ShieldCheck size={18} className="text-blue-400 shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-xl bg-surface-2 border border-line flex items-start gap-3 text-xs text-muted leading-relaxed">
+              <ShieldCheck size={18} className="text-accent shrink-0 mt-0.5" />
               <div>
-                <strong className="text-blue-200 block font-semibold mb-0.5">RBAC Governance Protected</strong>
+                <strong className="text-main block font-semibold mb-0.5">Nothing is shared until you’re approved</strong>
                 Organization files, client projects, and internal channels remain restricted until an authorized manager approves your profile and assigns your official role.
               </div>
             </div>
 
             {/* Error or Alert Message if any */}
             {error && (
-              <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 flex items-center gap-2.5 text-xs text-red-400">
+              <div className="p-3 rounded-lg bg-danger/10 border border-danger/30 flex items-center gap-2.5 text-xs text-danger">
                 <AlertCircle size={15} className="shrink-0" />
                 <span>{error}</span>
               </div>
@@ -564,7 +561,7 @@ export default function RegisterSetup() {
               <button
                 onClick={handleRefreshStatus}
                 disabled={refreshingStatus}
-                className="w-full sm:flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-[#FF6B4A] to-[#FF552B] hover:from-[#FF7A5C] hover:to-[#FF6B4A] disabled:opacity-50 text-white font-semibold text-xs shadow-lg shadow-[#FF6B4A]/25 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="btn btn-primary btn-lg w-full sm:flex-1 flex"
               >
                 <RotateCw size={14} className={refreshingStatus ? 'animate-spin' : ''} />
                 <span>{refreshingStatus ? 'Checking Status...' : 'Check Approval Status'}</span>
@@ -573,7 +570,7 @@ export default function RegisterSetup() {
               <button
                 onClick={handleCancelRequest}
                 disabled={cancellingRequest}
-                className="w-full sm:w-auto py-3 px-4 rounded-xl bg-white/[0.04] hover:bg-red-500/10 border border-white/[0.1] hover:border-red-500/30 text-zinc-400 hover:text-red-400 disabled:opacity-50 font-medium text-xs transition-all cursor-pointer"
+                className="w-full sm:w-auto py-3 px-4 rounded-xl bg-ink/[0.04] hover:bg-danger/10 border border-ink/[0.1] hover:border-danger/30 text-muted hover:text-danger disabled:opacity-50 font-medium text-xs transition-all cursor-pointer"
               >
                 {cancellingRequest ? 'Cancelling...' : 'Cancel Request'}
               </button>
@@ -584,24 +581,24 @@ export default function RegisterSetup() {
              NORMAL OPERATING ARCHITECTURE SELECTION
              ═══════════════════════════════════════════════════════════════ */
           <>
-            <div className="text-center space-y-3 mb-8">
-              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-                Choose Your Operating Architecture
+            <div className="space-y-3 mb-8">
+              <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-main">
+                How will you use Auvryn?
               </h1>
-              <p className="text-zinc-400 text-sm sm:text-base max-w-lg mx-auto">
-                Select how you want to work on Auvryn. Your workspace, role permissions, and access governance will be configured accordingly.
+              <p className="text-muted text-sm sm:text-base max-w-lg">
+                Choose the kind of workspace you need. You can invite people and change your plan later.
               </p>
             </div>
 
             {error && (
-              <div className="w-full max-w-2xl mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center gap-3 text-red-400 text-xs sm:text-sm">
+              <div className="w-full max-w-2xl mb-6 p-4 rounded-xl bg-danger/10 border border-danger/30 flex items-center gap-3 text-danger text-xs sm:text-sm">
                 <AlertCircle size={18} className="shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
             {successMessage && (
-              <div className="w-full max-w-2xl mb-6 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center gap-3 text-emerald-400 text-xs sm:text-sm">
+              <div className="w-full max-w-2xl mb-6 p-4 rounded-xl bg-success/10 border border-success/30 flex items-center gap-3 text-success text-xs sm:text-sm">
                 <CheckCircle2 size={18} className="shrink-0" />
                 <span>{successMessage}</span>
               </div>
@@ -609,13 +606,13 @@ export default function RegisterSetup() {
 
             {/* Verified Authentication Identity Pill */}
             {verifiedEmail && (
-              <div className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs font-mono text-zinc-300 mb-6 shadow-sm">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>Authenticated: <strong className="text-white">{verifiedEmail}</strong></span>
+              <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-line text-xs text-muted mb-6">
+                <span className="w-1.5 h-1.5 rounded-full bg-success" aria-hidden />
+                <span>Signed in as <strong className="text-main font-medium">{verifiedEmail}</strong></span>
                 {fullName && (
                   <>
-                    <span className="text-zinc-600">·</span>
-                    <span className="text-zinc-400">{fullName}</span>
+                    <span className="text-muted">·</span>
+                    <span className="text-muted">{fullName}</span>
                   </>
                 )}
               </div>
@@ -623,143 +620,149 @@ export default function RegisterSetup() {
 
             {/* ── 3 Explicit Choices (Initial state: UNSELECTED) ── */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 w-full mb-8">
-              {/* Option A: Register Freelancer */}
-              <div
+              {/* Option A: Work as a freelancer */}
+              <button
+                type="button"
+                aria-pressed={selectedMode === 'freelancer'}
                 onClick={() => { setSelectedMode('freelancer'); setError(null); }}
-                className={`cursor-pointer rounded-2xl p-6 border transition-all duration-200 relative flex flex-col justify-between ${
-                  selectedMode === 'freelancer'
-                    ? 'bg-[#FF6B4A]/[0.08] border-[#FF6B4A] shadow-[0_0_30px_rgba(255,107,74,0.15)] ring-1 ring-[#FF6B4A]'
-                    : 'bg-white/[0.02] border-white/[0.08] hover:border-white/[0.2] hover:bg-white/[0.04]'
+                className={`text-left w-full cursor-pointer rounded-2xl p-6 border transition-all duration-200 relative flex flex-col justify-between ${
+ selectedMode === 'freelancer'
+                    ? 'bg-accent/[0.08] border-accent ring-1 ring-accent'
+                    : 'bg-ink/[0.02] border-ink/[0.08] hover:border-ink/[0.2] hover:bg-ink/[0.04]'
                 }`}
               >
                 <div className="space-y-4">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500/20 to-emerald-500/5 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                  <div className="w-12 h-12 rounded-xl bg-accent/10 border border-accent/25 flex items-center justify-center text-accent">
                     <User size={24} />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-white">Register Freelancer</h3>
-                    <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">
-                      Individual workspace for solo specialists, consultants, and independent developers.
+                    <h3 className="text-lg font-semibold text-main">Work as a freelancer</h3>
+                    <p className="text-xs text-muted mt-1.5 leading-relaxed">
+                      A single-user workspace for consultants and independent professionals.
                     </p>
                   </div>
-                  <ul className="text-xs text-zinc-400 space-y-2 pt-2 border-t border-white/[0.06]">
+                  <ul className="text-xs text-muted space-y-2 pt-2 border-t border-ink/[0.06]">
                     <li className="flex items-center gap-2">
-                      <Check size={14} className="text-emerald-400 shrink-0" />
-                      <span>1 User Workspace</span>
+                      <Check size={14} className="text-success shrink-0" />
+                      <span>Just you, no team seats</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check size={14} className="text-emerald-400 shrink-0" />
+                      <Check size={14} className="text-success shrink-0" />
                       <span>Client & Project Tracking</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check size={14} className="text-emerald-400 shrink-0" />
+                      <Check size={14} className="text-success shrink-0" />
                       <span>Freelancer Pricing (Free / Starter / Pro)</span>
                     </li>
                   </ul>
                 </div>
-                <div className="mt-6 pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs font-semibold">
-                  <span className={selectedMode === 'freelancer' ? 'text-[#FF6B4A]' : 'text-zinc-500'}>
-                    {selectedMode === 'freelancer' ? 'Selected' : 'Select Freelancer'}
+                <div className="mt-6 pt-4 border-t border-ink/[0.06] flex items-center justify-between text-xs font-semibold">
+                  <span className={selectedMode === 'freelancer' ? 'text-accent' : 'text-muted'}>
+                    {selectedMode === 'freelancer' ? 'Selected' : 'Choose'}
                   </span>
                   <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${
-                    selectedMode === 'freelancer' ? 'border-[#FF6B4A] bg-[#FF6B4A] text-white' : 'border-zinc-600'
+ selectedMode === 'freelancer' ? 'border-accent bg-accent text-accent-fg' : 'border-line-strong'
                   }`}>
                     {selectedMode === 'freelancer' && <Check size={12} />}
                   </div>
                 </div>
-              </div>
+              </button>
 
-              {/* Option B: Create Organization */}
-              <div
+              {/* Option B: Create an organisation */}
+              <button
+                type="button"
+                aria-pressed={selectedMode === 'create_org'}
                 onClick={() => { setSelectedMode('create_org'); setError(null); }}
-                className={`cursor-pointer rounded-2xl p-6 border transition-all duration-200 relative flex flex-col justify-between ${
-                  selectedMode === 'create_org'
-                    ? 'bg-[#FF6B4A]/[0.08] border-[#FF6B4A] shadow-[0_0_30px_rgba(255,107,74,0.15)] ring-1 ring-[#FF6B4A]'
-                    : 'bg-white/[0.02] border-white/[0.08] hover:border-white/[0.2] hover:bg-white/[0.04]'
+                className={`text-left w-full cursor-pointer rounded-2xl p-6 border transition-all duration-200 relative flex flex-col justify-between ${
+ selectedMode === 'create_org'
+                    ? 'bg-accent/[0.08] border-accent ring-1 ring-accent'
+                    : 'bg-ink/[0.02] border-ink/[0.08] hover:border-ink/[0.2] hover:bg-ink/[0.04]'
                 }`}
               >
                 <div className="space-y-4">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#FF6B4A]/20 to-[#FF6B4A]/5 border border-[#FF6B4A]/30 flex items-center justify-center text-[#FF6B4A]">
+                  <div className="w-12 h-12 rounded-xl bg-accent/10 border border-accent/25 flex items-center justify-center text-accent">
                     <Building2 size={24} />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-white">Create Organization</h3>
-                    <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">
-                      Dedicated company workbench for teams, startups, agencies, and businesses.
+                    <h3 className="text-lg font-semibold text-main">Create an organisation</h3>
+                    <p className="text-xs text-muted mt-1.5 leading-relaxed">
+                      A shared workspace with departments for teams, agencies and businesses.
                     </p>
                   </div>
-                  <ul className="text-xs text-zinc-400 space-y-2 pt-2 border-t border-white/[0.06]">
+                  <ul className="text-xs text-muted space-y-2 pt-2 border-t border-ink/[0.06]">
                     <li className="flex items-center gap-2">
-                      <Check size={14} className="text-[#FF6B4A] shrink-0" />
-                      <span>Multi-member Team Workspace</span>
+                      <Check size={14} className="text-accent shrink-0" />
+                      <span>Invite your team and set up departments</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check size={14} className="text-[#FF6B4A] shrink-0" />
-                      <span>Owner & RBAC Governance</span>
+                      <Check size={14} className="text-accent shrink-0" />
+                      <span>Roles and permissions for your team</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check size={14} className="text-[#FF6B4A] shrink-0" />
-                      <span>Business Plans & Centralized Billing</span>
+                      <Check size={14} className="text-accent shrink-0" />
+                      <span>One subscription for the whole organisation</span>
                     </li>
                   </ul>
                 </div>
-                <div className="mt-6 pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs font-semibold">
-                  <span className={selectedMode === 'create_org' ? 'text-[#FF6B4A]' : 'text-zinc-500'}>
-                    {selectedMode === 'create_org' ? 'Selected' : 'Select Create Organization'}
+                <div className="mt-6 pt-4 border-t border-ink/[0.06] flex items-center justify-between text-xs font-semibold">
+                  <span className={selectedMode === 'create_org' ? 'text-accent' : 'text-muted'}>
+                    {selectedMode === 'create_org' ? 'Selected' : 'Choose'}
                   </span>
                   <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${
-                    selectedMode === 'create_org' ? 'border-[#FF6B4A] bg-[#FF6B4A] text-white' : 'border-zinc-600'
+ selectedMode === 'create_org' ? 'border-accent bg-accent text-accent-fg' : 'border-line-strong'
                   }`}>
                     {selectedMode === 'create_org' && <Check size={12} />}
                   </div>
                 </div>
-              </div>
+              </button>
 
-              {/* Option C: Join Organization */}
-              <div
+              {/* Option C: Join an organisation */}
+              <button
+                type="button"
+                aria-pressed={selectedMode === 'join_org'}
                 onClick={() => { setSelectedMode('join_org'); setError(null); }}
-                className={`cursor-pointer rounded-2xl p-6 border transition-all duration-200 relative flex flex-col justify-between ${
-                  selectedMode === 'join_org'
-                    ? 'bg-[#FF6B4A]/[0.08] border-[#FF6B4A] shadow-[0_0_30px_rgba(255,107,74,0.15)] ring-1 ring-[#FF6B4A]'
-                    : 'bg-white/[0.02] border-white/[0.08] hover:border-white/[0.2] hover:bg-white/[0.04]'
+                className={`text-left w-full cursor-pointer rounded-2xl p-6 border transition-all duration-200 relative flex flex-col justify-between ${
+ selectedMode === 'join_org'
+                    ? 'bg-accent/[0.08] border-accent ring-1 ring-accent'
+                    : 'bg-ink/[0.02] border-ink/[0.08] hover:border-ink/[0.2] hover:bg-ink/[0.04]'
                 }`}
               >
                 <div className="space-y-4">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500/20 to-blue-500/5 border border-blue-500/30 flex items-center justify-center text-blue-400">
+                  <div className="w-12 h-12 rounded-xl bg-accent/10 border border-accent/25 flex items-center justify-center text-accent">
                     <Users2 size={24} />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-white">Join Organization</h3>
-                    <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">
+                    <h3 className="text-lg font-semibold text-main">Join an organisation</h3>
+                    <p className="text-xs text-muted mt-1.5 leading-relaxed">
                       Find your company by name and request to join. Management approves your access.
                     </p>
                   </div>
-                  <ul className="text-xs text-zinc-400 space-y-2 pt-2 border-t border-white/[0.06]">
+                  <ul className="text-xs text-muted space-y-2 pt-2 border-t border-ink/[0.06]">
                     <li className="flex items-center gap-2">
-                      <Check size={14} className="text-blue-400 shrink-0" />
-                      <span>Searchable Company Name</span>
+                      <Check size={14} className="text-accent shrink-0" />
+                      <span>Search for your company by name</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check size={14} className="text-blue-400 shrink-0" />
-                      <span>No Org ID or Invite Code Needed</span>
+                      <Check size={14} className="text-accent shrink-0" />
+                      <span>No invite code needed</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check size={14} className="text-blue-400 shrink-0" />
+                      <Check size={14} className="text-accent shrink-0" />
                       <span>Role & Department Assigned by Manager</span>
                     </li>
                   </ul>
                 </div>
-                <div className="mt-6 pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs font-semibold">
-                  <span className={selectedMode === 'join_org' ? 'text-[#FF6B4A]' : 'text-zinc-500'}>
-                    {selectedMode === 'join_org' ? 'Selected' : 'Select Join Organization'}
+                <div className="mt-6 pt-4 border-t border-ink/[0.06] flex items-center justify-between text-xs font-semibold">
+                  <span className={selectedMode === 'join_org' ? 'text-accent' : 'text-muted'}>
+                    {selectedMode === 'join_org' ? 'Selected' : 'Choose'}
                   </span>
                   <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${
-                    selectedMode === 'join_org' ? 'border-[#FF6B4A] bg-[#FF6B4A] text-white' : 'border-zinc-600'
+ selectedMode === 'join_org' ? 'border-accent bg-accent text-accent-fg' : 'border-line-strong'
                   }`}>
                     {selectedMode === 'join_org' && <Check size={12} />}
                   </div>
                 </div>
-              </div>
+              </button>
             </div>
 
             {/* ── Active Step Form (Rendered only after selection) ── */}
@@ -771,68 +774,68 @@ export default function RegisterSetup() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   onSubmit={handleFreelancerSubmit}
-                  className="w-full max-w-xl bg-white/[0.03] border border-white/[0.1] rounded-2xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-5"
+                  className="w-full max-w-2xl bg-surface border border-line rounded-2xl p-6 sm:p-8 shadow-sm space-y-5"
                 >
-                  <div className="border-b border-white/[0.08] pb-4">
-                    <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                      <User size={20} className="text-emerald-400" />
+                  <div className="border-b border-ink/[0.08] pb-4">
+                    <h3 className="text-xl font-semibold text-main flex items-center gap-2">
+                      <User size={20} className="text-muted" />
                       Complete Freelancer Profile
                     </h3>
-                    <p className="text-xs text-zinc-400 mt-1">
+                    <p className="text-xs text-muted mt-1">
                       You'll be provisioned a dedicated individual workspace with Free Freelancer tier limits.
                     </p>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-1.5">
-                      Your Full Name <span className="text-[#FF6B4A]">*</span>
+                    <label htmlFor="registersetup-your-full-name" className="block text-2xs text-muted mb-1.5">
+                      Your Full Name <span className="text-accent">*</span>
                     </label>
-                    <input
+                    <input id="registersetup-your-full-name"
                       type="text"
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="e.g. John Doe"
-                      className="w-full bg-white/[0.04] border border-white/[0.1] focus:border-[#FF6B4A] rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none transition-colors"
+                      className="w-full bg-ink/[0.04] border border-ink/[0.1] focus:border-accent rounded-xl px-4 py-2.5 text-sm text-main placeholder-faint focus:outline-none transition-colors"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-1.5">
+                    <label htmlFor="registersetup-professional-title-specializatio" className="block text-2xs text-muted mb-1.5">
                       Professional Title / Specialization
                     </label>
-                    <input
+                    <input id="registersetup-professional-title-specializatio"
                       type="text"
                       value={jobTitle}
                       onChange={(e) => setJobTitle(e.target.value)}
                       placeholder="e.g. Full-Stack Engineer, UI Designer"
-                      className="w-full bg-white/[0.04] border border-white/[0.1] focus:border-[#FF6B4A] rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none transition-colors"
+                      className="w-full bg-ink/[0.04] border border-ink/[0.1] focus:border-accent rounded-xl px-4 py-2.5 text-sm text-main placeholder-faint focus:outline-none transition-colors"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-1.5">
+                    <label htmlFor="registersetup-primary-skills-comma-separated" className="block text-2xs text-muted mb-1.5">
                       Primary Skills (Comma-separated)
                     </label>
-                    <input
+                    <input id="registersetup-primary-skills-comma-separated"
                       type="text"
                       value={skills}
                       onChange={(e) => setSkills(e.target.value)}
                       placeholder="e.g. React, Node.js, TypeScript, PostgreSQL"
-                      className="w-full bg-white/[0.04] border border-white/[0.1] focus:border-[#FF6B4A] rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none transition-colors"
+                      className="w-full bg-ink/[0.04] border border-ink/[0.1] focus:border-accent rounded-xl px-4 py-2.5 text-sm text-main placeholder-faint focus:outline-none transition-colors"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-1.5">
+                    <label htmlFor="registersetup-portfolio-or-website-optional" className="block text-2xs text-muted mb-1.5">
                       Portfolio or Website (Optional)
                     </label>
-                    <input
+                    <input id="registersetup-portfolio-or-website-optional"
                       type="url"
                       value={portfolio}
                       onChange={(e) => setPortfolio(e.target.value)}
                       placeholder="https://yourportfolio.com"
-                      className="w-full bg-white/[0.04] border border-white/[0.1] focus:border-[#FF6B4A] rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none transition-colors"
+                      className="w-full bg-ink/[0.04] border border-ink/[0.1] focus:border-accent rounded-xl px-4 py-2.5 text-sm text-main placeholder-faint focus:outline-none transition-colors"
                     />
                   </div>
 
@@ -840,7 +843,7 @@ export default function RegisterSetup() {
                     <button
                       type="submit"
                       disabled={loading || !fullName.trim()}
-                      className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 disabled:opacity-50 text-white font-semibold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                      className="btn btn-primary btn-lg w-full flex"
                     >
                       {loading ? <Loader2 size={16} className="animate-spin" /> : <>Complete Freelancer Setup <ArrowRight size={16} /></>}
                     </button>
@@ -855,49 +858,49 @@ export default function RegisterSetup() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   onSubmit={handleCreateOrgSubmit}
-                  className="w-full max-w-xl bg-white/[0.03] border border-white/[0.1] rounded-2xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-5"
+                  className="w-full max-w-2xl bg-surface border border-line rounded-2xl p-6 sm:p-8 shadow-sm space-y-5"
                 >
-                  <div className="border-b border-white/[0.08] pb-4">
-                    <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                      <Building2 size={20} className="text-[#FF6B4A]" />
+                  <div className="border-b border-ink/[0.08] pb-4">
+                    <h3 className="text-xl font-semibold text-main flex items-center gap-2">
+                      <Building2 size={20} className="text-muted" />
                       Create Business Organization
                     </h3>
-                    <p className="text-xs text-zinc-400 mt-1">
+                    <p className="text-xs text-muted mt-1">
                       You will be assigned as the Organization Owner with full administrative and billing governance.
                     </p>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-1.5">
-                      Organization / Company Name <span className="text-[#FF6B4A]">*</span>
+                    <label htmlFor="registersetup-organization-company-name" className="block text-2xs text-muted mb-1.5">
+                      Organization / Company Name <span className="text-accent">*</span>
                     </label>
-                    <input
+                    <input id="registersetup-organization-company-name"
                       type="text"
                       required
                       value={orgName}
                       onChange={(e) => setOrgName(e.target.value)}
                       placeholder="e.g. Acme Corp or Stellar Labs"
-                      className="w-full bg-white/[0.04] border border-white/[0.1] focus:border-[#FF6B4A] rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none transition-colors"
+                      className="w-full bg-ink/[0.04] border border-ink/[0.1] focus:border-accent rounded-xl px-4 py-2.5 text-sm text-main placeholder-faint focus:outline-none transition-colors"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-1.5">
-                      Your Full Name <span className="text-[#FF6B4A]">*</span>
+                    <label htmlFor="registersetup-your-full-name-2" className="block text-2xs text-muted mb-1.5">
+                      Your Full Name <span className="text-accent">*</span>
                     </label>
-                    <input
+                    <input id="registersetup-your-full-name-2"
                       type="text"
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="e.g. Alex Morgan"
-                      className="w-full bg-white/[0.04] border border-white/[0.1] focus:border-[#FF6B4A] rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none transition-colors"
+                      className="w-full bg-ink/[0.04] border border-ink/[0.1] focus:border-accent rounded-xl px-4 py-2.5 text-sm text-main placeholder-faint focus:outline-none transition-colors"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-1.5">
+                      <label className="block text-2xs text-muted mb-1.5">
                         Your Executive Title
                       </label>
                       <JobTitleSelect
@@ -908,13 +911,13 @@ export default function RegisterSetup() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-1.5">
+                      <label htmlFor="registersetup-operating-currency" className="block text-2xs text-muted mb-1.5">
                         Operating Currency
                       </label>
-                      <select
+                      <select id="registersetup-operating-currency"
                         value={currency}
                         onChange={(e) => setCurrency(e.target.value)}
-                        className="w-full bg-[#121217] border border-white/[0.1] focus:border-[#FF6B4A] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none transition-colors"
+                        className="w-full bg-surface border border-ink/[0.1] focus:border-accent rounded-xl px-4 py-2.5 text-sm text-main focus:outline-none transition-colors"
                       >
                         <option value="INR">INR (₹) - Indian Rupee</option>
                         <option value="USD">USD ($) - US Dollar</option>
@@ -926,9 +929,9 @@ export default function RegisterSetup() {
                     <button
                       type="submit"
                       disabled={loading || !orgName.trim() || !fullName.trim()}
-                      className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#FF6B4A] to-[#FF552B] hover:from-[#FF7A5C] hover:to-[#FF6B4A] disabled:opacity-50 text-white font-semibold text-sm shadow-lg shadow-[#FF6B4A]/25 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                      className="btn btn-primary btn-lg w-full flex"
                     >
-                      {loading ? <Loader2 size={16} className="animate-spin" /> : <>Create Organization & Proceed <ArrowRight size={16} /></>}
+                      {loading ? <Loader2 size={16} className="animate-spin" /> : <>Create an organisation & Proceed <ArrowRight size={16} /></>}
                     </button>
                   </div>
                 </motion.form>
@@ -944,37 +947,37 @@ export default function RegisterSetup() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   onSubmit={handleJoinOrgSubmit}
-                  className="w-full max-w-xl bg-white/[0.03] border border-white/[0.1] rounded-2xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-5"
+                  className="w-full max-w-2xl bg-surface border border-line rounded-2xl p-6 sm:p-8 shadow-sm space-y-5"
                 >
-                  <div className="border-b border-white/[0.08] pb-4">
-                    <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                      <Users2 size={20} className="text-blue-400" />
+                  <div className="border-b border-ink/[0.08] pb-4">
+                    <h3 className="text-xl font-semibold text-main flex items-center gap-2">
+                      <Users2 size={20} className="text-muted" />
                       Join Your Organization
                     </h3>
-                    <p className="text-xs text-zinc-400 mt-1">
+                    <p className="text-xs text-muted mt-1">
                       Search for your company by name to request access. Your company's management will review and assign your role.
                     </p>
                   </div>
 
                   {/* 1. Searchable Organization Field */}
                   <div className="space-y-2">
-                    <label className="block text-[11px] font-mono uppercase tracking-wider text-zinc-400">
-                      Organization Name <span className="text-[#FF6B4A]">*</span>
+                    <label className="block text-2xs text-muted">
+                      Organization Name <span className="text-accent">*</span>
                     </label>
 
                     {selectedOrgToJoin ? (
                       /* Selected Organization Preview Pill */
-                      <div className="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-between">
+                      <div className="p-3.5 rounded-xl bg-accent/[0.06] border border-accent/30 flex items-center justify-between">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0">
+                          <div className="w-8 h-8 rounded-lg bg-accent/15 text-accent flex items-center justify-center shrink-0">
                             <Building2 size={16} />
                           </div>
                           <div className="min-w-0">
-                            <div className="text-sm font-bold text-white truncate flex items-center gap-2">
+                            <div className="text-sm font-semibold text-main truncate flex items-center gap-2">
                               <span>{selectedOrgToJoin.name}</span>
-                              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Selected</span>
+                              <span className="text-2xs tabular-nums px-1.5 py-0.5 rounded bg-success/10 text-success border border-success/20">Selected</span>
                             </div>
-                            <div className="text-[11px] text-zinc-400 truncate">
+                            <div className="text-2xs text-muted truncate">
                               {selectedOrgToJoin.industry ? `${selectedOrgToJoin.industry} • ` : ''}
                               {selectedOrgToJoin.member_count !== undefined ? `${selectedOrgToJoin.member_count} team members` : 'Active Workspace'}
                             </div>
@@ -983,7 +986,7 @@ export default function RegisterSetup() {
                         <button
                           type="button"
                           onClick={() => { setSelectedOrgToJoin(null); setOrgSearchQuery(''); }}
-                          className="px-2.5 py-1 rounded-md bg-white/[0.05] hover:bg-white/[0.1] text-xs font-mono text-zinc-300 hover:text-white transition-colors cursor-pointer shrink-0 ml-2"
+                          className="px-2.5 py-1 rounded-md bg-ink/[0.05] hover:bg-ink/[0.1] text-xs tabular-nums text-muted hover:text-main transition-colors cursor-pointer shrink-0 ml-2"
                         >
                           Change
                         </button>
@@ -992,21 +995,21 @@ export default function RegisterSetup() {
                       /* Search Input & Live Results */
                       <div className="relative">
                         <div className="relative">
-                          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" />
+                          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
                           <input
                             type="text"
                             value={orgSearchQuery}
                             onChange={(e) => setOrgSearchQuery(e.target.value)}
                             placeholder="Type to search company name (e.g. Acme, Coreflow)..."
-                            className="w-full bg-white/[0.04] border border-white/[0.1] focus:border-blue-500 rounded-xl pl-10 pr-10 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none transition-colors"
+                            className="w-full bg-ink/[0.04] border border-ink/[0.1] focus:border-accent rounded-xl pl-10 pr-10 py-2.5 text-sm text-main placeholder-faint focus:outline-none transition-colors"
                           />
                           {isSearchingOrgs ? (
-                            <Loader2 size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 animate-spin text-blue-400" />
+                            <Loader2 size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 animate-spin text-accent" />
                           ) : orgSearchQuery ? (
                             <button
                               type="button"
                               onClick={() => { setOrgSearchQuery(''); setOrgSearchResults([]); }}
-                              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white"
+                              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted hover:text-main"
                             >
                               <X size={14} />
                             </button>
@@ -1015,7 +1018,7 @@ export default function RegisterSetup() {
 
                         {/* Search Results Dropdown / List */}
                         {orgSearchQuery.trim().length > 0 && (
-                          <div className="mt-2 max-h-52 overflow-y-auto rounded-xl bg-[#0F0F14] border border-white/[0.1] shadow-xl divide-y divide-white/[0.05]">
+                          <div className="mt-2 max-h-52 overflow-y-auto rounded-xl bg-bg border border-ink/[0.1] shadow-xl divide-y divide-ink/[0.05]">
                             {orgSearchResults.length > 0 ? (
                               orgSearchResults.map((org) => (
                                 <div
@@ -1026,34 +1029,34 @@ export default function RegisterSetup() {
                                     setOrgSearchResults([]);
                                     setError(null);
                                   }}
-                                  className="p-3 hover:bg-white/[0.05] cursor-pointer flex items-center justify-between transition-colors group"
+                                  className="p-3 hover:bg-ink/[0.05] cursor-pointer flex items-center justify-between transition-colors group"
                                 >
                                   <div className="flex items-center gap-3 min-w-0">
-                                    <div className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-zinc-400 group-hover:text-blue-400 group-hover:border-blue-500/30 transition-colors shrink-0">
+                                    <div className="w-8 h-8 rounded-lg bg-ink/[0.04] border border-ink/[0.08] flex items-center justify-center text-muted group-hover:text-accent group-hover:border-accent/40 transition-colors shrink-0">
                                       <Building2 size={15} />
                                     </div>
                                     <div className="min-w-0">
-                                      <div className="text-xs font-semibold text-white group-hover:text-blue-300 transition-colors truncate">
+                                      <div className="text-xs font-semibold text-main group-hover:text-accent transition-colors truncate">
                                         {org.name}
                                       </div>
-                                      <div className="text-[10px] text-zinc-500 flex items-center gap-2 truncate">
+                                      <div className="text-2xs text-muted flex items-center gap-2 truncate">
                                         {org.industry && <span>{org.industry}</span>}
                                         {org.industry && <span>•</span>}
                                         <span>{org.member_count !== undefined ? `${org.member_count} members` : 'Organization'}</span>
                                       </div>
                                     </div>
                                   </div>
-                                  <span className="text-[11px] font-mono text-blue-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 flex items-center gap-1">
+                                  <span className="text-2xs tabular-nums text-accent opacity-0 group-hover:opacity-100 transition-opacity shrink-0 flex items-center gap-1">
                                     Select <ArrowRight size={11} />
                                   </span>
                                 </div>
                               ))
                             ) : !isSearchingOrgs && hasSearchedOrgs ? (
                               <div className="p-4 text-center space-y-1">
-                                <p className="text-xs text-zinc-400 font-medium">
+                                <p className="text-xs text-muted font-medium">
                                   No organizations found matching "{orgSearchQuery}".
                                 </p>
-                                <p className="text-[11px] text-zinc-500">
+                                <p className="text-2xs text-muted">
                                   Please check the spelling or ask your company administrator to ensure their organization is set to discoverable.
                                 </p>
                               </div>
@@ -1066,22 +1069,22 @@ export default function RegisterSetup() {
 
                   {/* 2. Applicant Full Name */}
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-1.5">
-                      Your Full Name <span className="text-[#FF6B4A]">*</span>
+                    <label htmlFor="registersetup-your-full-name-3" className="block text-2xs text-muted mb-1.5">
+                      Your Full Name <span className="text-accent">*</span>
                     </label>
-                    <input
+                    <input id="registersetup-your-full-name-3"
                       type="text"
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="e.g. Jane Smith"
-                      className="w-full bg-white/[0.04] border border-white/[0.1] focus:border-blue-500 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none transition-colors"
+                      className="w-full bg-ink/[0.04] border border-ink/[0.1] focus:border-accent rounded-xl px-4 py-2.5 text-sm text-main placeholder-faint focus:outline-none transition-colors"
                     />
                   </div>
 
                   {/* 3. Applicant Job Title */}
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-1.5">
+                    <label className="block text-2xs text-muted mb-1.5">
                       Your Professional Job Title
                     </label>
                     <JobTitleSelect
@@ -1089,7 +1092,7 @@ export default function RegisterSetup() {
                       onChange={(val) => setJobTitle(val)}
                       placeholder="Select your professional job title..."
                     />
-                    <span className="text-[10px] text-zinc-500 mt-1 block">
+                    <span className="text-2xs text-muted mt-1 block">
                       Helps authorized management identify your position and assign workspace permissions.
                     </span>
                   </div>
@@ -1099,7 +1102,7 @@ export default function RegisterSetup() {
                     <button
                       type="submit"
                       disabled={loading || !selectedOrgToJoin || !fullName.trim()}
-                      className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 disabled:opacity-50 text-white font-semibold text-sm shadow-lg shadow-blue-500/25 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                      className="btn btn-primary btn-lg w-full"
                     >
                       {loading ? (
                         <Loader2 size={16} className="animate-spin" />
@@ -1107,7 +1110,7 @@ export default function RegisterSetup() {
                         <>Submit Join Request <ArrowRight size={16} /></>
                       )}
                     </button>
-                    <p className="text-[10px] text-zinc-500 text-center mt-2">
+                    <p className="text-2xs text-muted text-center mt-2">
                       Access will be granted immediately upon approval by your organization's management.
                     </p>
                   </div>
@@ -1117,18 +1120,76 @@ export default function RegisterSetup() {
           </>
         )}
       </main>
+      </div>
 
       {/* Footer */}
-      <footer className="relative z-10 w-full max-w-6xl mx-auto px-6 py-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-500 gap-4">
+      <footer className="relative z-10 w-full max-w-[1500px] mx-auto px-5 sm:px-8 lg:px-10 py-6 border-t border-line flex flex-col sm:flex-row items-center justify-between text-xs text-muted gap-4">
         <div>
           © {new Date().getFullYear()} Auvryn. Developed by Skavelon Technologies. All rights reserved.
         </div>
         <div className="flex items-center gap-6">
-          <Link to="/terms" target="_blank" className="hover:text-zinc-300 transition-colors">Terms of Service</Link>
-          <Link to="/privacy-policy" target="_blank" className="hover:text-zinc-300 transition-colors">Privacy Policy</Link>
+          <Link to="/terms" target="_blank" className="hover:text-muted transition-colors">Terms of Service</Link>
+          <Link to="/privacy" target="_blank" className="hover:text-muted transition-colors">Privacy Policy</Link>
         </div>
       </footer>
     </div>
   );
 }
 
+
+/** The fox walks people through setup. Steps match what this page and the overview actually do. */
+function SetupGuide({ mode, pending, firstName }: { mode: SetupMode; pending: boolean; firstName: string }) {
+  const current = pending ? 2 : mode ? 2 : 1;
+  const steps = [
+    { title: 'Create your account', body: 'Done — your email is verified.' },
+    { title: 'Choose your workspace', body: 'Freelancer, a new organisation, or join your team’s.' },
+    {
+      title: mode === 'join_org' || pending ? 'Ask to join' : 'Add your details',
+      body: mode === 'join_org' || pending ? 'An admin of that organisation approves you.' : 'Your name and role — or your organisation’s name.',
+    },
+    { title: 'Meet your workspace', body: 'I’ll show you around the overview. You can skip it.' },
+  ];
+  const say = pending
+    ? 'Your request is waiting with their admins. I’ll be here when you’re in.'
+    : mode === 'freelancer'
+      ? 'Solo it is. Just your name and what you do.'
+      : mode === 'create_org'
+        ? 'You’ll be the owner — you can invite your team afterwards.'
+        : mode === 'join_org'
+          ? 'Find your organisation by name and send a request.'
+          : `${firstName ? `Welcome, ${firstName}! ` : 'Welcome! '}Pick how you’ll use Auvryn — it takes a minute.`;
+  return (
+    <aside className="lg:sticky lg:top-8 flex lg:flex-col items-center lg:items-stretch gap-5" aria-label="Setup progress">
+      <FoxStage key={say} className="shrink-0 w-24 sm:w-28 lg:w-auto lg:self-center" imgClassName="w-24 sm:w-28 lg:w-52 xl:w-60" bubbleClassName="hidden lg:block left-[40%] -top-6 w-48" say={say} priority />
+      <div className="min-w-0 flex-1">
+        <p className="lg:hidden mb-3 text-sm text-main" aria-live="polite">{say}</p>
+        <ol className="space-y-0">
+          {steps.map((st, i) => {
+            const done = i < current;
+            const now = i === current;
+            return (
+              <li key={st.title} className="relative flex gap-3 pb-4 last:pb-0">
+                {i < steps.length - 1 && <span aria-hidden className={`absolute left-[11px] top-6 bottom-0 w-px ${done ? 'bg-accent' : 'bg-line'}`} />}
+                <span
+                  aria-hidden
+                  className={`relative z-[1] w-6 h-6 rounded-full flex items-center justify-center text-2xs font-semibold shrink-0 transition-colors duration-300 ${
+ done ? 'bg-accent text-accent-fg' : now ? 'bg-surface border-2 border-accent text-accent' : 'bg-surface border border-line-strong text-muted'
+                  }`}
+                >
+                  {done ? <Check size={12} /> : i + 1}
+                </span>
+                <span className={`min-w-0 ${i > 1 && !now ? 'hidden sm:block' : ''}`}>
+                  <span className={`block text-sm ${now ? 'font-semibold text-main' : done ? 'text-main' : 'text-muted'}`}>
+                    {st.title}
+                    <span className="sr-only">{done ? ' (done)' : now ? ' (current step)' : ''}</span>
+                  </span>
+                  <span className="hidden lg:block text-xs text-muted mt-0.5">{st.body}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </aside>
+  );
+}

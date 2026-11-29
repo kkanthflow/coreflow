@@ -77,7 +77,7 @@ export default function RazorpayStandardCheckoutButton({
         type="button"
         disabled={loading}
         onClick={handleCheckout}
-        className={`px-5 py-2.5 bg-[#FF6B4A] hover:bg-[#FF552B] text-white text-xs font-semibold rounded-xl transition-all shadow-[0_0_15px_rgba(255,107,74,0.3)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 ${className}`}
+        className={`btn btn-primary ${className}`}
       >
         {loading ? (
           <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -91,10 +91,10 @@ export default function RazorpayStandardCheckoutButton({
 
       {statusMessage && (
         <div
-          className={`p-2.5 rounded-lg text-[11px] font-mono flex items-center gap-2 animate-in fade-in ${
-            statusMessage.type === 'success'
-              ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400'
-              : 'bg-rose-500/10 border border-rose-500/30 text-rose-400'
+          className={`p-2.5 rounded-lg text-2xs font-mono flex items-center gap-2 animate-fade-in ${
+ statusMessage.type === 'success'
+              ? 'bg-success/10 border border-success/30 text-success'
+              : 'bg-danger/10 border border-danger/30 text-danger'
           }`}
         >
           {statusMessage.type === 'success' ? (

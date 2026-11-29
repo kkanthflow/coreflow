@@ -1,16 +1,19 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  DollarSign, Receipt, PiggyBank, FileText, ArrowDownRight,
+  Banknote, Receipt, PiggyBank, FileText, ArrowDownRight,
   ArrowUpRight, BarChart3, Plus, Search, Filter, CheckCircle2,
   Clock, AlertTriangle, RefreshCw, Users, Shield, ArrowRight,
   TrendingUp, Check, X, Calendar, User, Tag, Download
 } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
+import { formatCurrency } from '../../../lib/currency';
+import { useWorkspace } from '../../../hooks/useWorkspace';
 import { toast } from '../../ui/Toast';
 import { DepartmentHeader } from '../DepartmentHeader';
 import { DepartmentTabs, type TabDefinition } from '../DepartmentTabs';
 import type { DepartmentOperationalRecord } from '../modules/ModuleDetailView';
 import ConfirmModal from '../../ConfirmModal';
+import { fmtDate } from '../../../lib/dates';
 
 interface FinanceWorkspaceProps {
   department: any;
@@ -33,6 +36,9 @@ export function FinanceWorkspace({
   hasOrgOversight,
   onRefresh,
 }: FinanceWorkspaceProps) {
+  // Money is shown in the organisation's own currency (it was a hardcoded "$").
+  const { defaultCurrency } = useWorkspace();
+  const money = (n: number) => formatCurrency(n, defaultCurrency);
   const [activeTab, setActiveTab] = useState('overview');
   const [budgets, setBudgets] = useState<DepartmentOperationalRecord[]>([]);
   const [expenses, setExpenses] = useState<DepartmentOperationalRecord[]>([]);
@@ -235,7 +241,7 @@ export function FinanceWorkspace({
 
   // Finance Navigation Tabs
   const financeTabs: TabDefinition[] = [
-    { id: 'overview', label: 'Fiscal Overview', icon: DollarSign },
+    { id: 'overview', label: 'Fiscal Overview', icon: Banknote },
     { id: 'budgets', label: 'Budgets & Allocations', count: budgets.length, icon: PiggyBank },
     { id: 'expenses', label: 'Expense Claims', count: expenses.length, icon: Receipt },
     { id: 'invoices', label: 'Invoices & Billing', count: invoices.length, icon: FileText },
@@ -250,44 +256,44 @@ export function FinanceWorkspace({
       <DepartmentHeader
         name={department.name}
         description={department.description || 'Departmental fiscal planning, budget governance, expenses, and invoices.'}
-        color={department.color || '#10B981'}
+        color={department.color || '#3F6A50'}
         badge="FINANCE & TREASURY"
         headUser={department.head_user}
         parentDepartmentName={department.parent_department?.name}
       />
 
       {/* ── FINANCIAL KPI METRIC STRIP ── */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="bg-surface-1 border border-border-subtle rounded-xl p-4 shadow-xs">
-          <div className="text-[11px] uppercase tracking-wider text-text-muted font-semibold">Total Budget</div>
-          <div className="text-xl font-bold font-mono text-emerald-400 mt-1">
-            ${metrics.totalAllocated.toLocaleString()}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-line border border-line rounded-xl overflow-hidden">
+        <div className="bg-surface p-4 min-w-0">
+          <div className="text-xs text-text-muted">Total Budget</div>
+          <div className="text-xl font-semibold tabular-nums text-text-primary mt-1">
+            {money(metrics.totalAllocated)}
           </div>
-          <div className="text-[10px] text-text-muted mt-1">{budgets.length} Active Allocations</div>
+          <div className="text-2xs text-text-muted mt-1">{budgets.length} Active Allocations</div>
         </div>
 
-        <div className="bg-surface-1 border border-border-subtle rounded-xl p-4 shadow-xs">
-          <div className="text-[11px] uppercase tracking-wider text-text-muted font-semibold">Total Spent</div>
-          <div className="text-xl font-bold font-mono text-text-primary mt-1">
-            ${metrics.totalSpent.toLocaleString()}
+        <div className="bg-surface p-4 min-w-0">
+          <div className="text-xs text-text-muted">Total Spent</div>
+          <div className="text-xl font-semibold tabular-nums text-text-primary mt-1">
+            {money(metrics.totalSpent)}
           </div>
-          <div className="text-[10px] text-text-muted mt-1">{metrics.utilizationPct}% Budget Utilized</div>
+          <div className="text-2xs text-text-muted mt-1">{metrics.utilizationPct}% Budget Utilized</div>
         </div>
 
-        <div className="bg-surface-1 border border-border-subtle rounded-xl p-4 shadow-xs">
-          <div className="text-[11px] uppercase tracking-wider text-text-muted font-semibold">Remaining Budget</div>
-          <div className="text-xl font-bold font-mono text-accent mt-1">
-            ${metrics.remaining.toLocaleString()}
+        <div className="bg-surface p-4 min-w-0">
+          <div className="text-xs text-text-muted">Remaining Budget</div>
+          <div className="text-xl font-semibold tabular-nums text-text-primary mt-1">
+            {money(metrics.remaining)}
           </div>
-          <div className="text-[10px] text-emerald-400 font-semibold mt-1">Positive Variance</div>
+          <div className="text-2xs text-text-muted mt-1">Positive Variance</div>
         </div>
 
-        <div className="bg-surface-1 border border-border-subtle rounded-xl p-4 shadow-xs">
-          <div className="text-[11px] uppercase tracking-wider text-text-muted font-semibold">Total Billed Invoices</div>
-          <div className="text-xl font-bold font-mono text-blue-400 mt-1">
-            ${metrics.totalInvoiced.toLocaleString()}
+        <div className="bg-surface p-4 min-w-0">
+          <div className="text-xs text-text-muted">Total Billed Invoices</div>
+          <div className="text-xl font-semibold tabular-nums text-text-primary mt-1">
+            {money(metrics.totalInvoiced)}
           </div>
-          <div className="text-[10px] text-text-muted mt-1">{invoices.length} Invoices (${metrics.totalDue.toLocaleString()} Due)</div>
+          <div className="text-2xs text-text-muted mt-1">{invoices.length} Invoices ({money(metrics.totalDue)} Due)</div>
         </div>
       </div>
 
@@ -308,8 +314,8 @@ export function FinanceWorkspace({
               <div className="bg-surface-1 border border-border-subtle rounded-xl p-5 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-sm font-bold text-text-primary flex items-center gap-2">
-                      <PiggyBank className="w-4 h-4 text-emerald-400" />
+                    <h3 className="text-sm font-semibold text-text-primary flex items-center gap-2">
+                      <PiggyBank className="w-4 h-4 text-muted" />
                       <span>Fiscal Allocation & Budget Burn-Rate</span>
                     </h3>
                     <p className="text-xs text-text-muted mt-0.5">Real-time expenditure tracking against departmental caps.</p>
@@ -317,7 +323,7 @@ export function FinanceWorkspace({
                   {canAdminWorkspace && (
                     <button
                       onClick={() => setIsBudgetModalOpen(true)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent hover:bg-accent-hover whitespace-nowrap shrink-0 text-accent-fg text-xs font-semibold rounded-lg shadow-xs transition-colors"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>New Budget</span>
@@ -327,19 +333,19 @@ export function FinanceWorkspace({
 
                 {/* Progress Bar */}
                 <div className="space-y-2 pt-2">
-                  <div className="flex justify-between text-xs font-mono">
-                    <span className="text-text-muted">Burn-rate: ${metrics.totalSpent.toLocaleString()}</span>
-                    <span className="font-bold text-emerald-400">${metrics.totalAllocated.toLocaleString()} Total</span>
+                  <div className="flex justify-between text-xs tabular-nums">
+                    <span className="text-text-muted">Burn-rate: {money(metrics.totalSpent)}</span>
+                    <span className="font-semibold text-success">{money(metrics.totalAllocated)} Total</span>
                   </div>
                   <div className="w-full h-3 bg-surface-2 rounded-full overflow-hidden border border-border-subtle">
                     <div
-                      className="h-full bg-emerald-500 rounded-full transition-all duration-500"
+                      className="h-full bg-success rounded-full transition-all duration-500"
                       style={{ width: `${Math.min(metrics.utilizationPct, 100)}%` }}
                     />
                   </div>
-                  <div className="flex justify-between text-[11px] text-text-muted">
+                  <div className="flex justify-between text-2xs text-text-muted">
                     <span>{metrics.utilizationPct}% Utilized</span>
-                    <span>Remaining: ${metrics.remaining.toLocaleString()}</span>
+                    <span>Remaining: {money(metrics.remaining)}</span>
                   </div>
                 </div>
 
@@ -354,11 +360,11 @@ export function FinanceWorkspace({
                         <div key={b.id} className="p-3 bg-surface-2 border border-border-subtle rounded-lg space-y-1">
                           <div className="flex justify-between items-start">
                             <span className="text-xs font-semibold text-text-primary">{b.title}</span>
-                            <span className="text-[10px] font-mono px-1.5 py-0.5 bg-surface-1 rounded text-text-muted">
+                            <span className="text-2xs tabular-nums px-1.5 py-0.5 bg-surface-1 rounded text-text-muted">
                               {b.metadata?.fiscal_period || 'Q1'}
                             </span>
                           </div>
-                          <div className="text-sm font-bold font-mono text-emerald-400">
+                          <div className="text-sm font-semibold tabular-nums text-success">
                             ${Number(b.metadata?.allocated_amount || 0).toLocaleString()}
                           </div>
                         </div>
@@ -371,14 +377,14 @@ export function FinanceWorkspace({
               {/* Pending Approvals */}
               <div className="bg-surface-1 border border-border-subtle rounded-xl p-5 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-text-primary flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-amber-400" />
+                  <h3 className="text-sm font-semibold text-text-primary flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-muted" />
                     <span>Pending Expense Claims ({metrics.pendingCount})</span>
                   </h3>
                   {canAdminWorkspace && (
                     <button
                       onClick={() => setIsExpenseModalOpen(true)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
+                      className="btn btn-primary btn-sm"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Submit Claim</span>
@@ -400,25 +406,25 @@ export function FinanceWorkspace({
                         >
                           <div className="space-y-0.5">
                             <div className="font-semibold text-text-primary">{exp.title}</div>
-                            <div className="text-[11px] text-text-muted">
+                            <div className="text-2xs text-text-muted">
                               Vendor: {exp.metadata?.vendor || 'Unknown'} | Category: {exp.metadata?.category || 'General'}
                             </div>
                           </div>
                           <div className="flex items-center gap-3">
-                            <span className="font-mono font-bold text-sm text-text-primary">
+                            <span className="tabular-nums font-semibold text-sm text-text-primary">
                               ${Number(exp.metadata?.amount || 0).toLocaleString()}
                             </span>
                             {canAdminWorkspace && (
                               <div className="flex items-center gap-1">
                                 <button
                                   onClick={() => handleExpenseAction(exp.id, 'approved')}
-                                  className="px-2 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded hover:bg-emerald-500/20 font-semibold"
+                                  className="px-2 py-1 bg-success/10 text-success border border-success/20 rounded hover:bg-success/20 font-semibold"
                                 >
                                   Approve
                                 </button>
                                 <button
                                   onClick={() => handleExpenseAction(exp.id, 'rejected')}
-                                  className="px-2 py-1 bg-red-500/10 text-red-400 border border-red-500/20 rounded hover:bg-red-500/20 font-semibold"
+                                  className="px-2 py-1 bg-danger/10 text-danger border border-danger/20 rounded hover:bg-danger/20 font-semibold"
                                 >
                                   Reject
                                 </button>
@@ -437,8 +443,8 @@ export function FinanceWorkspace({
               {/* Invoices Ledger Overview */}
               <div className="bg-surface-1 border border-border-subtle rounded-xl p-5 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-text-primary flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-blue-400" />
+                  <h3 className="text-sm font-semibold text-text-primary flex items-center gap-2">
+                    <FileText className="w-4 h-4 text-muted" />
                     <span>Recent Billing</span>
                   </h3>
                   <button
@@ -453,13 +459,13 @@ export function FinanceWorkspace({
                   {invoices.slice(0, 4).map(inv => (
                     <div key={inv.id} className="p-2.5 bg-surface-2 rounded-lg border border-border-subtle flex justify-between items-center text-xs">
                       <div>
-                        <div className="font-mono font-semibold text-text-primary">{inv.invoice_number || 'INV-DRAFT'}</div>
-                        <div className="text-[11px] text-text-muted">{inv.client?.company_name || 'Standard Client'}</div>
+                        <div className="tabular-nums font-semibold text-text-primary">{inv.invoice_number || 'INV-DRAFT'}</div>
+                        <div className="text-2xs text-text-muted">{inv.client?.company_name || 'Standard Client'}</div>
                       </div>
                       <div className="text-right">
-                        <div className="font-mono font-bold text-text-primary">${Number(inv.total_amount).toLocaleString()}</div>
-                        <span className={`inline-block px-1.5 py-0.2 rounded text-[10px] font-semibold uppercase ${
-                          inv.status === 'paid' ? 'text-emerald-400' : 'text-amber-400'
+                        <div className="tabular-nums font-semibold text-text-primary">{formatCurrency(Number(inv.total_amount), inv.currency || defaultCurrency)}</div>
+                        <span className={`inline-block px-1.5 py-0.2 rounded text-2xs font-semibold uppercase ${
+ inv.status === 'paid' ? 'text-success' : 'text-warning'
                         }`}>
                           {inv.status}
                         </span>
@@ -471,19 +477,11 @@ export function FinanceWorkspace({
 
               {/* Financial Governance & Approvals */}
               <div className="bg-surface-1 border border-border-subtle rounded-xl p-5 shadow-xs space-y-3">
-                <h3 className="text-sm font-bold text-text-primary flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-accent" />
-                  <span>Fiscal Governance</span>
+                <h3 className="text-sm font-semibold text-text-primary flex items-center gap-2">
+                  <Shield className="w-4 h-4 text-muted" />
+                  <span>Ownership</span>
                 </h3>
                 <div className="text-xs text-text-muted space-y-2">
-                  <div className="flex justify-between py-1 border-b border-border-subtle">
-                    <span>Audit Status:</span>
-                    <strong className="text-emerald-400">Compliant</strong>
-                  </div>
-                  <div className="flex justify-between py-1 border-b border-border-subtle">
-                    <span>Approval Ceiling:</span>
-                    <strong className="text-text-primary">$50,000 / claim</strong>
-                  </div>
                   <div className="flex justify-between py-1">
                     <span>Department Head:</span>
                     <strong className="text-text-primary">{department.head_user?.full_name || 'Unassigned'}</strong>
@@ -500,13 +498,13 @@ export function FinanceWorkspace({
         <div className="space-y-4 animate-fade-in">
           <div className="flex justify-between items-center">
             <div>
-              <h3 className="text-sm font-bold text-text-primary">Departmental Budget Allocations</h3>
+              <h3 className="text-sm font-semibold text-text-primary">Departmental Budget Allocations</h3>
               <p className="text-xs text-text-muted">Manage departmental budgets, quarterly caps, and fiscal variance.</p>
             </div>
             {canAdminWorkspace && (
               <button
                 onClick={() => setIsBudgetModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent hover:bg-accent-hover whitespace-nowrap shrink-0 text-accent-fg text-xs font-semibold rounded-lg shadow-xs transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Create Allocation</span>
@@ -518,24 +516,24 @@ export function FinanceWorkspace({
             {budgets.map(b => (
               <div key={b.id} className="bg-surface-1 border border-border-subtle rounded-xl p-5 shadow-xs space-y-3">
                 <div className="flex justify-between items-start">
-                  <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-surface-2 border border-border-subtle text-text-muted">
+                  <span className="text-2xs uppercase px-2 py-0.5 rounded bg-surface-2 border border-border-subtle text-text-muted">
                     {b.metadata?.fiscal_period || 'Q1'}
                   </span>
-                  <span className="text-[10px] uppercase font-bold text-emerald-400">Active</span>
+                  <span className="text-2xs font-medium text-success">Active</span>
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-text-primary">{b.title}</h4>
+                  <h4 className="text-sm font-semibold text-text-primary">{b.title}</h4>
                   <p className="text-xs text-text-muted mt-1">{b.description || 'General departmental allocation.'}</p>
                 </div>
                 <div className="pt-3 border-t border-border-subtle flex justify-between items-end">
                   <div>
-                    <div className="text-[10px] text-text-muted uppercase">Allocated</div>
-                    <div className="text-lg font-bold font-mono text-emerald-400">
+                    <div className="text-2xs text-text-muted">Allocated</div>
+                    <div className="text-lg font-semibold tabular-nums text-success">
                       ${Number(b.metadata?.allocated_amount || 0).toLocaleString()}
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-[10px] text-text-muted uppercase">Category</div>
+                    <div className="text-2xs text-text-muted">Category</div>
                     <div className="text-xs font-semibold text-text-primary">{b.metadata?.category || 'Operations'}</div>
                   </div>
                 </div>
@@ -550,13 +548,13 @@ export function FinanceWorkspace({
         <div className="space-y-4 animate-fade-in">
           <div className="flex justify-between items-center">
             <div>
-              <h3 className="text-sm font-bold text-text-primary">Department Expense Ledger</h3>
+              <h3 className="text-sm font-semibold text-text-primary">Department Expense Ledger</h3>
               <p className="text-xs text-text-muted">Track employee claims, receipts, vendor reimbursements, and status.</p>
             </div>
             {canAdminWorkspace && (
               <button
                 onClick={() => setIsExpenseModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
+                className="btn btn-primary btn-sm"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Submit Claim</span>
@@ -566,7 +564,7 @@ export function FinanceWorkspace({
 
           <div className="bg-surface-1 border border-border-subtle rounded-xl overflow-hidden shadow-xs">
             <table className="w-full text-left text-xs">
-              <thead className="bg-surface-2 border-b border-border-subtle text-text-muted uppercase text-[10px] tracking-wider">
+              <thead className="bg-surface-2 border-b border-border-subtle text-text-muted uppercase text-2xs tracking-wide">
                 <tr>
                   <th className="py-3 px-4">Expense Title</th>
                   <th className="py-3 px-4">Vendor</th>
@@ -582,14 +580,14 @@ export function FinanceWorkspace({
                     <td className="py-3 px-4 font-semibold text-text-primary">{exp.title}</td>
                     <td className="py-3 px-4 text-text-muted">{exp.metadata?.vendor || 'General'}</td>
                     <td className="py-3 px-4 text-text-muted">{exp.metadata?.category || 'Operations'}</td>
-                    <td className="py-3 px-4 font-mono font-bold text-text-primary">
+                    <td className="py-3 px-4 tabular-nums font-semibold text-text-primary">
                       ${Number(exp.metadata?.amount || 0).toLocaleString()}
                     </td>
                     <td className="py-3 px-4">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
-                        exp.status === 'approved' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
-                        exp.status === 'rejected' ? 'bg-red-500/10 text-red-400 border border-red-500/20' :
-                        'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+                      <span className={`px-2 py-0.5 rounded text-2xs font-semibold uppercase ${
+ exp.status === 'approved' ? 'bg-success/10 text-success border border-success/20' :
+                        exp.status === 'rejected' ? 'bg-danger/10 text-danger border border-danger/20' :
+                        'bg-warning/10 text-warning border border-warning/20'
                       }`}>
                         {exp.status}
                       </span>
@@ -600,19 +598,19 @@ export function FinanceWorkspace({
                           <div className="flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => handleExpenseAction(exp.id, 'approved')}
-                              className="px-2 py-1 bg-emerald-500/10 text-emerald-400 rounded hover:bg-emerald-500/20 font-semibold"
+                              className="px-2 py-1 bg-success/10 text-success rounded hover:bg-success/20 font-semibold"
                             >
                               Approve
                             </button>
                             <button
                               onClick={() => handleExpenseAction(exp.id, 'rejected')}
-                              className="px-2 py-1 bg-red-500/10 text-red-400 rounded hover:bg-red-500/20 font-semibold"
+                              className="px-2 py-1 bg-danger/10 text-danger rounded hover:bg-danger/20 font-semibold"
                             >
                               Reject
                             </button>
                           </div>
                         ) : (
-                          <span className="text-text-muted text-[11px]">—</span>
+                          <span className="text-text-muted text-2xs">—</span>
                         )}
                       </td>
                     )}
@@ -629,14 +627,14 @@ export function FinanceWorkspace({
         <div className="space-y-4 animate-fade-in">
           <div className="flex justify-between items-center">
             <div>
-              <h3 className="text-sm font-bold text-text-primary">Department Invoices & Accounts Receivable</h3>
+              <h3 className="text-sm font-semibold text-text-primary">Department Invoices & Accounts Receivable</h3>
               <p className="text-xs text-text-muted">Live billing ledger synced directly with organizational financial accounts.</p>
             </div>
           </div>
 
           <div className="bg-surface-1 border border-border-subtle rounded-xl overflow-hidden shadow-xs">
             <table className="w-full text-left text-xs">
-              <thead className="bg-surface-2 border-b border-border-subtle text-text-muted uppercase text-[10px] tracking-wider">
+              <thead className="bg-surface-2 border-b border-border-subtle text-text-muted uppercase text-2xs tracking-wide">
                 <tr>
                   <th className="py-3 px-4">Invoice #</th>
                   <th className="py-3 px-4">Client</th>
@@ -649,18 +647,18 @@ export function FinanceWorkspace({
               <tbody className="divide-y divide-border-subtle">
                 {invoices.map(inv => (
                   <tr key={inv.id} className="hover:bg-surface-2/40 transition-colors">
-                    <td className="py-3 px-4 font-mono font-semibold text-text-primary">{inv.invoice_number || 'INV-DRAFT'}</td>
+                    <td className="py-3 px-4 tabular-nums font-semibold text-text-primary">{inv.invoice_number || 'INV-DRAFT'}</td>
                     <td className="py-3 px-4 text-text-muted">{inv.client?.company_name || 'Standard Client'}</td>
-                    <td className="py-3 px-4 font-mono font-bold text-text-primary">
-                      ${Number(inv.total_amount).toLocaleString()} {inv.currency || 'USD'}
+                    <td className="py-3 px-4 tabular-nums font-semibold text-text-primary">
+                      {formatCurrency(Number(inv.total_amount), inv.currency || defaultCurrency)} {inv.currency || 'USD'}
                     </td>
-                    <td className="py-3 px-4 font-mono text-text-muted">${Number(inv.balance_due || 0).toLocaleString()}</td>
-                    <td className="py-3 px-4 text-text-muted">{inv.due_date ? new Date(inv.due_date).toLocaleDateString() : '—'}</td>
+                    <td className="py-3 px-4 tabular-nums text-text-muted">{formatCurrency(Number(inv.balance_due || 0), inv.currency || defaultCurrency)}</td>
+                    <td className="py-3 px-4 text-text-muted">{inv.due_date ? fmtDate(inv.due_date) : '—'}</td>
                     <td className="py-3 px-4">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
-                        inv.status === 'paid' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
-                        inv.status === 'overdue' ? 'bg-red-500/10 text-red-400 border border-red-500/20' :
-                        'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+                      <span className={`px-2 py-0.5 rounded text-2xs font-semibold uppercase ${
+ inv.status === 'paid' ? 'bg-success/10 text-success border border-success/20' :
+                        inv.status === 'overdue' ? 'bg-danger/10 text-danger border border-danger/20' :
+                        'bg-warning/10 text-warning border border-warning/20'
                       }`}>
                         {inv.status}
                       </span>
@@ -677,7 +675,7 @@ export function FinanceWorkspace({
       {activeTab === 'payables' && (
         <div className="space-y-4 animate-fade-in">
           <div>
-            <h3 className="text-sm font-bold text-text-primary">Accounts Payable & Supplier Liabilities</h3>
+            <h3 className="text-sm font-semibold text-text-primary">Accounts Payable & Supplier Liabilities</h3>
             <p className="text-xs text-text-muted">Vendor billing commitments, scheduled disbursements, and supplier invoices.</p>
           </div>
           <div className="bg-surface-1 border border-border-subtle rounded-xl p-8 text-center text-xs text-text-muted">
@@ -693,7 +691,7 @@ export function FinanceWorkspace({
         <div className="space-y-4 animate-fade-in">
           <div className="flex justify-between items-center">
             <div>
-              <h3 className="text-sm font-bold text-text-primary">Financial Audits & Variance Analytics</h3>
+              <h3 className="text-sm font-semibold text-text-primary">Financial Audits & Variance Analytics</h3>
               <p className="text-xs text-text-muted">Quarterly profit & loss reconciliations and budget compliance audits.</p>
             </div>
             <button
@@ -707,37 +705,37 @@ export function FinanceWorkspace({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-surface-1 border border-border-subtle rounded-xl p-5 shadow-xs space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted">Cost Center Performance</h4>
+              <h4 className="text-xs font-medium text-text-muted">Cost Center Performance</h4>
               <div className="space-y-2 text-xs">
                 <div className="flex justify-between py-1.5 border-b border-border-subtle">
                   <span>Gross Budget Allocation</span>
-                  <span className="font-mono font-bold text-emerald-400">${metrics.totalAllocated.toLocaleString()}</span>
+                  <span className="tabular-nums font-semibold text-success">{money(metrics.totalAllocated)}</span>
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-border-subtle">
                   <span>Total Executed Outflows</span>
-                  <span className="font-mono font-bold text-text-primary">${metrics.totalSpent.toLocaleString()}</span>
+                  <span className="tabular-nums font-semibold text-text-primary">{money(metrics.totalSpent)}</span>
                 </div>
                 <div className="flex justify-between py-1.5">
                   <span>Net Budget Surplus</span>
-                  <span className="font-mono font-bold text-accent">${metrics.remaining.toLocaleString()}</span>
+                  <span className="tabular-nums font-semibold text-accent">{money(metrics.remaining)}</span>
                 </div>
               </div>
             </div>
 
             <div className="bg-surface-1 border border-border-subtle rounded-xl p-5 shadow-xs space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted">Accounts Receivable Summary</h4>
+              <h4 className="text-xs font-medium text-text-muted">Accounts Receivable Summary</h4>
               <div className="space-y-2 text-xs">
                 <div className="flex justify-between py-1.5 border-b border-border-subtle">
                   <span>Total Issued Invoices</span>
-                  <span className="font-mono font-bold text-text-primary">${metrics.totalInvoiced.toLocaleString()}</span>
+                  <span className="tabular-nums font-semibold text-text-primary">{money(metrics.totalInvoiced)}</span>
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-border-subtle">
                   <span>Outstanding Balances Due</span>
-                  <span className="font-mono font-bold text-amber-400">${metrics.totalDue.toLocaleString()}</span>
+                  <span className="tabular-nums font-semibold text-warning">{money(metrics.totalDue)}</span>
                 </div>
                 <div className="flex justify-between py-1.5">
                   <span>Collection Ratio</span>
-                  <span className="font-mono font-bold text-emerald-400">
+                  <span className="tabular-nums font-semibold text-success">
                     {metrics.totalInvoiced > 0
                       ? Math.round(((metrics.totalInvoiced - metrics.totalDue) / metrics.totalInvoiced) * 100)
                       : 100}%
@@ -752,16 +750,16 @@ export function FinanceWorkspace({
       {/* ── TAB 7: TEAM ── */}
       {activeTab === 'team' && (
         <div className="space-y-4 animate-fade-in">
-          <h3 className="text-sm font-bold text-text-primary">Finance Department Staff & Approvers</h3>
+          <h3 className="text-sm font-semibold text-text-primary">Finance Department Staff & Approvers</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {members.map(m => (
               <div key={m.id} className="bg-surface-1 border border-border-subtle rounded-xl p-4 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm">
+                <div className="w-10 h-10 rounded-full bg-success/10 border border-success/20 text-success flex items-center justify-center font-semibold text-sm">
                   {m.user?.full_name?.charAt(0) || 'F'}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-text-primary truncate">{m.user?.full_name || m.user?.email}</div>
-                  <div className="text-[11px] text-text-muted capitalize">{m.department_role || 'member'}</div>
+                  <div className="text-xs font-semibold text-text-primary truncate">{m.user?.full_name || m.user?.email}</div>
+                  <div className="text-2xs text-text-muted capitalize">{m.department_role || 'member'}</div>
                 </div>
               </div>
             ))}
@@ -771,18 +769,18 @@ export function FinanceWorkspace({
 
       {/* ── CREATE BUDGET MODAL ── */}
       {isBudgetModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="bg-surface-1 border border-border-subtle rounded-xl max-w-md w-full p-5 space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/65 backdrop-blur-xs animate-fade-in">
+          <div className="bg-elevated border border-border-subtle rounded-xl max-w-md w-full p-5 space-y-4 shadow-xl">
             <div className="flex justify-between items-center">
-              <h3 className="text-sm font-bold text-text-primary">New Budget Allocation</h3>
+              <h3 className="text-sm font-semibold text-text-primary">New Budget Allocation</h3>
               <button onClick={() => setIsBudgetModalOpen(false)} className="text-text-muted hover:text-text-primary">
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleCreateBudget} className="space-y-3">
               <div>
-                <label className="text-xs font-semibold text-text-primary">Budget Name</label>
-                <input
+                <label htmlFor="financeworkspace-budget-name" className="text-xs font-semibold text-text-primary">Budget Name</label>
+                <input id="financeworkspace-budget-name"
                   type="text"
                   required
                   placeholder="e.g. Q1 Infrastructure & Cloud"
@@ -793,19 +791,19 @@ export function FinanceWorkspace({
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-text-primary">Allocation ($)</label>
-                  <input
+                  <label htmlFor="financeworkspace-allocation" className="text-xs font-semibold text-text-primary">Allocation ($)</label>
+                  <input id="financeworkspace-allocation"
                     type="number"
                     required
                     placeholder="25000"
                     value={budgetAmount}
                     onChange={e => setBudgetAmount(e.target.value)}
-                    className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-lg text-xs font-mono text-text-primary focus:outline-hidden"
+                    className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-lg text-xs tabular-nums text-text-primary focus:outline-hidden"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-text-primary">Period</label>
-                  <select
+                  <label htmlFor="financeworkspace-period" className="text-xs font-semibold text-text-primary">Period</label>
+                  <select id="financeworkspace-period"
                     value={budgetPeriod}
                     onChange={e => setBudgetPeriod(e.target.value)}
                     className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-lg text-xs text-text-primary focus:outline-hidden"
@@ -819,8 +817,8 @@ export function FinanceWorkspace({
                 </div>
               </div>
               <div>
-                <label className="text-xs font-semibold text-text-primary">Category</label>
-                <select
+                <label htmlFor="financeworkspace-category" className="text-xs font-semibold text-text-primary">Category</label>
+                <select id="financeworkspace-category"
                   value={budgetCategory}
                   onChange={e => setBudgetCategory(e.target.value)}
                   className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-lg text-xs text-text-primary focus:outline-hidden"
@@ -842,7 +840,7 @@ export function FinanceWorkspace({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold rounded-lg"
+                  className="px-4 py-1.5 bg-accent hover:bg-accent-hover whitespace-nowrap shrink-0 text-accent-fg text-xs font-semibold rounded-lg"
                 >
                   Save Budget
                 </button>
@@ -854,18 +852,18 @@ export function FinanceWorkspace({
 
       {/* ── SUBMIT EXPENSE MODAL ── */}
       {isExpenseModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="bg-surface-1 border border-border-subtle rounded-xl max-w-md w-full p-5 space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/65 backdrop-blur-xs animate-fade-in">
+          <div className="bg-elevated border border-border-subtle rounded-xl max-w-md w-full p-5 space-y-4 shadow-xl">
             <div className="flex justify-between items-center">
-              <h3 className="text-sm font-bold text-text-primary">Submit Expense Claim</h3>
+              <h3 className="text-sm font-semibold text-text-primary">Submit Expense Claim</h3>
               <button onClick={() => setIsExpenseModalOpen(false)} className="text-text-muted hover:text-text-primary">
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleCreateExpense} className="space-y-3">
               <div>
-                <label className="text-xs font-semibold text-text-primary">Expense Description</label>
-                <input
+                <label htmlFor="financeworkspace-expense-description" className="text-xs font-semibold text-text-primary">Expense Description</label>
+                <input id="financeworkspace-expense-description"
                   type="text"
                   required
                   placeholder="e.g. AWS Production Cloud Renewal"
@@ -876,19 +874,19 @@ export function FinanceWorkspace({
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-text-primary">Amount ($)</label>
-                  <input
+                  <label htmlFor="financeworkspace-amount" className="text-xs font-semibold text-text-primary">Amount ($)</label>
+                  <input id="financeworkspace-amount"
                     type="number"
                     required
                     placeholder="1250"
                     value={expenseAmount}
                     onChange={e => setExpenseAmount(e.target.value)}
-                    className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-lg text-xs font-mono text-text-primary focus:outline-hidden"
+                    className="w-full px-3 py-2 bg-surface-2 border border-border-subtle rounded-lg text-xs tabular-nums text-text-primary focus:outline-hidden"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-text-primary">Vendor</label>
-                  <input
+                  <label htmlFor="financeworkspace-vendor" className="text-xs font-semibold text-text-primary">Vendor</label>
+                  <input id="financeworkspace-vendor"
                     type="text"
                     placeholder="e.g. Amazon Web Services"
                     value={expenseVendor}
@@ -908,7 +906,7 @@ export function FinanceWorkspace({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-lg"
+                  className="btn btn-primary btn-sm"
                 >
                   Submit Claim
                 </button>

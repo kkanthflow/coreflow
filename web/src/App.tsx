@@ -7,13 +7,14 @@ import superjson from 'superjson';
 import { AuthProvider, useAuth } from './hooks/useAuth';
 import { WorkspaceProvider, useWorkspace } from './hooks/useWorkspace';
 import { ThemeProvider } from './contexts/ThemeContext';
+import ZoneSync from './lib/ZoneSync';
+import BrandIntro from './components/BrandIntro';
 import { SettingsProvider } from './contexts/SettingsContext';
 import { trpc } from './lib/trpc';
 import { supabase } from './lib/supabase';
 import AppShell from './components/AppShell';
 import { lazyWithRetry } from './utils/lazyWithRetry';
 import AuvrynFoxLoader from './components/motion/AuvrynFoxLoader';
-import FoxProductTour from './components/onboarding/FoxProductTour';
 
 // Eagerly loaded
 import Login from './pages/Login';
@@ -21,6 +22,9 @@ import Register from './pages/Register';
 import Landing from './pages/Landing';
 
 // Lazy loaded pages with auto-recovery on new deployment chunk changes
+const ForgotPassword = lazyWithRetry(() => import('./pages/ForgotPassword'));
+const ResetPassword = lazyWithRetry(() => import('./pages/ResetPassword'));
+const Profile = lazyWithRetry(() => import('./pages/Profile'));
 const RegisterSetup   = lazyWithRetry(() => import('./pages/RegisterSetup'));
 const AcceptInvite    = lazyWithRetry(() => import('./pages/AcceptInvite'));
 const Dashboard       = lazyWithRetry(() => import('./pages/Dashboard'));
@@ -62,11 +66,12 @@ const Contact         = lazyWithRetry(() => import('./pages/Contact'));
 const Pricing         = lazyWithRetry(() => import('./pages/Pricing'));
 const Notifications   = lazyWithRetry(() => import('./pages/Notifications'));
 const RolesPermissions = lazyWithRetry(() => import('./pages/RolesPermissions'));
+const NotFound        = lazyWithRetry(() => import('./pages/NotFound'));
 
 function PageLoader() {
   return (
-    <div className="min-h-[60vh] w-full flex flex-col items-center justify-center text-main">
-      <AuvrynFoxLoader size="md" text="LOADING MODULE..." />
+    <div className="min-h-[50vh] w-full flex items-center justify-center">
+      <AuvrynFoxLoader size="md" />
     </div>
   );
 }
@@ -76,7 +81,7 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   if (loading) {
     return (
       <div className="min-h-screen bg-app flex flex-col items-center justify-center text-main">
-        <AuvrynFoxLoader size="lg" text="Authenticating session..." />
+        <AuvrynFoxLoader size="lg" text="Signing you in" />
       </div>
     );
   }
@@ -94,7 +99,7 @@ function RootRoute() {
   if (loading) {
     return (
       <div className="min-h-screen bg-app flex flex-col items-center justify-center text-main">
-        <AuvrynFoxLoader size="lg" text="Loading..." />
+        <AuvrynFoxLoader size="lg" />
       </div>
     );
   }
@@ -170,16 +175,20 @@ function App() {
         <QueryClientProvider client={queryClient}>
           <ToastProvider>
             <ThemeProvider>
-              <div className="min-h-screen bg-bg text-text antialiased">
+              <div className="min-h-screen bg-bg text-main antialiased">
+                <BrandIntro />
                 <AuthProvider>
                   <WorkspaceProvider>
                     <SettingsProvider>
                       <BrowserRouter>
+                  <ZoneSync />
                   <Routes>
                     <Route path="/" element={<RootRoute />} />
                     <Route path="/landing" element={<Landing />} />
                     <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
                     <Route path="/register" element={<GuestRoute><Register /></GuestRoute>} />
+                    <Route path="/forgot-password" element={<GuestRoute><Suspense fallback={<PageLoader />}><ForgotPassword /></Suspense></GuestRoute>} />
+                    <Route path="/reset-password" element={<Suspense fallback={<PageLoader />}><ResetPassword /></Suspense>} />
                     <Route path="/privacy-policy" element={<Suspense fallback={<PageLoader />}><Privacy /></Suspense>} />
                     <Route path="/privacy" element={<Suspense fallback={<PageLoader />}><Privacy /></Suspense>} />
                     <Route path="/terms" element={<Suspense fallback={<PageLoader />}><Terms /></Suspense>} />
@@ -265,15 +274,15 @@ function App() {
                       <Route path="/subscription" element={<Navigate to="/settings?tab=billing" replace />} />
                       <Route path="/audit-logs" element={<Suspense fallback={<PageLoader />}><AuditLogs /></Suspense>} />
                       <Route path="/notifications" element={<Suspense fallback={<PageLoader />}><Notifications /></Suspense>} />
+                      <Route path="/profile" element={<Suspense fallback={<PageLoader />}><Profile /></Suspense>} />
                     </Route>
 
                     {/* ── Standalone meeting routes (no shell, full-screen) ── */}
                     <Route path="/meetings/:id"      element={<AuthGuard><Suspense fallback={<PageLoader />}><PreJoin /></Suspense></AuthGuard>} />
                     <Route path="/meetings/:id/room" element={<AuthGuard><Suspense fallback={<PageLoader />}><MeetingRoom /></Suspense></AuthGuard>} />
 
-                    <Route path="*" element={<Navigate to="/" replace />} />
+                    <Route path="*" element={<Suspense fallback={<PageLoader />}><NotFound /></Suspense>} />
                   </Routes>
-                  <FoxProductTour />
                   </BrowserRouter>
                     </SettingsProvider>
                 </WorkspaceProvider>

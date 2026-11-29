@@ -46,7 +46,23 @@ interface DepartmentProject {
 export default function ProjectOversight() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { orgId, hasOrgOversight, departments } = useWorkspace();
+  const { orgId, hasOrgOversight, loading: workspaceLoading } = useWorkspace();
+  const [departments, setDepartments] = useState<{ id: string; name: string; color: string | null }[]>([]);
+
+  // Department filter options (the workspace context does not carry a department list)
+  useEffect(() => {
+    if (!orgId) return;
+    supabase
+      .from('departments')
+      .select('id, name, color')
+      .eq('org_id', orgId)
+      .eq('is_deleted', false)
+      .order('name')
+      .then(({ data, error }) => {
+        if (error) console.error('Failed to load departments for oversight filter:', error);
+        setDepartments(data || []);
+      });
+  }, [orgId]);
 
   const [projects, setProjects] = useState<DepartmentProject[]>([]);
   const [loading, setLoading] = useState(true);
@@ -56,12 +72,16 @@ export default function ProjectOversight() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
 
-  // Guard: ordinary employee without oversight should be routed to their department projects
+  // Guard: ordinary employee without oversight should be routed to their department projects.
+  // Decide only once the organisation is known. useWorkspace reports loading=false before the
+  // signed-in user's workspace has been fetched, while hasOrgOversight is still its default
+  // false, so owners opening this page directly were bounced to /projects. orgId and
+  // hasOrgOversight are set in the same update, so once orgId exists the permission is real.
   useEffect(() => {
-    if (!loading && !hasOrgOversight) {
+    if (!workspaceLoading && orgId && !hasOrgOversight) {
       navigate('/projects', { replace: true });
     }
-  }, [hasOrgOversight, loading, navigate]);
+  }, [hasOrgOversight, orgId, workspaceLoading, navigate]);
 
   const fetchOversightProjects = useCallback(async () => {
     if (!user || !orgId) {
@@ -137,19 +157,19 @@ export default function ProjectOversight() {
   const totalTasks = projects.reduce((acc, p) => acc + (p.totalTasks || 0), 0);
 
   const metrics: MetricItem[] = useMemo(() => [
-    { label: 'ALL INITIATIVES', value: projects.length < 10 ? `0${projects.length}` : projects.length },
-    { label: 'ACTIVE WORKSTREAMS', value: activeCount < 10 ? `0${activeCount}` : activeCount, isOrange: activeCount > 0 },
-    { label: 'IN REVIEW', value: inReviewCount < 10 ? `0${inReviewCount}` : inReviewCount },
-    { label: 'COMPLETED', value: completedCount < 10 ? `0${completedCount}` : completedCount },
-    { label: 'TOTAL DELIVERABLES', value: totalTasks },
-    { label: 'CROSS-DEPT ALIGNED', value: crossDeptCount < 10 ? `0${crossDeptCount}` : crossDeptCount },
+    { label: 'Projects', value: projects.length },
+    { label: 'Active', value: activeCount, isOrange: activeCount > 0 },
+    { label: 'In review', value: inReviewCount },
+    { label: 'Completed', value: completedCount },
+    { label: 'Tasks', value: totalTasks },
+    { label: 'Cross-department', value: crossDeptCount },
   ], [projects.length, activeCount, inReviewCount, completedCount, totalTasks, crossDeptCount]);
 
   return (
     <div className="flex-1 space-y-6 pb-12 font-sans select-none text-muted">
       <PageHeader
-        title="Project & Portfolio Oversight"
-        description="Cross-department delivery governance, workflow velocity, and department-specific initiative matrices."
+        title="Project oversight"
+        description="Progress and status of projects across every department."
         actions={
           <div className="flex items-center gap-2">
             <button
@@ -161,10 +181,10 @@ export default function ProjectOversight() {
             </button>
             <button
               onClick={() => navigate('/projects/new')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-accent hover:bg-accent-hover text-white text-xs font-medium shadow-sm transition-colors cursor-pointer"
+              className="btn btn-primary btn-sm"
             >
               <Plus size={13} />
-              <span>New Workstream</span>
+              <span>New project</span>
             </button>
           </div>
         }
@@ -178,13 +198,13 @@ export default function ProjectOversight() {
           {/* Department Filter */}
           <div className="flex items-center gap-1.5 bg-surface border border-divider px-2.5 py-1.5 rounded text-xs">
             <Building2 size={13} className="text-muted" />
-            <select
+            <select aria-label="Filter by department"
               value={deptFilter}
               onChange={(e) => setDeptFilter(e.target.value)}
               className="bg-transparent text-main text-xs focus:outline-none cursor-pointer"
             >
               <option value="all">All Departments ({projects.length})</option>
-              {departments.map(d => (
+              {departments.map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.name}
                 </option>
@@ -196,7 +216,7 @@ export default function ProjectOversight() {
           {availableTypes.length > 0 && (
             <div className="flex items-center gap-1.5 bg-surface border border-divider px-2.5 py-1.5 rounded text-xs">
               <Tag size={13} className="text-muted" />
-              <select
+              <select aria-label="Filter by type"
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
                 className="bg-transparent text-main text-xs focus:outline-none cursor-pointer capitalize"
@@ -214,7 +234,7 @@ export default function ProjectOversight() {
           {/* Status Filter */}
           <div className="flex items-center gap-1.5 bg-surface border border-divider px-2.5 py-1.5 rounded text-xs">
             <Filter size={13} className="text-muted" />
-            <select
+            <select aria-label="Filter by status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="bg-transparent text-main text-xs focus:outline-none cursor-pointer"
@@ -231,7 +251,7 @@ export default function ProjectOversight() {
         <div className="flex items-center gap-2">
           <div className="relative flex-1 md:w-64">
             <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
-            <input
+            <input aria-label="Search across departments"
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -282,39 +302,31 @@ export default function ProjectOversight() {
           }}
         />
       ) : viewMode === 'table' ? (
-        <div className="border border-divider rounded-lg bg-surface/50 overflow-hidden">
-          <table className="w-full text-left text-xs">
+        <div className="border border-divider rounded-lg bg-surface/50 overflow-x-auto">
+          <table className="w-full min-w-[640px] text-left text-xs">
             <thead>
-              <tr className="border-b border-divider text-[10px] font-mono text-muted uppercase bg-surface/80">
+              <tr className="border-b border-divider text-2xs text-muted uppercase bg-surface/80">
                 <th className="py-2.5 px-3 font-semibold">Department</th>
-                <th className="py-2.5 px-3 font-semibold">Workstream / Project</th>
+                <th className="py-2.5 px-3 font-semibold">Project</th>
                 <th className="py-2.5 px-3 font-semibold">Type</th>
                 <th className="py-2.5 px-3 font-semibold">Department Stage</th>
-                <th className="py-2.5 px-3 font-semibold">Velocity</th>
+                <th className="py-2.5 px-3 font-semibold">Progress</th>
                 <th className="py-2.5 px-3 font-semibold">Lead</th>
                 <th className="py-2.5 px-3 font-semibold text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-divider/40">
               {filteredProjects.map((p) => {
-                const deptColor = p.department?.color || '#FF6B4A';
-                return (
+                                return (
                   <tr
                     key={p.id}
                     onClick={() => navigate(`/projects/${p.id}`)}
                     className="hover:bg-hover/50 cursor-pointer transition-colors group"
                   >
                     <td className="py-2.5 px-3">
-                      <span
-                        className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium border"
-                        style={{
-                          backgroundColor: `${deptColor}15`,
-                          borderColor: `${deptColor}30`,
-                          color: deptColor,
-                        }}
-                      >
-                        <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: deptColor }} />
-                        {p.department?.name || 'Unassigned'}
+                      <span className="inline-flex items-center gap-1.5 text-xs text-main whitespace-nowrap">
+                        <span className="w-2 h-2 rounded-sm" style={{ backgroundColor: p.department?.color || 'rgb(var(--c-faint))' }} aria-hidden />
+                        {p.department?.name || <span className="text-muted">No department</span>}
                       </span>
                     </td>
                     <td className="py-2.5 px-3">
@@ -322,32 +334,32 @@ export default function ProjectOversight() {
                         <span>{p.title}</span>
                       </div>
                       {p.description && (
-                        <p className="text-[11px] text-muted line-clamp-1 max-w-sm mt-0.5">
+                        <p className="text-2xs text-muted line-clamp-1 max-w-sm mt-0.5">
                           {p.description}
                         </p>
                       )}
                     </td>
                     <td className="py-2.5 px-3">
-                      <span className="font-mono text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-surface border border-divider text-muted">
+                      <span className="text-2xs uppercase tracking-wide px-1.5 py-0.5 rounded bg-surface border border-divider text-muted">
                         {(p.project_type || 'standard').replace(/_/g, ' ')}
                       </span>
                     </td>
                     <td className="py-2.5 px-3">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-main capitalize">
+                      <span className="inline-flex items-center gap-1 text-2xs font-medium text-main capitalize">
                         <Clock size={11} className="text-muted" />
                         {(p.workflow_stage || p.status || 'planning').replace(/_/g, ' ')}
                       </span>
                     </td>
                     <td className="py-2.5 px-3 min-w-[130px]">
                       <div className="flex items-center gap-2">
-                        <TrajectoryProgress progress={p.progress || 0} size="sm" />
-                        <span className="font-mono text-[10px] text-muted">
+                        <TrajectoryProgress value={p.progress || 0} />
+                        <span className="tabular-nums text-2xs text-muted">
                           {p.doneTasks}/{p.totalTasks}
                         </span>
                       </div>
                     </td>
                     <td className="py-2.5 px-3">
-                      <span className="text-[11px] text-muted">
+                      <span className="text-2xs text-muted">
                         {p.owner?.full_name || 'Unassigned'}
                       </span>
                     </td>
@@ -357,9 +369,9 @@ export default function ProjectOversight() {
                           e.stopPropagation();
                           navigate(`/projects/${p.id}`);
                         }}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded bg-surface hover:bg-hover text-muted hover:text-main border border-divider text-[11px] transition-colors"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded bg-surface hover:bg-hover text-muted hover:text-main border border-divider text-2xs transition-colors"
                       >
-                        <span>Inspect</span>
+                        <span>Open</span>
                         <ArrowUpRight size={11} />
                       </button>
                     </td>
@@ -372,29 +384,24 @@ export default function ProjectOversight() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredProjects.map((p) => {
-            const deptColor = p.department?.color || '#FF6B4A';
-            return (
+                        return (
               <motion.div
                 key={p.id}
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 onClick={() => navigate(`/projects/${p.id}`)}
-                className="p-4 rounded-lg border border-divider bg-surface hover:border-accent/40 cursor-pointer transition-all flex flex-col justify-between group space-y-3"
+                role="link"
+                tabIndex={0}
+                onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/projects/${p.id}`); }}
+                className="p-4 rounded-lg border border-divider bg-surface hover:border-line-strong cursor-pointer transition-all flex flex-col justify-between group space-y-3"
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span
-                      className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-medium border"
-                      style={{
-                        backgroundColor: `${deptColor}15`,
-                        borderColor: `${deptColor}30`,
-                        color: deptColor,
-                      }}
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: deptColor }} />
-                      {p.department?.name || 'Unassigned'}
+                    <span className="inline-flex items-center gap-1.5 text-xs text-main">
+                      <span className="w-2 h-2 rounded-sm" style={{ backgroundColor: p.department?.color || 'rgb(var(--c-faint))' }} aria-hidden />
+                      {p.department?.name || <span className="text-muted">No department</span>}
                     </span>
-                    <span className="font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-surface-2 border border-divider text-muted">
+                    <span className="text-2xs uppercase tracking-wide px-1.5 py-0.5 rounded bg-surface-2 border border-divider text-muted">
                       {(p.project_type || 'standard').replace(/_/g, ' ')}
                     </span>
                   </div>
@@ -410,14 +417,14 @@ export default function ProjectOversight() {
 
                 <div className="pt-2 border-t border-divider space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[11px] text-muted capitalize">
+                    <span className="text-2xs text-muted capitalize">
                       Stage: <strong className="text-main">{(p.workflow_stage || p.status || 'planning').replace(/_/g, ' ')}</strong>
                     </span>
-                    <span className="font-mono text-[10px] text-muted">
+                    <span className="tabular-nums text-2xs text-muted">
                       {Math.round(p.progress || 0)}%
                     </span>
                   </div>
-                  <TrajectoryProgress progress={p.progress || 0} size="sm" />
+                  <TrajectoryProgress value={p.progress || 0} />
                 </div>
               </motion.div>
             );

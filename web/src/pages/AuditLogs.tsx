@@ -65,11 +65,11 @@ export default function AuditLogs() {
 
   const getIcon = (type: string) => {
     switch (type) {
-      case 'project': return <Briefcase size={16} className="text-blue-500" />;
-      case 'task': return <CheckSquare size={16} className="text-green-500" />;
-      case 'file': return <FileText size={16} className="text-orange-500" />;
-      case 'organization': return <Users size={16} className="text-purple-500" />;
-      default: return <Activity size={16} className="text-zinc-500" />;
+      case 'project': return <Briefcase size={16} className="text-info" />;
+      case 'task': return <CheckSquare size={16} className="text-success" />;
+      case 'file': return <FileText size={16} className="text-accent" />;
+      case 'organization': return <Users size={16} className="text-ledger" />;
+      default: return <Activity size={16} className="text-muted" />;
     }
   };
 
@@ -79,14 +79,11 @@ export default function AuditLogs() {
   );
 
   return (
-    <div className="p-6 md:p-8 max-w-7xl mx-auto w-full">
+    <div className="w-full">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <ShieldCheck className="text-[#FF6B4A]" size={24} />
-            <h1 className="text-2xl font-bold text-main tracking-tight">Organization Audit Log</h1>
-          </div>
-          <p className="text-sm text-muted">Immutable history of all significant security and access events.</p>
+          <h1 className="text-xl sm:text-2xl font-semibold text-main tracking-tight">Audit log</h1>
+          <p className="text-sm text-muted mt-1">A record of changes to projects, tasks, files and organisation settings.</p>
         </div>
       </div>
 
@@ -100,7 +97,7 @@ export default function AuditLogs() {
                 key={tab}
                 onClick={() => setActiveTab(tab as any)}
                 className={`px-4 py-1.5 rounded-md text-xs font-semibold capitalize whitespace-nowrap transition-colors ${
-                  activeTab === tab 
+ activeTab === tab 
                     ? 'bg-card-bg text-main shadow-sm border border-divider' 
                     : 'text-muted hover:text-main'
                 }`}
@@ -113,19 +110,19 @@ export default function AuditLogs() {
           {/* Search */}
           <div className="relative w-full sm:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={14} />
-            <input
+            <input aria-label="Search audit events"
               type="text"
               placeholder="Search audit events..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-app border border-divider rounded-lg pl-9 pr-3 py-2 text-xs text-main placeholder:text-muted focus:outline-none focus:border-[#FF6B4A]/50 transition-colors"
+              className="w-full bg-app border border-divider rounded-lg pl-9 pr-3 py-2 text-xs text-main placeholder:text-muted focus:outline-none focus:border-accent/50 transition-colors"
             />
           </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm whitespace-nowrap">
-            <thead className="bg-app border-b border-divider text-xs text-muted uppercase tracking-wider font-mono">
+            <thead className="bg-app border-b border-divider text-xs text-muted uppercase tracking-wide">
               <tr>
                 <th className="px-6 py-4 font-semibold">Event / Action</th>
                 <th className="px-6 py-4 font-semibold">Resource</th>
@@ -137,7 +134,7 @@ export default function AuditLogs() {
                 <tr>
                   <td colSpan={3} className="px-6 py-12 text-center text-muted">
                     <div className="animate-pulse flex flex-col items-center">
-                      <Activity className="mb-2 text-zinc-500" size={24} />
+                      <Activity className="mb-2 text-muted" size={24} />
                       Loading securely...
                     </div>
                   </td>
@@ -151,7 +148,7 @@ export default function AuditLogs() {
                 </tr>
               ) : (
                 filteredLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-white/[0.02] transition-colors group">
+                  <tr key={log.id} className="hover:bg-ink/[0.02] transition-colors group">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-app border border-divider flex items-center justify-center shrink-0">
@@ -159,12 +156,12 @@ export default function AuditLogs() {
                         </div>
                         <div>
                           <div className="font-semibold text-main text-xs">{formatMessage(log)}</div>
-                          <div className="text-[10px] text-muted mt-0.5">Actor: {log.actor?.email || 'System'}</div>
+                          <div className="text-2xs text-muted mt-0.5">Actor: {log.actor?.email || 'System'}</div>
                         </div>
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="inline-flex items-center px-2 py-1 rounded bg-app border border-divider text-[10px] uppercase font-mono tracking-wider text-muted">
+                      <div className="inline-flex items-center px-2 py-1 rounded bg-app border border-divider text-2xs uppercase tracking-wide text-muted">
                         {log.resource_type}
                       </div>
                     </td>

@@ -15,6 +15,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useWorkspace } from '../../hooks/useWorkspace';
 import { supabase } from '../../lib/supabase';
 import { SettingsSection } from '../../components/settings';
+import { fmtDate } from '../../lib/dates';
 
 interface SubscriptionData {
   planId?: string;
@@ -135,9 +136,9 @@ export default function BillingSettings() {
 
   // Quota bar color logic
   const getProgressColor = (pct: number) => {
-    if (pct >= 90) return 'bg-red-500';
-    if (pct >= 75) return 'bg-amber-500';
-    return 'bg-emerald-500';
+    if (pct >= 90) return 'bg-danger';
+    if (pct >= 75) return 'bg-warning';
+    return 'bg-success';
   };
 
   const planName = subData?.planName || 'Professional';
@@ -169,26 +170,26 @@ export default function BillingSettings() {
             </div>
             <div className="min-w-0 space-y-0.5">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-[14.5px] font-bold text-text tracking-tight">{planName} Tier</h3>
+                <h3 className="text-[14.5px] font-semibold text-text tracking-tight">{planName} Tier</h3>
                 <span
-                  className={`px-2 py-0.5 rounded text-[11px] font-mono font-bold uppercase ${
-                    planStatus === 'active'
-                      ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                  className={`px-2 py-0.5 rounded text-2xs font-mono font-semibold uppercase ${
+ planStatus === 'active'
+                      ? 'bg-success/10 text-success border border-success/20'
                       : planStatus === 'past_due'
-                      ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                      : 'bg-red-500/10 text-red-400 border border-red-500/20'
+                      ? 'bg-warning/10 text-warning border border-warning/20'
+                      : 'bg-danger/10 text-danger border border-danger/20'
                   }`}
                 >
                   {planStatus}
                 </span>
-                <span className="text-[11px] font-mono font-semibold text-text">
+                <span className="text-2xs tabular-nums font-semibold text-text">
                   ₹{subData?.amount ? subData.amount.toLocaleString('en-IN') : '2,499'}/mo
                 </span>
               </div>
               <div className="text-[12.5px] text-muted">
                 Billed {subData?.billingCycle || 'Monthly'} · Renews{' '}
                 {subData?.currentPeriodEnd
-                  ? new Date(subData.currentPeriodEnd).toLocaleDateString()
+                  ? fmtDate(subData.currentPeriodEnd)
                   : 'End of period'}
               </div>
             </div>
@@ -199,7 +200,7 @@ export default function BillingSettings() {
             <button
               type="button"
               onClick={() => navigate('/pricing')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-accent hover:bg-accent/90 text-white text-[11px] font-semibold transition-colors cursor-pointer"
+              className="btn btn-primary btn-sm"
             >
               <Sparkles size={12} />
               <span>Upgrade Plan</span>
@@ -208,16 +209,16 @@ export default function BillingSettings() {
             <button
               type="button"
               onClick={() => navigate('/pricing')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface hover:bg-surface-2 text-muted hover:text-text text-[11px] font-mono border border-line transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface hover:bg-surface-2 text-muted hover:text-text text-2xs tabular-nums border border-line transition-colors cursor-pointer"
             >
               <ArrowUpRight size={12} />
-              <span>Plans & Pricing</span>
+              <span>Plans and pricing</span>
             </button>
 
             <button
               type="button"
               onClick={() => navigate('/invoices')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface hover:bg-surface-2 text-muted hover:text-text text-[11px] font-mono border border-line transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface hover:bg-surface-2 text-muted hover:text-text text-2xs tabular-nums border border-line transition-colors cursor-pointer"
             >
               <FileText size={12} />
               <span>Invoices</span>
@@ -240,7 +241,7 @@ export default function BillingSettings() {
                   <Briefcase size={14} className="text-muted" />
                   <span>Active Workspace Projects</span>
                 </span>
-                <span className="font-mono text-muted text-[11px]">
+                <span className="tabular-nums text-muted text-2xs">
                   <strong className="text-text">{usageData.projects.current}</strong> / {usageData.projects.max} (
                   {Math.round((usageData.projects.current / usageData.projects.max) * 100)}%)
                 </span>
@@ -248,7 +249,7 @@ export default function BillingSettings() {
               <div className="h-2 w-full bg-surface-2 rounded-full overflow-hidden border border-line">
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${getProgressColor(
-                    (usageData.projects.current / usageData.projects.max) * 100
+ (usageData.projects.current / usageData.projects.max) * 100
                   )}`}
                   style={{
                     width: `${Math.min(
@@ -269,7 +270,7 @@ export default function BillingSettings() {
                   <Users size={14} className="text-muted" />
                   <span>Team Seats Allocated</span>
                 </span>
-                <span className="font-mono text-muted text-[11px]">
+                <span className="tabular-nums text-muted text-2xs">
                   <strong className="text-text">{usageData.members.current}</strong> / {usageData.members.max} (
                   {Math.round((usageData.members.current / usageData.members.max) * 100)}%)
                 </span>
@@ -277,7 +278,7 @@ export default function BillingSettings() {
               <div className="h-2 w-full bg-surface-2 rounded-full overflow-hidden border border-line">
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${getProgressColor(
-                    (usageData.members.current / usageData.members.max) * 100
+ (usageData.members.current / usageData.members.max) * 100
                   )}`}
                   style={{
                     width: `${Math.min(
@@ -298,7 +299,7 @@ export default function BillingSettings() {
                   <HardDrive size={14} className="text-muted" />
                   <span>Cloud Document Storage</span>
                 </span>
-                <span className="font-mono text-muted text-[11px]">
+                <span className="tabular-nums text-muted text-2xs">
                   <strong className="text-text">
                     {(usageData.storageMb.current / 1024).toFixed(1)} GB
                   </strong>{' '}
@@ -309,7 +310,7 @@ export default function BillingSettings() {
               <div className="h-2 w-full bg-surface-2 rounded-full overflow-hidden border border-line">
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${getProgressColor(
-                    (usageData.storageMb.current / usageData.storageMb.max) * 100
+ (usageData.storageMb.current / usageData.storageMb.max) * 100
                   )}`}
                   style={{
                     width: `${Math.min(
@@ -330,7 +331,7 @@ export default function BillingSettings() {
                   <Video size={14} className="text-muted" />
                   <span>Monthly LiveKit Video Minutes</span>
                 </span>
-                <span className="font-mono text-muted text-[11px]">
+                <span className="tabular-nums text-muted text-2xs">
                   <strong className="text-text">{usageData.videoMinutes.current}</strong> /{' '}
                   {usageData.videoMinutes.max} min (
                   {Math.round((usageData.videoMinutes.current / usageData.videoMinutes.max) * 100)}%)
@@ -339,7 +340,7 @@ export default function BillingSettings() {
               <div className="h-2 w-full bg-surface-2 rounded-full overflow-hidden border border-line">
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${getProgressColor(
-                    (usageData.videoMinutes.current / usageData.videoMinutes.max) * 100
+ (usageData.videoMinutes.current / usageData.videoMinutes.max) * 100
                   )}`}
                   style={{
                     width: `${Math.min(
@@ -366,7 +367,7 @@ export default function BillingSettings() {
         ) : (
           <div className="overflow-x-auto no-scrollbar">
             <table className="w-full text-left text-xs font-sans">
-              <thead className="bg-surface-2/60 text-muted border-b border-line text-[10px] uppercase font-mono font-bold tracking-wider">
+              <thead className="bg-surface-2/60 text-muted border-b border-line text-2xs uppercase font-medium tracking-wide">
                 <tr>
                   <th className="py-2.5 px-4">Date</th>
                   <th className="py-2.5 px-4">Description</th>
@@ -378,17 +379,17 @@ export default function BillingSettings() {
               <tbody className="divide-y divide-line text-text">
                 {payments.map((p) => (
                   <tr key={p.id} className="hover:bg-surface-2/30 transition-colors">
-                    <td className="py-3 px-4 font-mono text-[11px] text-muted">
-                      {new Date(p.created_at).toLocaleDateString()}
+                    <td className="py-3 px-4 tabular-nums text-2xs text-muted">
+                      {fmtDate(p.created_at)}
                     </td>
                     <td className="py-3 px-4 font-medium">
                       {p.description || 'Subscription Renewal'}
                     </td>
-                    <td className="py-3 px-4 font-mono font-bold">
+                    <td className="py-3 px-4 tabular-nums font-semibold">
                       ₹{p.amount.toLocaleString('en-IN')}
                     </td>
                     <td className="py-3 px-4">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                      <span className="px-2 py-0.5 rounded-full text-2xs font-medium uppercase bg-success/10 text-success border border-success/20">
                         {p.status}
                       </span>
                     </td>
@@ -403,7 +404,7 @@ export default function BillingSettings() {
                           <Download size={13} />
                         </a>
                       ) : (
-                        <span className="text-muted/60">—</span>
+                        <span className="text-faint">—</span>
                       )}
                     </td>
                   </tr>

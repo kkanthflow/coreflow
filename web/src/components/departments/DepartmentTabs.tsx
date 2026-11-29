@@ -172,7 +172,7 @@ export function DepartmentTabs({
             onClick={() => handleSelectTab(tabKey)}
             onKeyDown={e => handleKeyDown(e, idx)}
             className={`px-3 py-1.5 rounded-md text-xs flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
-              isActive
+ isActive
                 ? 'bg-surface-1 text-text-primary font-semibold shadow-xs'
                 : 'text-text-muted hover:text-text-primary font-medium'
             }`}
@@ -181,8 +181,8 @@ export function DepartmentTabs({
             <span>{tab.label}</span>
             {badgeCount !== undefined && badgeCount !== null && (
               <span
-                className={`text-[10px] font-mono font-semibold px-1.5 py-0.2 rounded ${
-                  isActive
+                className={`text-2xs font-mono font-semibold px-1.5 py-0.2 rounded ${
+ isActive
                     ? 'bg-surface-2 text-text-primary border border-border-subtle'
                     : 'text-text-muted'
                 }`}

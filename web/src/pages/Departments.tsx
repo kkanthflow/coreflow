@@ -9,7 +9,7 @@ import {
   Building2, Plus, Search, Edit2, X, RefreshCw,
   Archive, CheckCircle2, Users, Target, Code,
   ArrowRight, Sparkles, Layers, Compass, GitFork,
-  LayoutGrid, List, Check, DollarSign, Briefcase,
+  LayoutGrid, List, Check, Banknote, Briefcase,
   UserCheck, Shield, ChevronRight, Eye, AlertCircle
 } from 'lucide-react';
 import ConfirmModal from '../components/ConfirmModal';
@@ -61,8 +61,8 @@ interface AssignedMemberDraft {
 }
 
 const DEPT_COLORS = [
-  '#FF6B4A', '#60A5FA', '#34D399', '#FBBF24',
-  '#A78BFA', '#F472B6', '#22D3EE', '#FB923C'
+  '#5D866C', '#A08266', '#2C4E3C', '#7D5F45',
+  '#527C88', '#8A7F4E', '#6B716C', '#B4876A'
 ];
 
 export default function Departments() {
@@ -545,11 +545,11 @@ export default function Departments() {
   }, [capabilitySearch, selectedDomainFilter]);
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+    <div className="space-y-6">
       {/* Page Header */}
       <PageHeader
-        title="All Departments"
-        description="Manage your organization's departments, responsibilities, members, and workspaces."
+        title="Departments"
+        description="Each department has its own workspace, members and projects."
         badge={`${departments.filter(d => !d.is_archived && d.status !== 'archived').length} Active`}
         actions={
           isAuthorized ? (
@@ -557,10 +557,10 @@ export default function Departments() {
               type="button"
               id="add-department-header-btn"
               onClick={openCreateWizard}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-accent hover:bg-accent-hover text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs hover:shadow-md active:scale-95 transition-all cursor-pointer"
+              className="btn btn-primary sm:text-sm"
             >
               <Plus className="w-4 h-4" />
-              <span>+ Add Department</span>
+              <span>Add department</span>
             </button>
           ) : undefined
         }
@@ -569,10 +569,10 @@ export default function Departments() {
       {/* Metrics Strip */}
       <MetricStrip
         items={[
-          { label: 'Active Workspaces', value: departments.filter(d => !d.is_archived && d.status !== 'archived').length, color: 'blue' },
-          { label: 'Total Assigned Members', value: departments.reduce((acc, d) => acc + (d.member_count || 0), 0), color: 'emerald' },
-          { label: 'Configured Capabilities', value: departments.reduce((acc, d) => acc + (d.capabilities_count || 0), 0), color: 'amber' },
-          { label: 'Archived Departments', value: departments.filter(d => d.is_archived || d.status === 'archived').length, color: 'rose' },
+          { label: 'Active', value: departments.filter(d => !d.is_archived && d.status !== 'archived').length, color: 'blue' },
+          { label: 'Members assigned', value: departments.reduce((acc, d) => acc + (d.member_count || 0), 0), color: 'emerald' },
+          { label: 'Modules set up', value: departments.reduce((acc, d) => acc + (d.capabilities_count || 0), 0), color: 'amber' },
+          { label: 'Archived', value: departments.filter(d => d.is_archived || d.status === 'archived').length, color: 'rose' },
         ]}
       />
 
@@ -582,7 +582,7 @@ export default function Departments() {
           {/* Search Input */}
           <div className="relative w-full sm:w-72">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-            <input
+            <input aria-label="Search departments, heads, goals"
               type="text"
               placeholder="Search departments, heads, goals..."
               value={search}
@@ -598,7 +598,7 @@ export default function Departments() {
                 key={tab}
                 onClick={() => setStatusFilter(tab)}
                 className={`px-3 py-1.5 rounded-md font-medium capitalize transition-colors flex-1 sm:flex-initial ${
-                  statusFilter === tab
+ statusFilter === tab
                     ? 'bg-surface-1 text-text-primary shadow-xs'
                     : 'text-text-muted hover:text-text-primary'
                 }`}
@@ -610,12 +610,12 @@ export default function Departments() {
 
           {/* Hierarchy Filter */}
           <div className="w-full sm:w-auto">
-            <select
+            <select aria-label="Filter by structure"
               value={parentFilter}
               onChange={e => setParentFilter(e.target.value)}
               className="w-full sm:w-auto bg-surface-2 border border-border-subtle rounded-lg px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-accent"
             >
-              <option value="all">All Structures</option>
+              <option value="all">All types</option>
               <option value="top_level">Top-Level Departments Only</option>
               <option value="sub_departments">Sub-Departments Only</option>
               {departments.filter(d => !d.parent_department_id).map(p => (
@@ -631,7 +631,7 @@ export default function Departments() {
             <button
               type="button"
               onClick={openCreateWizard}
-              className="inline-flex lg:hidden items-center gap-1.5 px-3 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
+              className="btn btn-primary btn-sm lg:hidden"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>+ Add</span>
@@ -642,7 +642,7 @@ export default function Departments() {
             <button
               onClick={() => setViewMode('grid')}
               className={`p-1.5 rounded-md transition-colors ${
-                viewMode === 'grid' ? 'bg-surface-1 text-text-primary shadow-xs' : 'text-text-muted hover:text-text-primary'
+ viewMode === 'grid' ? 'bg-surface-1 text-text-primary shadow-xs' : 'text-text-muted hover:text-text-primary'
               }`}
               title="Cards View"
             >
@@ -651,7 +651,7 @@ export default function Departments() {
             <button
               onClick={() => setViewMode('table')}
               className={`p-1.5 rounded-md transition-colors ${
-                viewMode === 'table' ? 'bg-surface-1 text-text-primary shadow-xs' : 'text-text-muted hover:text-text-primary'
+ viewMode === 'table' ? 'bg-surface-1 text-text-primary shadow-xs' : 'text-text-muted hover:text-text-primary'
               }`}
               title="List View"
             >
@@ -685,7 +685,7 @@ export default function Departments() {
           }
           action={
             canManage && !search ? {
-              label: '+ Add Department',
+              label: 'Add department',
               onClick: openCreateWizard,
             } : undefined
           }
@@ -703,15 +703,9 @@ export default function Departments() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 className={`bg-surface-1 border ${
-                  isArchived ? 'border-border-subtle opacity-75' : 'border-border-subtle hover:border-border-strong'
+ isArchived ? 'border-border-subtle opacity-75' : 'border-border-subtle hover:border-border-strong'
                 } rounded-xl p-5 shadow-xs transition-all flex flex-col justify-between group relative overflow-hidden`}
               >
-                {/* Accent Top Border */}
-                <div
-                  className="absolute top-0 left-0 right-0 h-1"
-                  style={{ backgroundColor: dept.color || '#FF6B4A' }}
-                />
-
                 <div className="space-y-3">
                   {/* Top Bar: Title, Parent Department & Status */}
                   <div className="flex items-start justify-between gap-2">
@@ -719,7 +713,7 @@ export default function Departments() {
                       <div className="flex items-center gap-2">
                         <span
                           className="w-3 h-3 rounded-full flex-shrink-0"
-                          style={{ backgroundColor: dept.color || '#FF6B4A' }}
+                          style={{ backgroundColor: dept.color || 'rgb(var(--c-accent))' }}
                         />
                         <h3 className="text-base font-semibold text-text-primary group-hover:text-accent transition-colors line-clamp-1">
                           {dept.name}
@@ -733,17 +727,8 @@ export default function Departments() {
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1">
-                      {isArchived ? (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-rose-500/10 text-rose-400 border border-rose-500/20">
-                          Archived
-                        </span>
-                      ) : (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                          Active
-                        </span>
-                      )}
-                    </div>
+                    {/* Only the exception is labelled: an active department needs no badge on the Active list */}
+                    {isArchived && <span className="badge-neutral shrink-0">Archived</span>}
                   </div>
 
                   {/* Description */}
@@ -754,7 +739,7 @@ export default function Departments() {
                   {/* Objectives Preview */}
                   {Array.isArray(dept.objectives) && dept.objectives.length > 0 && (
                     <div className="bg-surface-2 p-2.5 rounded-lg border border-border-subtle space-y-1">
-                      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-text-primary uppercase tracking-wider">
+                      <div className="flex items-center gap-1.5 text-2xs font-semibold text-text-primary">
                         <Target className="w-3 h-3 text-accent" />
                         <span>Core Objectives ({dept.objectives.length})</span>
                       </div>
@@ -766,22 +751,22 @@ export default function Departments() {
 
                   {/* Active Capabilities Badge Strip */}
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[11px] font-medium text-text-muted">
-                      {dept.capabilities_count || 0} Capabilities:
+                    <span className="text-2xs font-medium text-text-muted">
+                      {(dept.capabilities_count || 0) === 1 ? '1 module' : `${dept.capabilities_count || 0} modules`}{(dept.active_capabilities || []).length > 0 ? ':' : ''}
                     </span>
                     {(dept.active_capabilities || []).slice(0, 3).map(capKey => {
                       const cap = ALL_CAPABILITIES_MAP.get(capKey);
                       return cap ? (
                         <span
                           key={capKey}
-                          className="px-2 py-0.5 text-[10px] bg-surface-2 text-text-primary rounded border border-border-subtle truncate max-w-[120px]"
+                          className="px-2 py-0.5 text-2xs bg-surface-2 text-text-primary rounded border border-border-subtle truncate max-w-[120px]"
                         >
                           {cap.name}
                         </span>
                       ) : null;
                     })}
                     {(dept.active_capabilities || []).length > 3 && (
-                      <span className="text-[10px] text-text-muted font-medium">
+                      <span className="text-2xs text-text-muted font-medium">
                         +{(dept.active_capabilities || []).length - 3} more
                       </span>
                     )}
@@ -789,32 +774,36 @@ export default function Departments() {
                 </div>
 
                 {/* Footer Details & Navigation */}
-                <div className="mt-5 pt-4 border-t border-border-subtle flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-xs text-text-muted">
-                    <Users className="w-3.5 h-3.5" />
-                    <span>{dept.member_count || 0} members</span>
+                <div className="mt-5 pt-4 border-t border-border-subtle flex items-center justify-between gap-3">
+                  <div className="min-w-0 flex-1 text-xs text-text-muted leading-snug">
+                    <span className="flex items-center gap-1.5">
+                      <Users className="w-3.5 h-3.5 shrink-0" aria-hidden />
+                      <span className="tabular-nums">{(dept.member_count || 0) === 1 ? '1 member' : `${dept.member_count || 0} members`}</span>
+                    </span>
                     {dept.head_user && (
-                      <span className="truncate max-w-[120px] text-text-primary" title={dept.head_user.full_name}>
-                        • Head: {dept.head_user.full_name}
+                      <span className="block truncate mt-0.5 text-text-primary" title={dept.head_user.full_name}>
+                        Head: {dept.head_user.full_name}
                       </span>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1 shrink-0">
                     {canManage && (
                       <>
                         <button
                           onClick={() => openEditWizard(dept)}
                           className="p-1.5 text-text-muted hover:text-text-primary hover:bg-surface-2 rounded-md transition-colors"
-                          title="Edit Department"
+                          title="Edit department"
+                          aria-label={`Edit ${dept.name}`}
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
                         {!isArchived && (
                           <button
                             onClick={() => setArchiveDeptId(dept.id)}
-                            className="p-1.5 text-text-muted hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors"
-                            title="Archive Department"
+                            className="p-1.5 text-text-muted hover:text-danger hover:bg-danger/10 rounded-md transition-colors"
+                            title="Archive department"
+                            aria-label={`Archive ${dept.name}`}
                           >
                             <Archive className="w-3.5 h-3.5" />
                           </button>
@@ -824,7 +813,7 @@ export default function Departments() {
 
                     <Link
                       to={`/departments/${dept.id}`}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-accent/10 hover:bg-accent/20 text-accent font-medium text-xs rounded-lg transition-colors ml-1"
+                      className="btn btn-secondary btn-sm ml-1"
                     >
                       <span>Open</span>
                       <ArrowRight className="w-3 h-3" />
@@ -858,20 +847,20 @@ export default function Departments() {
                     <tr key={dept.id} className="hover:bg-surface-2/50 transition-colors">
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2.5">
-                          <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: dept.color || '#FF6B4A' }} />
+                          <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: dept.color || 'rgb(var(--c-accent))' }} />
                           <div>
                             <div className="font-semibold text-text-primary text-sm">{dept.name}</div>
-                            <div className="text-[11px] text-text-muted line-clamp-1">{dept.description || 'No description'}</div>
+                            <div className="text-2xs text-text-muted line-clamp-1">{dept.description || 'No description'}</div>
                           </div>
                         </div>
                       </td>
                       <td className="py-3 px-4 text-text-muted">
                         {dept.parent_department ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded bg-surface-2 text-text-primary border border-border-subtle">
+                          <span className="inline-flex items-center gap-1 text-2xs px-2 py-0.5 rounded bg-surface-2 text-text-primary border border-border-subtle">
                             <GitFork className="w-3 h-3" /> {dept.parent_department.name}
                           </span>
                         ) : (
-                          <span className="text-[11px] text-text-muted">Top-Level</span>
+                          <span className="text-2xs text-text-muted">Top-Level</span>
                         )}
                       </td>
                       <td className="py-3 px-4">
@@ -881,16 +870,16 @@ export default function Departments() {
                           <span className="text-text-muted italic">Unassigned</span>
                         )}
                       </td>
-                      <td className="py-3 px-4 font-mono font-medium text-text-primary">
+                      <td className="py-3 px-4 tabular-nums font-medium text-text-primary">
                         {dept.member_count || 0}
                       </td>
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-1 flex-wrap max-w-xs">
-                          <span className="font-bold text-accent font-mono text-[11px]">{dept.capabilities_count || 0} active</span>
+                          <span className="font-semibold text-accent tabular-nums text-2xs">{dept.capabilities_count || 0} active</span>
                           {(dept.active_capabilities || []).slice(0, 2).map(ck => {
                             const c = ALL_CAPABILITIES_MAP.get(ck);
                             return c ? (
-                              <span key={ck} className="px-1.5 py-0.5 text-[10px] rounded bg-surface-2 text-text-muted border border-border-subtle">
+                              <span key={ck} className="px-1.5 py-0.5 text-2xs rounded bg-surface-2 text-text-muted border border-border-subtle">
                                 {c.name}
                               </span>
                             ) : null;
@@ -899,11 +888,11 @@ export default function Departments() {
                       </td>
                       <td className="py-3 px-4">
                         {isArchived ? (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                          <span className="px-2 py-0.5 rounded text-2xs font-semibold uppercase bg-danger/10 text-danger border border-danger/20">
                             Archived
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                          <span className="px-2 py-0.5 rounded text-2xs font-semibold uppercase bg-success/10 text-success border border-success/20">
                             Active
                           </span>
                         )}
@@ -922,7 +911,7 @@ export default function Departments() {
                               {!isArchived && (
                                 <button
                                   onClick={() => setArchiveDeptId(dept.id)}
-                                  className="p-1.5 text-text-muted hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors"
+                                  className="p-1.5 text-text-muted hover:text-danger hover:bg-danger/10 rounded-md transition-colors"
                                   title="Archive Department"
                                 >
                                   <Archive className="w-3.5 h-3.5" />
@@ -951,21 +940,21 @@ export default function Departments() {
       {/* ── 6-STEP CREATION & CONFIGURATION WIZARD MODAL ── */}
       <AnimatePresence>
         {isWizardOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/65 dark:bg-scrim/80 backdrop-blur-sm">
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="bg-white dark:bg-[#0c0d12] border border-slate-200 dark:border-white/10 rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-slate-900 dark:text-white"
+              className="bg-elevated border border-line dark:border-line rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-main"
             >
               {/* Wizard Modal Header */}
-              <div className="px-6 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between bg-slate-50 dark:bg-[#151822] shrink-0">
+              <div className="px-6 py-4 border-b border-line dark:border-line flex items-center justify-between bg-surface-2 dark:bg-surface shrink-0">
                 <div>
-                  <h2 className="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-accent" />
+                  <h2 className="text-lg font-semibold text-main flex items-center gap-2">
+                    <Sparkles className="w-5 h-5 text-muted" />
                     <span>{editingDept ? `Edit Department: ${editingDept.name}` : 'Add New Department'}</span>
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-xs text-muted mt-0.5">
                     Step {wizardStep} of 6 — {
                       wizardStep === 1 ? 'Department Details' :
                       wizardStep === 2 ? 'Responsibilities & Expected Outcomes' :
@@ -979,14 +968,14 @@ export default function Departments() {
 
                 <button
                   onClick={() => setIsWizardOpen(false)}
-                  className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-lg hover:bg-slate-200/60 dark:hover:bg-white/10 transition-colors"
+                  className="p-1.5 text-muted hover:text-main rounded-lg hover:bg-surface-3/60 dark:hover:bg-surface-3 transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
               {/* Wizard Steps Progress Indicator */}
-              <div className="grid grid-cols-6 border-b border-slate-200 dark:border-white/10 bg-white dark:bg-[#0c0d12] text-center text-xs shrink-0">
+              <div className="grid grid-cols-6 border-b border-line dark:border-line bg-white dark:bg-surface text-center text-xs shrink-0">
                 {[
                   { step: 1, label: 'Identity' },
                   { step: 2, label: 'Responsibilities' },
@@ -1003,11 +992,11 @@ export default function Departments() {
                     }}
                     disabled={item.step > wizardStep}
                     className={`py-2.5 font-medium border-b-2 transition-colors ${
-                      wizardStep === item.step
+ wizardStep === item.step
                         ? 'border-accent text-accent bg-accent/5'
                         : wizardStep > item.step
-                        ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 cursor-pointer hover:bg-slate-50 dark:hover:bg-white/5'
-                        : 'border-transparent text-slate-400 dark:text-slate-500 opacity-60 cursor-not-allowed'
+                        ? 'border-success text-success cursor-pointer hover:bg-surface-2 dark:hover:bg-ink/5'
+                        : 'border-transparent text-muted  opacity-60 cursor-not-allowed'
                     }`}
                   >
                     <span className="hidden sm:inline">{item.step}. </span>{item.label}
@@ -1016,54 +1005,54 @@ export default function Departments() {
               </div>
 
               {/* Wizard Body (Scrollable) */}
-              <div className="p-6 overflow-y-auto space-y-6 flex-1 bg-white dark:bg-[#0c0d12]">
+              <div className="p-6 overflow-y-auto space-y-6 flex-1 bg-white dark:bg-surface">
                 {/* STEP 1: Department Information */}
                 {wizardStep === 1 && (
                   <div className="space-y-5 animate-fade-in">
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+                      <label htmlFor="departments-department-name" className="block text-xs font-semibold text-muted mb-1.5">
                         Department Name *
                       </label>
-                      <input
+                      <input id="departments-department-name"
                         type="text"
                         placeholder="e.g. Finance & Treasury, Software Development, Growth & Marketing, Operations"
                         value={name}
                         onChange={e => setName(e.target.value)}
-                        className="w-full px-4 py-2.5 bg-slate-50 dark:bg-[#151822] border border-slate-200 dark:border-white/10 rounded-xl text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-accent"
+                        className="w-full px-4 py-2.5 bg-surface-2 dark:bg-surface border border-line dark:border-line rounded-xl text-sm text-main placeholder:text-faint focus:outline-none focus:ring-1 focus:ring-accent"
                         autoFocus
                       />
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                      <p className="text-2xs text-muted mt-1">
                         Isolated to your organization. Multiple organizations can safely create identical department names.
                       </p>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+                      <label htmlFor="departments-description-mission" className="block text-xs font-semibold text-muted mb-1.5">
                         Description & Mission
                       </label>
-                      <textarea
+                      <textarea id="departments-description-mission"
                         rows={2}
                         placeholder="Brief overview of what this department accomplishes and its core mission..."
                         value={description}
                         onChange={e => setDescription(e.target.value)}
-                        className="w-full px-4 py-2 bg-slate-50 dark:bg-[#151822] border border-slate-200 dark:border-white/10 rounded-xl text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-accent"
+                        className="w-full px-4 py-2 bg-surface-2 dark:bg-surface border border-line dark:border-line rounded-xl text-sm text-main placeholder:text-faint focus:outline-none focus:ring-1 focus:ring-accent"
                       />
                     </div>
 
                     {/* Color Picker & MNC Parent Department */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
+                        <label className="block text-xs font-semibold text-muted mb-2">
                           Accent Color
                         </label>
                         <div className="flex items-center gap-2 flex-wrap">
                           {DEPT_COLORS.map(c => (
-                            <button
+                            <button aria-label={`Colour ${c}`}
                               key={c}
                               type="button"
                               onClick={() => setColor(c)}
                               className={`w-7 h-7 rounded-full transition-transform ${
-                                color === c ? 'scale-125 ring-2 ring-accent ring-offset-2 ring-offset-white dark:ring-offset-[#0c0d12]' : 'hover:scale-110'
+ color === c ? 'scale-125 ring-2 ring-accent ring-offset-2 ring-offset-surface' : 'hover:scale-110'
                               }`}
                               style={{ backgroundColor: c }}
                             />
@@ -1072,13 +1061,13 @@ export default function Departments() {
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+                        <label htmlFor="departments-optional-parent-department-sub-d" className="block text-xs font-semibold text-muted mb-1.5">
                           Optional Parent Department (Sub-Departments)
                         </label>
-                        <select
+                        <select id="departments-optional-parent-department-sub-d"
                           value={parentDeptId}
                           onChange={e => setParentDeptId(e.target.value)}
-                          className="w-full px-3 py-2 bg-slate-50 dark:bg-[#151822] border border-slate-200 dark:border-white/10 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-accent"
+                          className="w-full px-3 py-2 bg-surface-2 dark:bg-surface border border-line dark:border-line rounded-xl text-sm text-main focus:outline-none focus:ring-1 focus:ring-accent"
                         >
                           <option value="">None (Top-Level Department)</option>
                           {departments
@@ -1099,16 +1088,16 @@ export default function Departments() {
                   <div className="space-y-5 animate-fade-in">
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
-                        <label className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+                        <label className="text-xs font-semibold text-text-muted">
                           Key Responsibilities
                         </label>
-                        <span className="text-[11px] text-text-muted">Select or add custom tags</span>
+                        <span className="text-2xs text-text-muted">Select or add custom tags</span>
                       </div>
 
                       {/* Smart Suggestions */}
                       {suggestedResponsibilities.length > 0 && (
                         <div className="mb-2.5 p-2.5 bg-surface-2 rounded-xl border border-border-subtle">
-                          <span className="text-[10px] uppercase font-bold text-accent tracking-wider block mb-1.5">
+                          <span className="text-2xs font-medium text-accent block mb-1.5">
                             Suggested for {name || 'Department'}:
                           </span>
                           <div className="flex flex-wrap gap-1.5">
@@ -1121,7 +1110,7 @@ export default function Departments() {
                                   onClick={() => handleAddResponsibility(sug)}
                                   disabled={alreadyAdded}
                                   className={`px-2.5 py-1 text-xs rounded-lg border transition-colors flex items-center gap-1 ${
-                                    alreadyAdded
+ alreadyAdded
                                       ? 'bg-surface-3 text-text-muted border-border-subtle cursor-default opacity-60'
                                       : 'bg-surface-1 hover:bg-accent/10 border-border-subtle hover:border-accent text-text-primary'
                                   }`}
@@ -1164,7 +1153,7 @@ export default function Departments() {
                               <button
                                 type="button"
                                 onClick={() => handleRemoveResponsibility(i)}
-                                className="text-text-muted hover:text-rose-400"
+                                className="text-text-muted hover:text-danger"
                               >
                                 <X className="w-3 h-3" />
                               </button>
@@ -1176,7 +1165,7 @@ export default function Departments() {
 
                     {/* Department Strategic Objectives */}
                     <div className="space-y-2">
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted">
+                      <label className="block text-xs font-semibold text-text-muted">
                         Strategic Objectives & Targets
                       </label>
                       <div className="flex gap-2">
@@ -1205,7 +1194,7 @@ export default function Departments() {
                               <button
                                 type="button"
                                 onClick={() => handleRemoveObjective(i)}
-                                className="text-text-muted hover:text-rose-400 ml-2"
+                                className="text-text-muted hover:text-danger ml-2"
                               >
                                 <X className="w-3.5 h-3.5" />
                               </button>
@@ -1216,10 +1205,10 @@ export default function Departments() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+                      <label htmlFor="departments-expected-business-outcomes" className="block text-xs font-semibold text-text-muted mb-1.5">
                         Expected Business Outcomes
                       </label>
-                      <textarea
+                      <textarea id="departments-expected-business-outcomes"
                         rows={2}
                         placeholder="What specific measurable results or milestones should this department deliver?"
                         value={expectedOutcomes}
@@ -1229,10 +1218,10 @@ export default function Departments() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+                      <label htmlFor="departments-operational-requirements-depende" className="block text-xs font-semibold text-text-muted mb-1.5">
                         Operational Requirements & Dependencies
                       </label>
-                      <textarea
+                      <textarea id="departments-operational-requirements-depende"
                         rows={2}
                         placeholder="Specific access controls, tool licenses, compliance certifications or approvals needed..."
                         value={operationalRequirements}
@@ -1258,7 +1247,7 @@ export default function Departments() {
                         <button
                           type="button"
                           onClick={handleApplyRecommendedCapabilities}
-                          className="px-3 py-1 bg-accent text-white text-xs font-semibold rounded-lg hover:bg-accent-hover transition-colors whitespace-nowrap shadow-xs"
+                          className="btn btn-primary btn-sm"
                         >
                           Select Recommended
                         </button>
@@ -1268,7 +1257,7 @@ export default function Departments() {
                     <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
                       <div className="relative w-full sm:w-72">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-                        <input
+                        <input aria-label="Search capabilities"
                           type="text"
                           placeholder="Search capabilities..."
                           value={capabilitySearch}
@@ -1306,9 +1295,9 @@ export default function Departments() {
                               <h4 className="text-sm font-semibold text-text-primary flex items-center gap-2">
                                 <span>{domain.label}</span>
                               </h4>
-                              <p className="text-[11px] text-text-muted mt-0.5">{domain.description}</p>
+                              <p className="text-2xs text-text-muted mt-0.5">{domain.description}</p>
                             </div>
-                            <span className="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded bg-surface-3 text-text-muted">
+                            <span className="text-2xs uppercase tracking-wide font-semibold px-2 py-0.5 rounded bg-surface-3 text-text-muted">
                               {domain.category}
                             </span>
                           </div>
@@ -1322,7 +1311,7 @@ export default function Departments() {
                                   type="button"
                                   onClick={() => handleToggleCapability(cap.key)}
                                   className={`p-3 rounded-lg border text-left transition-all flex flex-col justify-between ${
-                                    isSelected
+ isSelected
                                       ? 'bg-accent/10 border-accent text-text-primary shadow-xs ring-1 ring-accent'
                                       : 'bg-surface-1 border-border-subtle hover:border-border-strong text-text-muted hover:text-text-primary'
                                   }`}
@@ -1332,7 +1321,7 @@ export default function Departments() {
                                       <span className="text-xs font-semibold text-text-primary">{cap.name}</span>
                                       {isSelected && <CheckCircle2 className="w-4 h-4 text-accent" />}
                                     </div>
-                                    <p className="text-[11px] text-text-muted line-clamp-2">{cap.description}</p>
+                                    <p className="text-2xs text-text-muted line-clamp-2">{cap.description}</p>
                                   </div>
                                 </button>
                               );
@@ -1353,7 +1342,7 @@ export default function Departments() {
                           <Compass className="w-5 h-5 text-accent" />
                           <h4 className="text-sm font-semibold text-text-primary">Workspace Architecture Preview</h4>
                         </div>
-                        <span className="px-2.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider bg-accent/15 text-accent border border-accent/20">
+                        <span className="px-2.5 py-0.5 rounded text-xs font-medium uppercase tracking-wide bg-accent/15 text-accent border border-accent/20">
                           {previewDomain.type}
                         </span>
                       </div>
@@ -1367,10 +1356,10 @@ export default function Departments() {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2.5">
                           <span className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: color }} />
-                          <span className="text-base font-bold text-text-primary">{name || 'Department'}</span>
-                          <span className="text-[11px] text-text-muted">· {selectedCapabilityKeys.length} Capabilities</span>
+                          <span className="text-base font-semibold text-text-primary">{name || 'Department'}</span>
+                          <span className="text-2xs text-text-muted">· {selectedCapabilityKeys.length} Capabilities</span>
                         </div>
-                        <span className="text-[11px] text-emerald-400 font-semibold px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
+                        <span className="text-2xs text-success font-semibold px-2 py-0.5 rounded bg-success/10 border border-success/20">
                           Live Preview
                         </span>
                       </div>
@@ -1426,7 +1415,7 @@ export default function Departments() {
                     {/* Operational Modules Preview */}
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+                        <span className="text-xs font-semibold text-text-muted">
                           Provisioned Operational Tools ({activePreviewModules.length})
                         </span>
                         <button
@@ -1456,11 +1445,11 @@ export default function Departments() {
                               <div>
                                 <div className="flex items-center gap-2">
                                   <h5 className="text-xs font-semibold text-text-primary">{mod.name}</h5>
-                                  <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-surface-1 text-text-muted">
+                                  <span className="text-2xs font-medium px-1.5 py-0.5 rounded bg-surface-1 text-text-muted">
                                     {mod.category}
                                   </span>
                                 </div>
-                                <p className="text-[11px] text-text-muted mt-0.5">{mod.description}</p>
+                                <p className="text-2xs text-text-muted mt-0.5">{mod.description}</p>
                               </div>
                             </div>
                           ))}
@@ -1480,7 +1469,7 @@ export default function Departments() {
                       </div>
 
                       <div className="w-full sm:w-64">
-                        <input
+                        <input aria-label="Search members"
                           type="text"
                           placeholder="Search members..."
                           value={memberSearch}
@@ -1501,7 +1490,7 @@ export default function Departments() {
                             <div
                               key={mem.id}
                               className={`p-3 rounded-xl border flex items-center justify-between transition-colors ${
-                                isAssigned
+ isAssigned
                                   ? 'bg-surface-2 border-accent/40'
                                   : 'bg-surface-1 border-border-subtle hover:border-border-strong'
                               }`}
@@ -1515,7 +1504,7 @@ export default function Departments() {
                                 />
                                 <div>
                                   <div className="text-xs font-semibold text-text-primary">{mem.full_name || 'Member'}</div>
-                                  <div className="text-[11px] text-text-muted">{mem.email}</div>
+                                  <div className="text-2xs text-text-muted">{mem.email}</div>
                                 </div>
                               </div>
 
@@ -1532,7 +1521,7 @@ export default function Departments() {
                                   </select>
 
                                   {assignment.role === 'head' && (
-                                    <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-accent/15 text-accent">
+                                    <span className="px-2 py-0.5 rounded text-2xs font-medium uppercase tracking-wide bg-accent/15 text-accent">
                                       Head
                                     </span>
                                   )}
@@ -1552,9 +1541,9 @@ export default function Departments() {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <span className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: color }} />
-                          <h4 className="text-base font-bold text-text-primary">{name || 'Unnamed Department'}</h4>
+                          <h4 className="text-base font-semibold text-text-primary">{name || 'Unnamed Department'}</h4>
                         </div>
-                        <span className="px-2.5 py-0.5 text-xs font-semibold rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                        <span className="px-2.5 py-0.5 text-xs font-semibold rounded bg-success/10 text-success border border-success/20">
                           Ready for Activation
                         </span>
                       </div>
@@ -1563,19 +1552,19 @@ export default function Departments() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                       <div className="bg-surface-2 p-3 rounded-lg border border-border-subtle">
-                        <span className="text-[11px] text-text-muted uppercase tracking-wider block">Workspace Type</span>
-                        <strong className="text-xs font-bold text-accent">{previewDomain.type}</strong>
+                        <span className="text-2xs text-text-muted block">Workspace Type</span>
+                        <strong className="text-xs font-semibold text-accent">{previewDomain.type}</strong>
                       </div>
                       <div className="bg-surface-2 p-3 rounded-lg border border-border-subtle">
-                        <span className="text-[11px] text-text-muted uppercase tracking-wider block">Objectives</span>
+                        <span className="text-2xs text-text-muted block">Objectives</span>
                         <strong className="text-sm text-text-primary">{objectives.length} targets</strong>
                       </div>
                       <div className="bg-surface-2 p-3 rounded-lg border border-border-subtle">
-                        <span className="text-[11px] text-text-muted uppercase tracking-wider block">Capabilities</span>
+                        <span className="text-2xs text-text-muted block">Capabilities</span>
                         <strong className="text-sm text-text-primary">{selectedCapabilityKeys.length} enabled</strong>
                       </div>
                       <div className="bg-surface-2 p-3 rounded-lg border border-border-subtle">
-                        <span className="text-[11px] text-text-muted uppercase tracking-wider block">Assigned Team</span>
+                        <span className="text-2xs text-text-muted block">Assigned Team</span>
                         <strong className="text-sm text-text-primary">{assignedMembers.length} members</strong>
                       </div>
                     </div>
@@ -1583,7 +1572,7 @@ export default function Departments() {
                     {/* Scope Review */}
                     {responsibilities.length > 0 && (
                       <div className="space-y-1.5">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">Responsibilities</span>
+                        <span className="text-xs font-semibold text-text-muted">Responsibilities</span>
                         <div className="flex flex-wrap gap-1.5">
                           {responsibilities.map((r, i) => (
                             <span key={i} className="px-2.5 py-1 text-xs bg-surface-2 text-text-primary rounded-lg border border-border-subtle">
@@ -1597,8 +1586,8 @@ export default function Departments() {
                     {/* Capabilities List Summary */}
                     {selectedCapabilityKeys.length > 0 && (
                       <div className="space-y-2">
-                        <h5 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
-                          Configured Capabilities ({selectedCapabilityKeys.length})
+                        <h5 className="text-xs font-semibold text-text-muted">
+                          Modules set up ({selectedCapabilityKeys.length})
                         </h5>
                         <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-2 bg-surface-2 rounded-lg border border-border-subtle">
                           {selectedCapabilityKeys.map(key => {
@@ -1620,14 +1609,14 @@ export default function Departments() {
               </div>
 
               {/* Wizard Modal Footer (Navigation Controls) */}
-              <div className="px-6 py-4 border-t border-slate-200 dark:border-white/10 flex items-center justify-between bg-slate-50 dark:bg-[#151822] shrink-0">
+              <div className="px-6 py-4 border-t border-line dark:border-line flex items-center justify-between bg-surface-2 dark:bg-surface shrink-0">
                 <button
                   type="button"
                   onClick={() => {
                     if (wizardStep === 1) setIsWizardOpen(false);
                     else setWizardStep((wizardStep - 1) as any);
                   }}
-                  className="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/10 rounded-xl transition-colors"
+                  className="px-4 py-2 text-xs font-semibold text-muted hover:text-main hover:bg-surface-3/60 dark:hover:bg-surface-3 rounded-xl transition-colors"
                 >
                   {wizardStep === 1 ? 'Cancel' : 'Back'}
                 </button>
@@ -1643,7 +1632,7 @@ export default function Departments() {
                         }
                         setWizardStep((wizardStep + 1) as any);
                       }}
-                      className="inline-flex items-center gap-1.5 px-5 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl shadow-xs transition-colors"
+                      className="btn btn-primary"
                     >
                       <span>Continue</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -1653,7 +1642,7 @@ export default function Departments() {
                       type="button"
                       disabled={saving}
                       onClick={handleSaveDepartment}
-                      className="inline-flex items-center gap-1.5 px-6 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-6 py-2 bg-accent hover:bg-accent-hover text-accent-fg text-xs font-semibold rounded-xl shadow-xs transition-colors disabled:opacity-50"
                     >
                       {saving ? (
                         <>

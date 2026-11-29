@@ -2,266 +2,673 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Auvryn design tokens — Ivory & Grove
+ * ─────────────────────────────────────
+ * Approved brand colours:  Primary Green #5D866C · Accent Bronze #C2A68C ·
+ *                          Surface Beige #E6D8C3 · Background Ivory #F5F5F0
+ *
+ * One system for the whole product (marketing site, auth, signed-in app, client portal).
+ * Green is the signature: primary actions, the selected-nav marker, focus, progress and key
+ * figures. Bronze is the supporting accent (secondary highlights, charts, quiet details).
+ * Ivory and beige give structure and warmth. Neutrals carry a faint green undertone.
+ *
+ * Colours are RGB triplets (--c-*) so Tailwind opacity modifiers work (bg-accent/10).
+ *
+ * Derived for accessibility (WCAG AA, measured on the app background):
+ *   light: ink 15:1, secondary text 6.2:1, tertiary 4.7:1, green-as-text #3F6A50 5.7:1,
+ *          white on the green fill #557D64 4.7:1 (#5D866C itself is 4.1:1, so it is kept
+ *          for marks, focus, progress and charts where no text sits on it).
+ *   dark:  ink 15.6:1, secondary 8.9:1, green fill #6A9479 carries dark text at 5.3:1.
+ */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 11 100% 60%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted-hsl: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 11 100% 60%;
+    color-scheme: light;
+
+    --c-bg: 245 245 240;            /* #F5F5F0 background ivory */
+    --c-sidebar: 239 237 229;       /* #EFEDE5 a step warmer than the page */
+    --c-surface: 255 254 251;       /* #FFFEFB cards */
+    --c-elevated: 255 255 255;      /* menus, dialogs, popovers */
+    --c-surface-2: 241 239 232;     /* #F1EFE8 hover */
+    --c-surface-3: 236 228 214;     /* #ECE4D6 beige-derived insets, selected rows */
+    --c-line: 226 221 210;          /* #E2DDD2 warm neutral */
+    --c-line-strong: 204 195 180;   /* #CCC3B4 */
+    --c-ink: 30 36 32;              /* #1E2420 deep charcoal, green undertone */
+    --c-muted: 87 94 89;            /* #575E59 */
+    --c-faint: 107 113 108;         /* #6B716C */
+    --c-accent: 85 125 100;         /* #557D64 green fill (brand green, AA with white text) */
+    --c-accent-hover: 72 108 86;    /* #486C56 */
+    --c-accent-fg: 255 255 255;
+    --c-accent-text: 63 106 80;     /* #3F6A50 green used as text */
+    --c-brand-soft: 226 236 229;    /* #E2ECE5 green-tinted selection */
+    --c-ember: 93 134 108;          /* #5D866C primary green, exact: marks, focus, progress */
+    --c-umber: 44 58 50;            /* #2C3A32 deep green-charcoal */
+    --c-sand: 194 166 140;          /* #C2A68C accent bronze, exact (decorative) */
+    --c-bronze: 160 130 102;        /* #A08266 bronze deepened for chart marks (3.6:1) */
+    --c-brass: 176 146 104;         /* #B09268 */
+    --c-oxblood: 125 95 69;         /* #7D5F45 deep bronze */
+    --c-beige: 230 216 195;         /* #E6D8C3 surface beige, exact */
+    --c-success: 46 112 74;         /* #2E704A */
+    --c-warning: 138 92 18;         /* #8A5C12 */
+    --c-danger: 168 50 40;          /* #A83228 */
+    --c-info: 52 96 112;            /* #346070 slate teal */
+    --c-ledger: 125 95 69;          /* the client side of a record: deep bronze */
+    --c-terracotta: 194 166 140;
+    --c-sage: 132 160 140;
+    --c-chart-1: 93 134 108;        /* green */
+    --c-chart-2: 176 146 114;       /* bronze */
+    --c-chart-3: 44 78 60;          /* deep green */
+    --c-chart-4: 82 124 136;        /* slate teal */
+    --c-chart-5: 125 95 69;         /* deep bronze */
+    --c-chart-6: 158 186 166;       /* soft sage */
+
+    --shadow-xs: 0 1px 2px rgb(30 36 32 / 0.05);
+    --shadow-sm: 0 1px 2px rgb(30 36 32 / 0.06), 0 1px 3px rgb(30 36 32 / 0.04);
+    --shadow-md: 0 6px 16px -6px rgb(30 36 32 / 0.14), 0 2px 4px -2px rgb(30 36 32 / 0.05);
+    --shadow-lg: 0 22px 48px -16px rgb(30 36 32 / 0.24), 0 4px 10px -4px rgb(30 36 32 / 0.06);
+
     --radius: 0.5rem;
 
-    /* Auvryn Design Tokens (Light Mode Default) */
-    --bg: #f8fafc;
-    --surface: #ffffff;
-    --surface-1: #ffffff;
-    --surface-2: #f1f5f9;
-    --surface-3: #e2e8f0;
-    --text: #0f172a;
-    --text-primary: #0f172a;
-    --muted: #64748b;
-    --text-muted: #64748b;
-    --line: #e2e8f0;
-    --border-subtle: #e2e8f0;
-    --border-strong: #cbd5e1;
-    --accent: #ff5a36;
-    --accent-soft: rgba(255, 90, 54, 0.12);
-    --success: #10b981;
-    --warning: #f59e0b;
-    --danger: #ef4444;
-    --focus-ring: rgba(255, 90, 54, 0.35);
-
-    /* Backward Compatible Aliases */
-    --bg-app: var(--bg);
-    --bg-card: var(--surface);
-    --bg-hover: var(--surface-2);
-    --border-app: var(--line);
-    --text-main: var(--text);
-    --text-muted: var(--muted);
-  }
- 
-  [data-theme="dark"],
-  .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 4.5%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 4.5%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 11 100% 60%;
+    /* shadcn-style HSL vars kept for components that still reference them */
+    --background: 60 16% 95%;
+    --foreground: 140 9% 13%;
+    --primary: 142 19% 41%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 4% 11%;
-    --secondary-foreground: 0 0% 98%;
-    --muted-hsl: 240 4% 11%;
-    --muted-foreground: 240 5% 55%;
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 4% 12%;
-    --input: 240 4% 12%;
-    --ring: 11 100% 60%;
+    --secondary: 48 18% 92%;
+    --secondary-foreground: 140 9% 13%;
+    --muted-foreground: 138 4% 35%;
+    --destructive: 5 62% 41%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 43 18% 86%;
+    --input: 43 18% 86%;
+    --ring: 142 19% 41%;
+  }
 
-    /* Auvryn Design Tokens (Dark Mode) */
-    --bg: #07070b;
-    --surface: #0c0d12;
-    --surface-1: #0c0d12;
-    --surface-2: #151822;
-    --surface-3: #1e2230;
-    --text: #ffffff;
-    --text-primary: #ffffff;
-    --muted: #a1a1aa;
-    --text-muted: #a1a1aa;
-    --line: rgba(255, 255, 255, 0.08);
-    --border-subtle: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.18);
-    --accent: #ff5a36;
-    --accent-soft: rgba(255, 90, 54, 0.15);
-    --success: #10b981;
-    --warning: #f59e0b;
-    --danger: #ef4444;
-    --focus-ring: rgba(255, 90, 54, 0.45);
+  /* Dark: deep charcoal with a green undertone. Designed on its own, not an inversion. */
+  [data-theme='dark'],
+  .dark {
+    color-scheme: dark;
 
-    /* Backward Compatible Aliases */
+    --c-bg: 18 22 20;               /* #121614 */
+    --c-sidebar: 21 28 24;          /* #151C18 deep green-charcoal */
+    --c-surface: 26 32 29;          /* #1A201D cards */
+    --c-elevated: 33 41 37;         /* #212925 menus, dialogs */
+    --c-surface-2: 31 38 34;        /* hover */
+    --c-surface-3: 39 48 43;        /* #27302B insets, selected rows */
+    --c-line: 46 56 50;             /* #2E3832 */
+    --c-line-strong: 66 78 71;      /* #424E47 */
+    --c-ink: 238 236 228;           /* #EEECE4 warm off-white */
+    --c-muted: 176 178 168;         /* #B0B2A8 */
+    --c-faint: 146 150 141;         /* #92968D */
+    --c-accent: 106 148 121;        /* #6A9479 brand green, lifted for charcoal */
+    --c-accent-hover: 122 164 137;  /* #7AA489 */
+    --c-accent-fg: 16 22 18;        /* dark text on the green fill (5.3:1) */
+    --c-accent-text: 138 184 154;   /* #8AB89A */
+    --c-brand-soft: 35 54 43;       /* #23362B */
+    --c-ember: 110 154 125;
+    --c-umber: 44 58 50;
+    --c-sand: 194 166 140;          /* #C2A68C accent bronze, exact */
+    --c-bronze: 194 166 140;
+    --c-brass: 206 178 140;
+    --c-oxblood: 200 164 130;
+    --c-beige: 230 216 195;
+    --c-success: 120 190 145;
+    --c-warning: 218 178 104;
+    --c-danger: 236 128 116;
+    --c-info: 132 178 190;
+    --c-ledger: 206 172 140;
+    --c-terracotta: 194 166 140;
+    --c-sage: 150 182 160;
+    --c-chart-1: 122 168 138;
+    --c-chart-2: 194 166 140;
+    --c-chart-3: 170 204 180;
+    --c-chart-4: 120 166 178;
+    --c-chart-5: 160 128 100;
+    --c-chart-6: 88 120 100;
+
+    --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(230 240 232 / 0.02);
+    --shadow-md: 0 8px 20px -6px rgb(0 0 0 / 0.55);
+    --shadow-lg: 0 24px 52px -14px rgb(0 0 0 / 0.7);
+
+    --background: 150 10% 8%;
+    --foreground: 50 17% 91%;
+    --primary: 141 16% 50%;
+    --primary-foreground: 140 16% 8%;
+    --secondary: 150 10% 14%;
+    --secondary-foreground: 50 17% 91%;
+    --muted-foreground: 70 5% 67%;
+    --destructive: 6 77% 69%;
+    --destructive-foreground: 140 16% 8%;
+    --border: 143 10% 20%;
+    --input: 143 10% 20%;
+    --ring: 141 16% 50%;
+  }
+
+  /* Hex-style aliases for inline styles and legacy class names */
+  :root,
+  [data-theme='dark'],
+  .dark {
+    --bg: rgb(var(--c-bg));
+    --surface: rgb(var(--c-surface));
+    --surface-1: rgb(var(--c-surface));
+    --surface-2: rgb(var(--c-surface-2));
+    --surface-3: rgb(var(--c-surface-3));
+    --text: rgb(var(--c-ink));
+    --text-primary: rgb(var(--c-ink));
+    --text-main: rgb(var(--c-ink));
+    --muted: rgb(var(--c-muted));
+    --text-muted: rgb(var(--c-muted));
+    --line: rgb(var(--c-line));
+    --border-subtle: rgb(var(--c-line));
+    --border-strong: rgb(var(--c-line-strong));
+    --border-app: rgb(var(--c-line));
+    --accent: rgb(var(--c-accent));
+    --accent-soft: rgb(var(--c-accent) / 0.1);
+    --success: rgb(var(--c-success));
+    --warning: rgb(var(--c-warning));
+    --danger: rgb(var(--c-danger));
+    --focus-ring: rgb(var(--c-accent) / 0.4);
     --bg-app: var(--bg);
     --bg-card: var(--surface);
     --bg-hover: var(--surface-2);
-    --border-app: var(--line);
-    --text-main: var(--text);
-    --text-muted: var(--muted);
   }
-}
- 
-@layer base {
+
   * {
-    border-color: var(--border-app);
+    border-color: rgb(var(--c-line));
   }
+
+  /*
+   * Typography tokens. Manrope is the one product typeface (Google Fonts, weights 400/500/600/700).
+   * The fallback stack keeps the layout close while it loads (display=swap) or if it is blocked.
+   */
+  :root {
+    --font-sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-display: var(--font-sans);
+    --font-code: ui-monospace, SFMono-Regular, 'Cascadia Mono', Menlo, Consolas, monospace;
+  }
+
   html {
-    font-size: 17.5px;
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
   }
+
   body {
-    background-color: var(--bg-app);
-    color: var(--text-main);
+    background-color: rgb(var(--c-bg));
+    color: rgb(var(--c-ink));
+    font-family: var(--font-sans);
+    font-size: theme('fontSize.md.0');
+    line-height: theme('fontSize.md.1.lineHeight');
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    font-size: 1rem;
-    line-height: 1.5;
   }
+
+  /* Form controls don't inherit the page font by default in every browser. */
+  button, input, select, textarea, optgroup { font-family: inherit; }
+
+  /* Manrope has no italic. Never let the browser fake one: emphasis stays upright (colour or weight
+     carries it), and fonts that do have an italic, such as an invoice's serif, are unaffected. */
+  em, i, .italic { font-synthesis: none; }
+
+  /* Genuine code keeps a monospace face (the system one: no extra download). */
+  code, pre, kbd, samp { font-family: var(--font-code); font-size: 0.92em; }
+
+  h1, h2, h3, h4 {
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  /* Display headings: Manrope is wide, so large sizes need tighter tracking. */
+  .font-display { letter-spacing: -0.025em; }
+  /* Emphasis in display headings is carried by colour, upright, whichever font has loaded. */
+  .font-display em, .font-display .italic { font-style: normal; }
+
+  /* font-mono is a label / figure style in this product: figures line up, zeros stay clear. */
+  .font-mono { font-variant-numeric: tabular-nums slashed-zero; }
+
+  /* Capitals need air. Explicit tracking-* utilities (utilities layer) still win. */
+  .uppercase { letter-spacing: 0.06em; }
+
+  /* Figures line up in tables, metrics and money everywhere. */
+  td, th, .tabular-nums, [data-numeric] { font-variant-numeric: tabular-nums; }
+
   ::selection {
-    background-color: rgba(255, 107, 74, 0.3);
-    color: var(--text-main);
+    background-color: rgb(var(--c-ember) / 0.22);
+    color: rgb(var(--c-ink));
+  }
+
+  /* One consistent, visible keyboard focus treatment across the product */
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-ember));
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: none;
+    border-color: rgb(var(--c-accent)) !important;
+    box-shadow: 0 0 0 3px rgb(var(--c-accent) / 0.16);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: rgb(var(--c-faint));
+    opacity: 1;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  /* Native selects: one look everywhere. Selects that draw their own chevron opt out with
+     appearance-none in their classes. */
+  :where(html[data-zone='app']) select:where(:not([class*='appearance-none']):not([multiple])) {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23575E59' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.65rem center;
+    background-size: 12px;
+    padding-right: 2rem;
+  }
+
+  /* Validation: any field marked invalid shows it the same way. */
+  input[aria-invalid='true'],
+  textarea[aria-invalid='true'],
+  select[aria-invalid='true'] {
+    border-color: rgb(var(--c-danger)) !important;
+  }
+  input[aria-invalid='true']:focus-visible,
+  textarea[aria-invalid='true']:focus-visible,
+  select[aria-invalid='true']:focus-visible {
+    box-shadow: 0 0 0 3px rgb(var(--c-danger) / 0.16);
+  }
+
+  th { text-align: left; font-weight: 500; }
+
+  /* Native date/time pickers should follow the theme */
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'] {
+    color-scheme: inherit;
   }
 }
 
-/* Tabular Numerals for Finance & Telemetry */
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+/* ── Reusable component classes ─────────────────────────────────────────── */
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium
+           h-9 px-3.5 transition-colors duration-150 select-none
+           disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-sm { @apply h-8 px-3 text-xs; }
+  .btn-lg { @apply h-11 px-5 text-sm; }
+  /* Pressed feedback for every button: a 1px settle, no bounce. */
+  .btn:not(:disabled):active { transform: translateY(1px); }
+  .btn-primary { @apply bg-accent text-accent-fg hover:bg-accent-hover shadow-xs; }
+  .btn-secondary { @apply bg-elevated text-main border border-line hover:bg-surface-2 hover:border-line-strong shadow-xs; }
+  .btn-ghost { @apply text-muted hover:text-main hover:bg-surface-2; }
+  .btn-danger { @apply bg-danger text-surface hover:opacity-90; }
+  .btn-icon { @apply h-8 w-8 px-0 rounded-md; }
+
+  .field-label { @apply block text-xs font-medium text-main mb-1.5; }
+  .field-hint { @apply mt-1.5 text-xs text-muted; }
+  .input {
+    @apply block w-full h-10 rounded-lg border border-line bg-elevated px-3 text-sm text-main
+           shadow-xs transition-[border-color,box-shadow] duration-150
+           hover:border-line-strong disabled:opacity-60;
+  }
+  textarea.input { @apply h-auto py-2.5 leading-relaxed; }
+
+  .card { @apply rounded-xl border border-line bg-surface shadow-xs; }
+  .card-header { @apply flex items-center justify-between gap-3 px-5 py-4 border-b border-line; }
+  .card-title { @apply t-section-title; }
+
+  /*
+   * Type roles — Manrope throughout. Weights: 600 for headings and emphasis, 500 for labels,
+   * navigation and buttons, 400 for body; 700 only for rare emphasis. Use these classes for new
+   * work rather than combining size/weight/tracking by hand.
+   *
+   *   role             size / line        weight  tracking
+   *   t-display        48–72 / 1.05       600     -0.025em   marketing and welcome moments
+   *   t-page-title     20–24 / 28–32      600     -0.015em   one per page
+   *   t-section-title  13 / 20            600     normal     card headers, panel titles
+   *   t-card-title     15 / 24            600     -0.01em    titles inside cards and list rows
+   *   t-body           14 / 21            400                default reading text
+   *   t-meta           12 / 18            400                secondary text, timestamps
+   *   t-label          12 / 18            500                form labels, field names
+   *   t-nav            13 / 20            500                navigation items
+   *   t-figure                            600     -0.01em    money, counts, KPIs (tabular)
+   *   eyebrow          11 / 16 caps       600     +0.08em    small category labels
+   */
+  .t-display { @apply font-display text-5xl sm:text-6xl font-semibold text-main; }
+  .t-page-title { @apply text-xl sm:text-2xl font-semibold tracking-tight text-main; }
+  .t-section-title { @apply text-sm font-semibold text-main; }
+  .t-card-title { @apply text-base font-semibold text-main tracking-[-0.01em]; }
+  .t-body { @apply text-md text-main; }
+  .t-meta { @apply text-xs text-muted; }
+  .t-label { @apply text-xs font-medium text-main; }
+  .t-nav { @apply text-sm font-medium; }
+  .t-figure { @apply font-semibold tabular-nums tracking-[-0.01em] text-main; }
+  .t-code { @apply font-code text-xs; }
+  .eyebrow { @apply text-2xs font-semibold uppercase tracking-[0.08em] text-muted; }
+
+  .kbd {
+    @apply inline-flex items-center rounded border border-line bg-surface-2 px-1.5 py-px
+           font-code text-2xs text-muted;
+  }
+
+  .skeleton { @apply rounded-md bg-surface-3/70 animate-pulse; }
+
+  .field-error { @apply mt-1.5 text-xs text-danger; }
+
+  /* Badges: quiet by default, colour only when it carries meaning. */
+  .badge { @apply inline-flex items-center gap-1 h-5 px-1.5 rounded-md border text-2xs font-medium whitespace-nowrap; }
+  .badge-neutral { @apply badge bg-surface-2 border-line text-muted; }
+  .badge-accent { @apply badge bg-brand-soft border-accent/25 text-accent; }
+  .badge-success { @apply badge bg-success/10 border-success/25 text-success; }
+  .badge-warning { @apply badge bg-warning/10 border-warning/25 text-warning; }
+  .badge-danger { @apply badge bg-danger/10 border-danger/25 text-danger; }
+  .badge-info { @apply badge bg-info/10 border-info/25 text-info; }
+  /* Bronze: the supporting accent, for secondary highlights (plan, role, tag). */
+  .badge-bronze { @apply badge bg-sand/20 border-sand/50 text-oxblood; }
+
+  /* Segmented tabs (use with role="tablist" / role="tab" + aria-selected). */
+  .tabs { @apply inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-surface-2 border border-line; }
+  .tab { @apply h-7 px-3 rounded-md text-xs font-medium text-muted transition-colors hover:text-main; }
+  .tab[aria-selected='true'], .tab[data-active='true'] { @apply bg-elevated text-main shadow-xs; }
+
+  /* Data tables */
+  .table { @apply w-full text-sm; }
+  .table thead th { @apply h-9 px-4 text-2xs font-medium uppercase tracking-wider text-muted bg-surface-2/60 border-b border-line; }
+  .table tbody td { @apply px-4 py-3 border-b border-line text-main; }
+  .table tbody tr:last-child td { @apply border-b-0; }
+  .table tbody tr:hover td { @apply bg-surface-2/50; }
+
+  /* Menus and popovers */
+  .menu { @apply min-w-[12rem] p-1 rounded-xl border border-line bg-elevated shadow-lg; }
+  .menu-item { @apply flex w-full items-center gap-2.5 h-8 px-2.5 rounded-md text-sm text-main hover:bg-surface-2 focus-visible:bg-surface-2; }
+  .menu-separator { @apply my-1 h-px bg-line; }
+
+  /* Dialogs */
+  .modal-backdrop { @apply fixed inset-0 bg-scrim/55 backdrop-blur-[2px]; }
+  .modal-panel { @apply bg-elevated border border-line rounded-xl shadow-lg; }
+
+  /* Loading */
+  .spinner { @apply inline-block w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin; }
 }
 
-/* Custom Minimal Scrollbar */
-::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
+/* ── Utilities ─────────────────────────────────────────────────────────── */
+.tabular-nums { font-variant-numeric: tabular-nums; }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: var(--line);
-  border-radius: 3px;
+  background: rgb(var(--c-line-strong) / 0.7);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
 }
+::-webkit-scrollbar-thumb:hover { background-color: rgb(var(--c-faint)); }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--muted);
-}
-
-/* ── Auvryn Restrained Enterprise Styling ── */
+/* Legacy decorative animation classes are neutralised: they carried no meaning. */
 .animate-auvryn-float-1,
 .animate-auvryn-float-2,
-.animate-auvryn-float-3 {
-  transform: none;
-}
-
+.animate-auvryn-float-3,
+.animate-fox-breathe { transform: none; animation: none; }
 .animate-auvryn-glow,
-.animate-pulse-glow {
-  opacity: 0.1;
-}
-
-.animate-auvryn-card-glow {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-}
-
-.animate-auvryn-flow-trail {
-  stroke-dashoffset: 0;
-}
-
+.animate-pulse-glow { opacity: 0; }
+.animate-auvryn-card-glow { box-shadow: var(--shadow-xs); }
+.animate-auvryn-flow-trail { stroke-dashoffset: 0; }
 .animate-auvryn-particle-1,
 .animate-auvryn-particle-2,
-.animate-auvryn-particle-3 {
-  display: none;
-}
+.animate-auvryn-particle-3 { display: none; }
+.animate-ribbon-spark,
+.animate-pulse-ring { animation: none; }
 
-/* Reduced motion accessibility */
-@media (prefers-reduced-motion: reduce) {
-  .animate-auvryn-float-1,
-  .animate-auvryn-float-2,
-  .animate-auvryn-float-3,
-  .animate-auvryn-glow,
-  .animate-pulse-glow,
-  .animate-auvryn-card-glow,
-  .animate-auvryn-flow-trail,
-  .animate-auvryn-particle-1,
-  .animate-auvryn-particle-2,
-  .animate-auvryn-particle-3,
-  .animate-fade-up,
-  .animate-fade-in,
-  .animate-scale-in {
-    animation: none !important;
-    transform: none !important;
-    opacity: 1 !important;
-  }
-}
-
-/* ── Universal Automatic Entrance Animation System ── */
+/* Entrance motion: short, small, used for content arriving — not decoration */
+/* Fill mode is "backwards" so no opacity/transform lingers after the animation: a lingering
+   value would create a stacking context and trap page modals beneath the app header. */
 @keyframes auvryn-fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-
 @keyframes auvryn-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-
 @keyframes auvryn-scale-in {
-  from {
-    opacity: 0;
-    transform: scale(0.97);
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+.animate-fade-up { animation: auvryn-fade-up 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.animate-fade-in { animation: auvryn-fade-in 0.2s ease-out backwards; }
+.animate-scale-in { animation: auvryn-scale-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+
+.stagger-1 { animation-delay: 0.02s; }
+.stagger-2 { animation-delay: 0.04s; }
+.stagger-3 { animation-delay: 0.06s; }
+.stagger-4 { animation-delay: 0.08s; }
+.stagger-5 { animation-delay: 0.1s; }
+.stagger-6 { animation-delay: 0.12s; }
+.stagger-7 { animation-delay: 0.14s; }
+.stagger-8 { animation-delay: 0.16s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-  to {
-    opacity: 1;
-    transform: scale(1);
+  /* Spinners communicate state, so they keep turning */
+  .animate-spin {
+    animation-duration: 1s !important;
+    animation-iteration-count: infinite !important;
   }
 }
 
-.animate-fade-up {
-  animation: auvryn-fade-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+/* Full-viewport overlays (modals, drawers' scrims) are often rendered inside
+   space-y-* containers, whose sibling margins would otherwise shift them. */
+.fixed.inset-0 {
+  margin: 0 !important;
 }
 
-.animate-fade-in {
-  animation: auvryn-fade-in 0.35s ease-out both;
+/* Many controls carry focus:outline-none from earlier work. Keep a visible
+   keyboard focus indicator on everything that isn't a text field (text fields
+   get the border + ring treatment above). */
+.focus\:outline-none:focus-visible:not(input):not(textarea):not(select),
+.outline-none:focus-visible:not(input):not(textarea):not(select) {
+  outline: 2px solid rgb(var(--c-accent));
+  outline-offset: 2px;
+}
+select:focus-visible {
+  outline: none;
+  border-color: rgb(var(--c-accent)) !important;
+  box-shadow: 0 0 0 3px rgb(var(--c-accent) / 0.16);
 }
 
-.animate-scale-in {
-  animation: auvryn-scale-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+/* ── Marketing art direction: ledger paper, the approval stamp, scroll reveal ── */
+/* Ruled ledger stock: faint horizontal rules with a single margin line, fading out at the edges. */
+.ledger-ruled {
+  background-image:
+    linear-gradient(to right, transparent calc(var(--margin-x, 4rem) - 1px), rgb(var(--c-accent) / 0.22) calc(var(--margin-x, 4rem) - 1px), rgb(var(--c-accent) / 0.22) var(--margin-x, 4rem), transparent var(--margin-x, 4rem)),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgb(var(--c-line-strong) / 0.45) 31px, rgb(var(--c-line-strong) / 0.45) 32px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
 }
 
-/* Stagger delay helpers for lists, grids, cards, widgets */
-.stagger-1 { animation-delay: 0.04s; }
-.stagger-2 { animation-delay: 0.08s; }
-.stagger-3 { animation-delay: 0.12s; }
-.stagger-4 { animation-delay: 0.16s; }
-.stagger-5 { animation-delay: 0.20s; }
-.stagger-6 { animation-delay: 0.24s; }
-.stagger-7 { animation-delay: 0.28s; }
-.stagger-8 { animation-delay: 0.32s; }
+/* The approval stamp: an inked, slightly rotated mark. Pressed once on load. */
+.record-stamp {
+  color: rgb(var(--c-accent-text));
+  border: 2px solid currentColor;
+  box-shadow: inset 0 0 0 2px rgb(var(--c-surface)), inset 0 0 0 3px currentColor;
+  transform: rotate(-7deg);
+}
+@keyframes record-stamp-press {
+  0% { opacity: 0; transform: rotate(-7deg) scale(1.35); }
+  60% { opacity: 1; transform: rotate(-7deg) scale(0.97); }
+  100% { opacity: 1; transform: rotate(-7deg) scale(1); }
+}
+.record-stamp-press { animation: record-stamp-press 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) 0.5s backwards; }
 
-/* ── Auvryn Static Mascot & Controlled Flourish ── */
-.animate-fox-breathe {
-  animation: none;
-  transform: none;
+/* Scroll reveal: only applied by JS to content below the fold; settles to no transform at all. */
+[data-reveal='pending'] { opacity: 0; transform: translateY(14px); }
+[data-reveal='shown'] { opacity: 1; transform: none; transition: opacity 0.5s ease-out, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal='pending'] { opacity: 1; transform: none; }
+  .record-stamp-press { animation: none; }
 }
 
-.animate-ribbon-spark {
-  animation: none;
+/* Connected map: a short pulse of light travels each link outwards, a few times, then rests. */
+.connected-flow {
+  stroke-dasharray: 8 92;
+  stroke-dashoffset: 100;
+  opacity: 0;
+  animation: connected-flow 5.5s cubic-bezier(0.45, 0, 0.2, 1) 3 both;
+}
+@keyframes connected-flow {
+  0% { stroke-dashoffset: 100; opacity: 0; }
+  8% { opacity: 1; }
+  45% { stroke-dashoffset: 8; opacity: 1; }
+  55%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .connected-flow { display: none; }
 }
 
-.animate-pulse-ring {
-  animation: none;
+/* Auth context panel: a faint dot grid under the workspace map. */
+.auth-grid {
+  background-image: radial-gradient(rgb(var(--c-line-strong) / 0.55) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse at 55% 60%, #000 30%, transparent 75%);
+}
+.auth-form-enter { animation: auvryn-fade-up 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) { .auth-form-enter { animation: none; } }
+
+.dash-rise { animation: auvryn-fade-up 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) { .dash-rise { animation: none; } }
+
+/* Screen change: a thin accent line sweeps across the top of the content area once. */
+.route-sweep { position: sticky; top: 0; display: block; height: 2px; margin-bottom: -2px; z-index: 20; background: linear-gradient(90deg, transparent, rgb(var(--c-ember)), transparent); transform-origin: left; animation: route-sweep 650ms cubic-bezier(0.16, 1, 0.3, 1) both; pointer-events: none; }
+@keyframes route-sweep { 0% { transform: scaleX(0); opacity: 1; } 70% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+
+/*
+ * ── The navigation spine ─────────────────────────────────────────────────────────────
+ * The signed-in app's anchor: a deep forest-green band beside the ivory work canvas. It is the
+ * one place the brand green is used structurally, and it is what makes the product read as a
+ * business workspace rather than a chat assistant on a beige sidebar.
+ *
+ * The spine re-scopes the colour tokens, so every existing class inside it (text-main,
+ * text-muted, border-line, btn-ghost, hover:bg-surface-3…) follows automatically. Bronze has
+ * one job here: marking where you are. Contrast on the spine: text 13:1, secondary 8:1,
+ * group labels 5.6:1.
+ */
+.nav-spine {
+  color-scheme: dark;
+  --c-sidebar: 30 46 37;          /* #1E2E25 forest */
+  --c-surface: 30 46 37;
+  --c-elevated: 40 58 48;
+  --c-surface-2: 39 58 47;        /* hover */
+  --c-surface-3: 44 65 53;
+  --c-brand-soft: 50 75 61;       /* current page */
+  --c-line: 50 70 58;
+  --c-line-strong: 72 96 82;
+  --c-ink: 242 240 233;
+  --c-muted: 186 199 190;
+  --c-faint: 150 168 157;
+  --c-accent: 138 184 154;
+  --c-accent-hover: 158 200 172;
+  --c-accent-fg: 18 28 22;
+  --c-accent-text: 166 205 179;
+  --c-ember: 166 205 179;         /* focus ring */
+  --c-danger: 240 150 138;
+  background-color: rgb(var(--c-sidebar));
+  color: rgb(var(--c-ink));
+}
+/* Dark theme: the spine sinks below the canvas instead of standing out from it. */
+.dark .nav-spine,
+[data-theme='dark'] .nav-spine {
+  --c-sidebar: 20 30 25;          /* #141E19 */
+  --c-surface: 20 30 25;
+  --c-elevated: 30 44 36;
+  --c-surface-2: 28 41 34;
+  --c-surface-3: 33 49 40;
+  --c-brand-soft: 38 58 47;
+  --c-line: 36 52 43;
+  --c-line-strong: 58 78 66;
+}
+/* The current page: a bronze tick on the spine's edge. Bronze marks place; green marks action. */
+.nav-spine [aria-current='page']::before {
+  content: '';
+  position: absolute;
+  left: -0.75rem;
+  top: 0.375rem;
+  bottom: 0.375rem;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: rgb(var(--c-sand));
+}
+.nav-spine a,
+.nav-spine button { transition: background-color 120ms ease, color 120ms ease; }
+
+/*
+ * Invoice paper: a printed document, not part of the app's theme. Its colours stay fixed
+ * whichever theme the app is in; the template's own "dark" style gets a fixed dark paper.
+ */
+.invoice-paper {
+  color-scheme: light;
+  --c-surface: 255 255 255;
+  --c-surface-2: 245 243 240;
+  --c-surface-3: 232 229 224;
+  --c-elevated: 255 255 255;
+  --c-line: 228 225 219;
+  --c-line-strong: 200 195 188;
+  --c-ink: 28 25 23;
+  --c-muted: 87 80 72;
+  --c-faint: 100 93 86;
+  --c-accent: 85 125 100;
+  --c-accent-text: 63 106 80;
+  --c-success: 21 115 54;
+  --c-warning: 122 84 16;
+  --c-danger: 163 39 30;
+  --c-info: 58 95 104;
+}
+.invoice-paper.invoice-paper-dark {
+  color-scheme: dark;
+  --c-surface: 28 25 23;
+  --c-surface-2: 41 37 34;
+  --c-surface-3: 56 51 47;
+  --c-elevated: 41 37 34;
+  --c-line: 64 58 53;
+  --c-line-strong: 90 83 76;
+  --c-ink: 245 241 236;
+  --c-muted: 190 182 172;
+  --c-faint: 165 157 147;
+  --c-accent: 106 148 121;
+  --c-accent-text: 138 184 154;
+  --c-success: 125 181 138;
+  --c-warning: 216 174 94;
+  --c-danger: 238 128 116;
+  --c-info: 141 176 184;
 }
 
+/* Workflow canvas: a quiet dot grid, because this surface is an actual canvas of steps. */
+.wf-canvas {
+  background-color: rgb(var(--c-bg));
+  background-image: radial-gradient(rgb(var(--c-line-strong) / 0.7) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
 
-
+/*
+ * Signed-in radius family. Scoped to the app shell (#main and the navigation spine exist only
+ * inside AppShell), so the approved public and sign-in pages keep their own scale.
+ * Controls 6px, cards and panels 8px, dialogs 10px; larger utilities are capped so older
+ * screens can't drift into soft blobs.
+ */
+#main .rounded-lg, #app-sidebar .rounded-lg { border-radius: 6px; }
+#main .rounded-xl { border-radius: 8px; }
+#main .rounded-2xl { border-radius: 10px; }
+#main .rounded-3xl { border-radius: 12px; }

@@ -45,7 +45,7 @@ export function EmptyState({
   return (
     <div
       className={`
-        bg-surface rounded-2xl border border-line p-8 sm:p-12 text-center
+ bg-surface rounded-2xl border border-line p-8 sm:p-12 text-center
         flex flex-col items-center justify-center space-y-3
         ${className}
       `}
@@ -63,7 +63,7 @@ export function EmptyState({
         <button
           type="button"
           onClick={action.onClick}
-          className="mt-2 px-4 py-2 rounded-xl bg-accent hover:bg-accent/90 text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+          className="mt-2 px-4 py-2 rounded-xl bg-accent hover:bg-accent/90 text-accent-fg text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
         >
           {action.label}
         </button>
@@ -89,7 +89,7 @@ export function ErrorState({
   return (
     <div
       className={`
-        bg-surface rounded-2xl border border-danger/30 p-6 sm:p-8 text-center
+ bg-surface rounded-2xl border border-danger/30 p-6 sm:p-8 text-center
         flex flex-col items-center justify-center space-y-3
         ${className}
       `}

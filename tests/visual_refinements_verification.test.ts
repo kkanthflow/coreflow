@@ -1,124 +1,92 @@
 import fs from 'fs';
 import path from 'path';
+import { describe, it, expect } from 'vitest';
 
-function assert(condition: boolean, msg: string) {
-  if (!condition) {
-    console.error(`❌ FAIL: ${msg}`);
-    process.exit(1);
-  }
-  console.log(`✅ PASS: ${msg}`);
-}
-
-console.log('--- Verifying Visual Refinements Between Settings and Dashboard ---');
-
+/**
+ * Guards the invariants of the Auvryn design system and app shell.
+ * These check behaviour-bearing structure (tokens, shell wiring, honest data),
+ * not incidental class strings, so routine styling changes don't break them.
+ */
 const webSrc = path.join(process.cwd(), 'web', 'src');
+const read = (...p: string[]) => fs.readFileSync(path.join(webSrc, ...p), 'utf-8').replace(/\r\n/g, '\n');
+const tailwind = fs.readFileSync(path.join(process.cwd(), 'web', 'tailwind.config.js'), 'utf-8');
 
-// 1. SHELL: Topbar breadcrumb and single Dashboard button
-const topbarContent = fs.readFileSync(path.join(webSrc, 'components', 'Topbar.tsx'), 'utf-8').replace(/\r\n/g, '\n');
-assert(
-  topbarContent.includes("if (path.startsWith('/settings')) {\n    pageLabel = 'Settings';"),
-  'Topbar sets pageLabel to Settings for all settings paths yielding "{Workspace name} / Settings"'
-);
+describe('Design tokens', () => {
+  const css = read('index.css');
 
-const sidebarContent = fs.readFileSync(path.join(webSrc, 'components', 'Sidebar.tsx'), 'utf-8');
-assert(
-  sidebarContent.includes('layoutId="active-nav-indicator"') &&
-  sidebarContent.includes('shadow-[0_0_12px_rgba(255,90,54,0.6)]') &&
-  sidebarContent.includes('transition-all duration-150 text-xs font-medium group'),
-  'Sidebar highlights Settings with exact same active pill, transitions, and indicators as other items'
-);
+  it('defines every colour token as an RGB triplet for both themes', () => {
+    for (const t of ['bg', 'surface', 'surface-2', 'line', 'ink', 'muted', 'accent', 'success', 'warning', 'danger']) {
+      const matches = css.match(new RegExp(`--c-${t}:\\s*\\d+ \\d+ \\d+;`, 'g')) || [];
+      expect(matches.length, `--c-${t} in light and dark`).toBeGreaterThanOrEqual(2);
+    }
+  });
 
-const settingsLayoutContent = fs.readFileSync(path.join(webSrc, 'components', 'settings', 'SettingsLayout.tsx'), 'utf-8');
-assert(
-  settingsLayoutContent.includes('← Dashboard') &&
-  settingsLayoutContent.includes('font-mono border border-line'),
-  'SettingsLayout renders single "← Dashboard" button next to page title'
-);
+  it('maps Tailwind colours to tokens with alpha support', () => {
+    expect(tailwind).toContain("rgb(var(--c-${name}) / <alpha-value>)");
+    expect(tailwind).toMatch(/accent:\s*\{\s*DEFAULT: token\('accent'\)/);
+  });
 
-// 2. TYPOGRAPHY: Section labels & Row titles & Active badge
-const settingsSectionContent = fs.readFileSync(path.join(webSrc, 'components', 'settings', 'SettingsSection.tsx'), 'utf-8');
-assert(
-  settingsSectionContent.includes('text-[11px] font-mono font-bold uppercase tracking-[0.08em] text-muted') &&
-  settingsSectionContent.includes('mt-7 first:mt-0') &&
-  settingsSectionContent.includes('mb-2.5'),
-  'SettingsSection typography has 11px uppercase mono tracking-0.08em with 28px above and 8-10px below'
-);
-assert(
-  settingsSectionContent.includes('text-accent') &&
-  settingsSectionContent.includes('isBadgeActive'),
-  'Active badge in SettingsSection uses accent colour'
-);
+  it('keeps hex-style aliases used by inline styles', () => {
+    for (const v of ['--accent:', '--line:', '--text-main:', '--bg-app:', '--surface-2:']) {
+      expect(css).toContain(v);
+    }
+  });
 
-const settingsRowContent = fs.readFileSync(path.join(webSrc, 'components', 'settings', 'SettingsRow.tsx'), 'utf-8');
-assert(
-  settingsRowContent.includes('text-[14.5px]') &&
-  settingsRowContent.includes('font-medium') &&
-  settingsRowContent.includes('text-[12.5px] text-muted'),
-  'SettingsRow title is ~14.5px font-medium and description is ~12.5px muted'
-);
+  it('respects reduced motion and has a visible focus style', () => {
+    expect(css).toContain('prefers-reduced-motion: reduce');
+    expect(css).toMatch(/:focus-visible\s*\{[^}]*outline: 2px solid/);
+  });
+});
 
-// 3. CARDS AND ROWS: Card surface background, 1px border, 12-14px radius, no heavy shadow, 38x38 icon box rounded 10px
-assert(
-  settingsSectionContent.includes('bg-surface rounded-[13px] border border-line divide-y divide-line overflow-visible'),
-  'SettingsSection card container uses surface bg, 1px line border, 13px radius, no heavy shadow, overflow-visible'
-);
-assert(
-  settingsRowContent.includes('py-4 px-[18px]') &&
-  settingsRowContent.includes('gap-3.5') &&
-  settingsRowContent.includes('w-[38px] h-[38px] rounded-[10px] bg-accent-soft'),
-  'SettingsRow uses 16px 18px padding, 14px gap, 38x38 icon box with rounded 10px and accent-soft bg'
-);
+describe('App shell', () => {
+  const shell = read('components', 'AppShell.tsx');
+  const sidebar = read('components', 'Sidebar.tsx');
+  const topbar = read('components', 'Topbar.tsx');
+  const palette = read('components', 'CommandPalette.tsx');
 
-// 4. CONTROLS: Toggle 44-46x26px, 20px knob, coral on, neutral track off
-const toggleContent = fs.readFileSync(path.join(webSrc, 'components', 'settings', 'Toggle.tsx'), 'utf-8');
-assert(
-  toggleContent.includes("w-[45px] h-[26px]") &&
-  toggleContent.includes("w-5 h-5") &&
-  toggleContent.includes("translate-x-[22px]") &&
-  toggleContent.includes("translate-x-[3px]") &&
-  toggleContent.includes("role=\"switch\"") &&
-  toggleContent.includes("aria-checked={checked}"),
-  'Toggle has 45x26px track, 20px knob, role="switch", aria-checked, coral when on and neutral track when off'
-);
+  it('does not re-render on pointer movement', () => {
+    expect(shell).not.toContain('onPointerMove');
+    expect(shell).not.toContain('setMousePos');
+  });
 
-// 5. SUBSCRIPTION CARD: padding 18-20px, icon, title, badges, description on left, buttons on right, wraps under 900px
-const billingContent = fs.readFileSync(path.join(webSrc, 'pages', 'settings', 'BillingSettings.tsx'), 'utf-8');
-assert(
-  billingContent.includes('p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4') &&
-  billingContent.includes('SUBSCRIPTION & PLANS') &&
-  billingContent.includes('w-[38px] h-[38px] rounded-[10px] bg-accent-soft'),
-  'BillingSettings subscription card has 20px padding, icon box 38x38 rounded 10px, and wraps below text under 900px (lg breakpoint)'
-);
+  it('has a skip link and a focusable main landmark', () => {
+    expect(shell).toContain('href="#main"');
+    expect(shell).toContain('id="main"');
+  });
 
-// 6. CURRENCY CARD: repeat(auto-fill, minmax(180px, 1fr)), gap 10px, equal height chips, rounded 10px, filled accent selected state
-const chipGridContent = fs.readFileSync(path.join(webSrc, 'components', 'settings', 'ChipGrid.tsx'), 'utf-8');
-assert(
-  chipGridContent.includes("repeat(auto-fill, minmax(180px, 1fr))") &&
-  chipGridContent.includes("gap-[10px]") &&
-  chipGridContent.includes("rounded-[10px]") &&
-  chipGridContent.includes("h-full min-h-[72px]") &&
-  chipGridContent.includes("border-accent bg-accent text-white") &&
-  chipGridContent.includes("aria-pressed={isSelected}") &&
-  chipGridContent.includes("focus-visible:ring-focus-ring"),
-  'ChipGrid uses repeat(auto-fill, minmax(180px, 1fr)), gap 10px, rounded 10px chips, filled accent selected state with white text and focus ring'
-);
+  it('supports a mobile navigation drawer', () => {
+    expect(sidebar).toContain('mobileOpen');
+    expect(topbar).toContain('aria-controls="app-sidebar"');
+  });
 
-// 7. ABOUT CARD: rows with 12-14px vertical padding, 1px dividers, labels 13px muted, values 13px mono, green only for Connected
-const settingsPageContent = fs.readFileSync(path.join(webSrc, 'pages', 'Settings.tsx'), 'utf-8');
-assert(
-  settingsPageContent.includes('py-3 sm:py-3.5 px-[18px]') &&
-  settingsPageContent.includes('text-[13px] text-muted') &&
-  settingsPageContent.includes('text-[13px] font-mono font-normal text-text') &&
-  settingsPageContent.includes('text-[13px] font-mono font-normal text-emerald-400') &&
-  settingsPageContent.includes('truncate max-w-[260px] sm:max-w-none break-all'),
-  'About card has 12-14px vertical padding, 1px dividers, 13px muted labels, 13px mono values with green only for Connected, and wraps/truncates long email'
-);
+  it('renders Settings with the same nav item renderer as every other item', () => {
+    expect(sidebar).toContain('renderItem(settingsItem)');
+    expect(sidebar).toContain("aria-current={isActive ? 'page' : undefined}");
+  });
 
-// 8. BACKGROUND: AppShell applies same corner gradient and dot-grid to settings as dashboard
-const appShellContent = fs.readFileSync(path.join(webSrc, 'components', 'AppShell.tsx'), 'utf-8');
-assert(
-  appShellContent.includes("(currentModule === 'dashboard' || currentModule === 'settings')"),
-  'AppShell provides the exact same corner gradient, page background, and dot-grid to Settings as Dashboard'
-);
+  it('shows no keyboard-shortcut badges that are not wired up', () => {
+    expect(sidebar).not.toContain('shortcut:');
+    expect(palette).not.toContain('shortcut:');
+  });
 
-console.log('--- All 10 Visual Requirements Verified Successfully! ---');
+  it('lets only the shell own the Cmd/Ctrl+K toggle', () => {
+    expect(shell).toMatch(/e\.key\.toLowerCase\(\) === 'k'/);
+    expect(palette).not.toMatch(/addEventListener\('keydown'/);
+  });
+});
+
+describe('Honest data', () => {
+  it('does not fabricate dashboard figures', () => {
+    const dash = read('pages', 'Dashboard.tsx');
+    expect(dash).not.toContain('Math.random');
+    expect(dash).not.toContain('sampleActivities');
+  });
+
+  it('does not show hard-coded health or velocity percentages', () => {
+    for (const f of [['pages', 'Projects.tsx'], ['pages', 'Tasks.tsx'], ['pages', 'Analytics.tsx'], ['pages', 'Invoices.tsx'], ['pages', 'Payments.tsx']]) {
+      const src = read(...f);
+      expect(src, f.join('/')).not.toMatch(/value: '\d+(\.\d+)?%'/);
+      expect(src, f.join('/')).not.toMatch(/'100% (Synced|Immutable Ledger)'/);
+    }
+  });
+});

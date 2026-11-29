@@ -41,7 +41,7 @@ export default function SettingsNav() {
 
   const renderNavGroup = (title: string, items: NavItem[]) => (
     <div className="space-y-1">
-      <div className="px-3 py-1.5 text-[10px] font-mono font-bold tracking-wider uppercase text-muted">
+      <div className="px-3 py-1.5 text-2xs font-medium text-muted">
         {title}
       </div>
       <div className="space-y-0.5">
@@ -64,7 +64,7 @@ export default function SettingsNav() {
                     <Icon 
                       size={15} 
                       className={`shrink-0 transition-colors ${
-                        isActive ? 'text-accent' : 'text-muted group-hover:text-text'
+ isActive ? 'text-accent' : 'text-muted group-hover:text-text'
                       }`} 
                     />
                     <span className="truncate">{item.name}</span>
@@ -73,7 +73,7 @@ export default function SettingsNav() {
                   {item.adminOnly && !canEditWorkspace && (
                     <span 
                       title="Admin-only setting (Read-only for members)" 
-                      className="flex items-center text-[10px] font-mono text-muted/70 group-hover:text-muted"
+                      className="flex items-center text-2xs tabular-nums text-faint group-hover:text-muted"
                     >
                       <Lock size={11} />
                     </span>
@@ -107,7 +107,7 @@ export default function SettingsNav() {
               className={({ isActive }) => `
                 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors
                 ${isActive 
-                  ? 'bg-accent text-white font-semibold shadow-xs' 
+                  ? 'bg-accent text-accent-fg font-semibold shadow-xs' 
                   : 'bg-surface-2 text-muted hover:text-text border border-line'}
               `}
             >

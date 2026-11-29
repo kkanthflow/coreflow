@@ -148,7 +148,7 @@ export function TemplateThumbnailPreview({
           </div>
           <div className="grid grid-cols-2 gap-1">
             <div className="h-2.5 rounded-xs" style={{ backgroundColor: textMuted }} />
-            <div className="h-2.5 rounded-xs border border-amber-500/40 bg-amber-500/10" />
+            <div className="h-2.5 rounded-xs border border-warning/40 bg-warning/10" />
           </div>
           <div className="space-y-1">
             <div className="h-1 rounded-xs w-full" style={{ backgroundColor: textMuted }} />
@@ -248,7 +248,7 @@ export function TemplateThumbnailPreview({
 
       {/* ── 10. OBSIDIAN DARK TEMPLATE ── */}
       {templateId === 'obsidian_dark' && (
-        <div className="w-full h-full p-2 flex flex-col justify-between bg-[#0B0C10]">
+        <div className="w-full h-full p-2 flex flex-col justify-between bg-bg">
           <div className="flex justify-between items-center pb-1 border-b border-zinc-800">
             <div className="flex items-center gap-1">
               <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: accentColor }} />

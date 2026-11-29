@@ -63,7 +63,7 @@ export function CaptchaSlider({ onVerify }: CaptchaSliderProps) {
 
   return (
     <div className="p-4 rounded-3xl bg-hover border border-divider mb-5">
-      <h3 className="text-base font-bold mb-1 text-center text-main">Security Verification</h3>
+      <h3 className="text-base font-semibold mb-1 text-center text-main">Security Verification</h3>
       <p className="text-xs mb-4 text-center text-main/60">
         Drag the slider to the right to complete verification
       </p>
@@ -71,15 +71,15 @@ export function CaptchaSlider({ onVerify }: CaptchaSliderProps) {
       <div 
         ref={containerRef}
         className={`h-[54px] rounded-full border p-0.5 flex flex-row items-center relative overflow-hidden transition-colors ${
-          isVerified 
-            ? 'bg-emerald-500/15 border-emerald-500' 
-            : 'bg-white/5 border-divider'
+ isVerified 
+            ? 'bg-success/15 border-success' 
+            : 'bg-ink/5 border-divider'
         }`}
       >
         {/* Background fill */}
         {isVerified && (
           <div 
-            className="absolute left-0 top-0 bottom-0 bg-emerald-500/15 rounded-full"
+            className="absolute left-0 top-0 bottom-0 bg-success/15 rounded-full"
             style={{ width: `${dragOffset + buttonWidth}px` }}
           />
         )}
@@ -88,7 +88,7 @@ export function CaptchaSlider({ onVerify }: CaptchaSliderProps) {
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <span 
             className={`text-sm font-semibold transition-colors ${
-              isVerified ? 'text-emerald-500' : 'text-main/60'
+ isVerified ? 'text-success' : 'text-main/60'
             }`}
           >
             {isVerified ? "Verification Successful" : "Slide to Verify"}
@@ -100,14 +100,14 @@ export function CaptchaSlider({ onVerify }: CaptchaSliderProps) {
           onMouseDown={() => !isVerified && setIsDragging(true)}
           onTouchStart={() => !isVerified && setIsDragging(true)}
           className={`w-[48px] h-[48px] rounded-full flex items-center justify-center shadow-md cursor-grab active:cursor-grabbing z-10 transition-colors ${
-            isVerified ? 'bg-emerald-500' : 'bg-primary hover:bg-primary'
+ isVerified ? 'bg-success' : 'bg-accent hover:bg-accent-hover'
           }`}
           style={{ transform: `translateX(${dragOffset}px)`, transition: isDragging ? 'none' : 'transform 0.3s ease' }}
         >
           {isVerified ? (
-            <Check className="text-main" size={22} strokeWidth={3} />
+            <Check className="text-surface" size={22} strokeWidth={3} />
           ) : (
-            <ChevronRight className="text-main" size={22} strokeWidth={3} />
+            <ChevronRight className="text-accent-fg" size={22} strokeWidth={3} />
           )}
         </div>
       </div>

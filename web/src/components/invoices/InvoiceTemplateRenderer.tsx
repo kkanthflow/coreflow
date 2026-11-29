@@ -2,6 +2,7 @@ import { forwardRef } from 'react';
 import type { StudioDesignProperties, StudioLineItem } from '../../types/invoiceStudio';
 import { formatCurrency } from '../../lib/currency';
 import { getPlaceOfSupplyDisplay, numberToWords } from './gstStateCodes';
+import { fmtDate } from '../../lib/dates';
 
 export interface InvoiceTemplateRendererProps {
   properties: StudioDesignProperties;
@@ -53,12 +54,12 @@ export const InvoiceTemplateRenderer = forwardRef<HTMLDivElement, InvoiceTemplat
     const accent = properties.accentColor || '#FF6B4A';
     const fontClass =
       properties.fontFamily === 'mono'
-        ? 'font-mono'
+        ? 'font-code'
         : properties.fontFamily === 'serif'
         ? 'font-serif'
         : 'font-sans';
 
-    const bgClass = isDark ? 'bg-[#090A0F] text-zinc-100' : 'bg-white text-zinc-900';
+    const bgClass = `invoice-paper ${isDark ? 'invoice-paper-dark' : ''} bg-surface text-main`;
     const subtextClass = isDark ? 'text-zinc-400' : 'text-zinc-600';
     const borderClass = isDark ? 'border-zinc-800' : 'border-zinc-200';
     const tableHeaderBg = isDark ? 'bg-zinc-900/80' : 'bg-zinc-50';
@@ -145,7 +146,7 @@ export const InvoiceTemplateRenderer = forwardRef<HTMLDivElement, InvoiceTemplat
 
                 {properties.showBankDetails && hasAnyBankData && (
                   <div className="pt-4 border-t border-white/20 text-xs font-mono space-y-1">
-                    <span className="text-[10px] uppercase font-bold tracking-wider text-white/70 block">
+                    <span className="text-2xs font-medium text-white/70 block">
                       Bank Settlement
                     </span>
                     {hasBank && <div><span className="text-white/70">Bank: </span>{properties.bankName}</div>}
@@ -156,7 +157,7 @@ export const InvoiceTemplateRenderer = forwardRef<HTMLDivElement, InvoiceTemplat
                 )}
               </div>
 
-              <div className="pt-6 border-t border-white/20 text-[11px] text-white/70">
+              <div className="pt-6 border-t border-white/20 text-2xs text-white/70">
                 Contact: skavelontechnologies@gmail.com
               </div>
             </div>
@@ -177,7 +178,7 @@ export const InvoiceTemplateRenderer = forwardRef<HTMLDivElement, InvoiceTemplat
                       />
                     ) : null}
                     <div>
-                      <h1 className="text-2xl font-black tracking-tight">{seller.name || 'Skavelon Technologies'}</h1>
+                      <h1 className="text-2xl font-bold tracking-tight">{seller.name || 'Skavelon Technologies'}</h1>
                       <p className="text-xs text-white/80 mt-1">{seller.address || 'No. 9, Kamaraj St, Kosapalayam, Puducherry – 13'}</p>
                       {seller.gstNumber && (
                         <p className="text-xs font-mono font-bold mt-1 text-white/90">GSTIN: {seller.gstNumber}</p>
@@ -185,10 +186,10 @@ export const InvoiceTemplateRenderer = forwardRef<HTMLDivElement, InvoiceTemplat
                     </div>
                   </div>
                   <div className="text-right font-mono shrink-0">
-                    <span className="text-xs tracking-widest uppercase bg-white/20 px-2.5 py-1 rounded text-white font-bold block mb-1">
+                    <span className="text-xs tracking-wide uppercase bg-white/20 px-2.5 py-1 rounded text-white font-medium block mb-1">
                       {docBadgeTitle}
                     </span>
-                    <span className="text-base font-extrabold">{invoiceNumber}</span>
+                    <span className="text-base font-bold">{invoiceNumber}</span>
                   </div>
                 </div>
               </div>
@@ -204,7 +205,7 @@ export const InvoiceTemplateRenderer = forwardRef<HTMLDivElement, InvoiceTemplat
                     />
                   </div>
                 ) : null}
-                <span className="text-xs font-mono tracking-widest uppercase font-bold text-muted block mb-1">
+                <span className="text-xs font-medium text-muted block mb-1">
                   FORM GST INV-1 // TAX INVOICE
                 </span>
                 <h1 className="text-2xl font-bold tracking-tight">{seller.name || 'Skavelon Technologies'}</h1>
@@ -243,7 +244,7 @@ export const InvoiceTemplateRenderer = forwardRef<HTMLDivElement, InvoiceTemplat
 
                 <div className="mt-4 sm:mt-0 text-left sm:text-right shrink-0">
                   <span
-                    className="text-xs font-mono uppercase tracking-widest font-bold px-2.5 py-1 rounded"
+                    className="text-xs uppercase tracking-wide font-medium px-2.5 py-1 rounded"
                     style={{
                       backgroundColor: `${accent}20`,
                       color: accent,
@@ -257,7 +258,7 @@ export const InvoiceTemplateRenderer = forwardRef<HTMLDivElement, InvoiceTemplat
             ) : (
               /* For sidebar layout, title bar at top of right column */
               <div className="flex justify-between items-center pb-4 border-b border-zinc-200 dark:border-zinc-800">
-                <span className="text-xs font-mono uppercase tracking-widest font-bold px-2.5 py-1 rounded" style={{ backgroundColor: `${accent}20`, color: accent }}>
+                <span className="text-xs uppercase tracking-wide font-medium px-2.5 py-1 rounded" style={{ backgroundColor: `${accent}20`, color: accent }}>
                   {docBadgeTitle}
                 </span>
                 <span className="text-base font-bold font-mono">{invoiceNumber}</span>
@@ -268,7 +269,7 @@ export const InvoiceTemplateRenderer = forwardRef<HTMLDivElement, InvoiceTemplat
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs">
               {/* Billed To - Real Case, NO UPPERCASE TRANSFORM */}
               <div className={`p-4 rounded-lg border ${borderClass} ${tableHeaderBg} space-y-1.5`}>
-                <span className="text-xs font-mono uppercase font-bold tracking-wider text-muted block mb-1">
+                <span className="text-xs font-medium text-muted block mb-1">
                   BILLED TO
                 </span>
                 <div className="font-bold text-sm">
@@ -292,11 +293,11 @@ export const InvoiceTemplateRenderer = forwardRef<HTMLDivElement, InvoiceTemplat
               <div className={`p-4 rounded-lg border ${borderClass} ${tableHeaderBg} flex flex-col justify-between font-mono text-xs space-y-2`}>
                 <div className="flex justify-between items-center">
                   <span className={`text-xs font-medium text-muted`}>Issue Date:</span>
-                  <span className="font-semibold text-xs">{new Date(issueDate).toLocaleDateString()}</span>
+                  <span className="font-semibold text-xs">{fmtDate(issueDate)}</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className={`text-xs font-medium text-muted`}>{dateDueLabel}</span>
-                  <span className="font-semibold text-xs">{new Date(dueDate).toLocaleDateString()}</span>
+                  <span className="font-semibold text-xs">{fmtDate(dueDate)}</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className={`text-xs font-medium text-muted`}>Currency:</span>
@@ -312,7 +313,7 @@ export const InvoiceTemplateRenderer = forwardRef<HTMLDivElement, InvoiceTemplat
 
             {/* ── LINE ITEMS TABLE ── */}
             <div className={`border rounded-lg overflow-hidden ${borderClass}`}>
-              <div className={`grid grid-cols-12 gap-2 px-4 py-2.5 text-xs font-mono uppercase font-bold tracking-wider border-b ${tableHeaderBg} ${borderClass}`}>
+              <div className={`grid grid-cols-12 gap-2 px-4 py-2.5 text-xs font-medium border-b ${tableHeaderBg} ${borderClass}`}>
                 <div className={isGstInvoice ? 'col-span-5' : 'col-span-6'}>
                   DELIVERABLE / DESCRIPTION
                 </div>
@@ -332,7 +333,7 @@ export const InvoiceTemplateRenderer = forwardRef<HTMLDivElement, InvoiceTemplat
                       <div className={isGstInvoice ? 'col-span-5 font-sans' : 'col-span-6 font-sans'}>
                         <div className="font-medium text-xs">{it.description || 'Deliverable Item'}</div>
                         {!isGstInvoice && it.hsn_code && (
-                          <span className="text-[11px] font-mono text-muted block">HSN/SAC: {it.hsn_code}</span>
+                          <span className="text-2xs font-mono text-muted block">HSN/SAC: {it.hsn_code}</span>
                         )}
                       </div>
                       {isGstInvoice && (
@@ -362,13 +363,13 @@ export const InvoiceTemplateRenderer = forwardRef<HTMLDivElement, InvoiceTemplat
                 {/* Bank remittance: Render only real entered values. If empty, hide lines */}
                 {properties.showBankDetails && !isSidebar && hasAnyBankData && (
                   <div className={`p-3.5 rounded-lg border ${borderClass} ${tableHeaderBg} space-y-1 font-mono text-xs`}>
-                    <span className="text-xs uppercase font-bold tracking-wider text-muted block mb-1.5">
+                    <span className="text-xs font-medium text-muted block mb-1.5">
                       SETTLEMENT & REMITTANCE
                     </span>
                     {hasBank && <div><span className="text-muted">Bank Name: </span><span className="font-semibold">{properties.bankName}</span></div>}
                     {hasAccount && <div><span className="text-muted">Account No: </span><span className="font-semibold">{properties.accountNumber}</span></div>}
                     {hasIfsc && <div><span className="text-muted">IFSC Code: </span><span className="font-semibold">{properties.ifscCode}</span></div>}
-                    {hasUpi && <div><span className="text-muted">UPI ID: </span><span className="font-semibold text-emerald-500">{properties.upiId}</span></div>}
+                    {hasUpi && <div><span className="text-muted">UPI ID: </span><span className="font-semibold text-success">{properties.upiId}</span></div>}
                   </div>
                 )}
 
@@ -376,7 +377,7 @@ export const InvoiceTemplateRenderer = forwardRef<HTMLDivElement, InvoiceTemplat
                   <div className="text-xs text-muted space-y-1">
                     <p className="font-semibold text-zinc-300">Notes & Terms:</p>
                     <p>{properties.customNotes || 'Thank you for your business. Remit funds to designated account.'}</p>
-                    <p className="font-mono text-[11px] text-muted">Terms: {properties.paymentTerms || 'Net 15 Days'}</p>
+                    <p className="font-mono text-2xs text-muted">Terms: {properties.paymentTerms || 'Net 15 Days'}</p>
                   </div>
                 )}
               </div>
@@ -389,7 +390,7 @@ export const InvoiceTemplateRenderer = forwardRef<HTMLDivElement, InvoiceTemplat
                 </div>
 
                 {totalDiscount > 0 && (
-                  <div className="flex justify-between text-emerald-500 text-xs">
+                  <div className="flex justify-between text-success text-xs">
                     <span>Discount:</span>
                     <span>-{formatCurrency(totalDiscount, currency)}</span>
                   </div>
@@ -422,7 +423,7 @@ export const InvoiceTemplateRenderer = forwardRef<HTMLDivElement, InvoiceTemplat
                 </div>
 
                 {isGstInvoice && (
-                  <div className="pt-2 text-[11px] text-muted italic font-sans leading-tight border-t border-divider/40">
+                  <div className="pt-2 text-2xs text-muted italic font-sans leading-tight border-t border-divider/40">
                     <strong>In Words:</strong> {numberToWords(totalAmount, currency)}
                   </div>
                 )}
@@ -439,7 +440,7 @@ export const InvoiceTemplateRenderer = forwardRef<HTMLDivElement, InvoiceTemplat
           {properties.showSignatureBlock && (
             <div className="text-right">
               <div className="w-40 border-b border-zinc-400 mb-1.5" />
-              <span className="uppercase font-mono tracking-wider font-semibold text-xs">Authorized Signatory</span>
+              <span className=" font-semibold text-xs">Authorized Signatory</span>
             </div>
           )}
         </div>

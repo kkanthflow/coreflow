@@ -223,7 +223,7 @@ export default function OrganizationSettings() {
       {/* ── Primary Currency Selection (ChipGrid) ── */}
       <SettingsSection
         label="ORGANIZATION CURRENCY"
-        description="Governs money amounts across all invoices, dashboard telemetry, projects, and outstanding revenue. Razorpay checkout remain in standard INR."
+        description="Used for amounts on invoices, the dashboard, projects and outstanding revenue. Razorpay checkout remain in standard INR."
         badge={`Active: ${getCurrencyDetails(activeCurrency).name}`}
       >
         <div className="p-4">
@@ -237,7 +237,7 @@ export default function OrganizationSettings() {
             ariaLabel="Select workspace currency"
           />
 
-          <div className="mt-3.5 pt-3 border-t border-line flex items-center gap-2 text-[11px] text-muted">
+          <div className="mt-3.5 pt-3 border-t border-line flex items-center gap-2 text-2xs text-muted">
             <CheckCircle2 size={13} className="text-accent shrink-0" />
             <span>
               Real-time reactive formatting: Money amounts throughout dashboard and invoices adapt automatically without manual reload.
@@ -258,18 +258,18 @@ export default function OrganizationSettings() {
           description="Rendered at the top of generated invoices and workspace headers."
         >
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-surface-2 border border-line flex items-center justify-center font-bold text-text overflow-hidden shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-surface-2 border border-line flex items-center justify-center font-semibold text-text overflow-hidden shrink-0">
               {logoUrl ? (
                 <img src={logoUrl} alt="Logo" className="w-full h-full object-contain p-1" />
               ) : (
-                <span className="text-xs font-mono font-bold">
+                <span className="text-xs tabular-nums font-semibold">
                   {(name || 'A').charAt(0).toUpperCase()}
                 </span>
               )}
             </div>
 
             {canEditWorkspace && (
-              <label className="px-3 py-1.5 rounded bg-surface hover:bg-surface-2 text-muted hover:text-text text-[11px] font-mono border border-line flex items-center gap-1.5 transition-colors cursor-pointer">
+              <label className="px-3 py-1.5 rounded bg-surface hover:bg-surface-2 text-muted hover:text-text text-2xs tabular-nums border border-line flex items-center gap-1.5 transition-colors cursor-pointer">
                 <Upload size={12} />
                 <span>{uploadingLogo ? 'Uploading...' : 'Upload'}</span>
                 <input
@@ -337,7 +337,7 @@ export default function OrganizationSettings() {
               handleFieldChange('workspaceGst', e.target.value);
             }}
             placeholder="e.g. 29AAAAA0000A1Z5"
-            className="w-full sm:w-72 px-3.5 py-1.5 rounded-xl bg-surface-2 border border-line text-xs sm:text-sm text-text placeholder-muted focus:outline-none focus:border-accent font-mono disabled:opacity-50"
+            className="w-full sm:w-72 px-3.5 py-1.5 rounded-xl bg-surface-2 border border-line text-xs sm:text-sm text-text placeholder-muted focus:outline-none focus:border-accent tabular-nums disabled:opacity-50"
           />
         </SettingsRow>
       </SettingsSection>
@@ -409,7 +409,7 @@ export default function OrganizationSettings() {
             type="button"
             onClick={handleDiscard}
             disabled={saving}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface hover:bg-surface-2 text-muted hover:text-text text-[11px] font-mono border border-line transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface hover:bg-surface-2 text-muted hover:text-text text-2xs tabular-nums border border-line transition-colors cursor-pointer"
           >
             Discard
           </button>
@@ -417,9 +417,9 @@ export default function OrganizationSettings() {
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-accent hover:bg-accent/90 text-white text-[11px] font-semibold transition-colors cursor-pointer"
+            className="btn btn-primary btn-sm"
           >
-            {saving ? 'Saving...' : 'Save Changes'}
+            {saving ? 'Saving...' : 'Save changes'}
           </button>
         </div>
       )}

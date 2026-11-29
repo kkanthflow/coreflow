@@ -63,7 +63,7 @@ export default function SegmentedControl<T extends string = string>({
       role="radiogroup"
       aria-label={ariaLabel}
       className={`
-        inline-flex items-center p-1 rounded-xl bg-surface-2 border border-line select-none transition-colors
+ inline-flex items-center p-1 rounded-xl bg-surface-2 border border-line select-none transition-colors
         ${disabled ? 'opacity-50 pointer-events-none' : ''}
         ${className}
       `}
@@ -83,9 +83,9 @@ export default function SegmentedControl<T extends string = string>({
             onClick={() => onChange(option.value)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
             className={`
-              relative flex items-center justify-center gap-1.5 font-medium rounded-lg transition-colors cursor-pointer
+ relative flex items-center justify-center gap-1.5 font-medium rounded-lg transition-colors cursor-pointer
               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring z-10
-              ${isSm ? 'px-2.5 py-1 text-[11px]' : 'px-3 py-1.5 text-xs'}
+              ${isSm ? 'px-2.5 py-1 text-2xs' : 'px-3 py-1.5 text-xs'}
               ${isSelected ? 'text-text font-semibold' : 'text-muted hover:text-text'}
               ${option.disabled ? 'opacity-40 cursor-not-allowed' : ''}
             `}

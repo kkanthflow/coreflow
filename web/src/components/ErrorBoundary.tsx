@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { AlertTriangle, RefreshCw, Home, Trash2, Sparkles } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import AuvrynLogo from './AuvrynLogo';
 
 interface Props {
@@ -88,70 +88,44 @@ export default class ErrorBoundary extends Component<Props, State> {
       const isChunk = this.state.isChunkLoadError || ErrorBoundary.isChunkError(this.state.error);
 
       return (
-        <div className="min-h-screen bg-[#07070B] text-white flex flex-col items-center justify-center p-6 font-sans select-none">
-          <div className="w-full max-w-md bg-[#0C0D12] border border-[#1e1e2e] rounded-2xl p-8 shadow-2xl text-center relative overflow-hidden">
-            {/* Ambient accent glow */}
-            <div className="absolute -top-24 -left-24 w-48 h-48 bg-[#FF6B4A]/10 rounded-full blur-3xl pointer-events-none" />
-            
-            <div className="flex items-center justify-center mb-6">
-              <div className="w-14 h-14 rounded-2xl bg-[#FF6B4A]/10 border border-[#FF6B4A]/30 flex items-center justify-center text-[#FF6B4A]">
-                <AuvrynLogo size={28} />
-              </div>
-            </div>
-
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#181824] border border-[#2a2a3e] text-[11px] font-mono text-[#FF6B4A] mb-3">
-              {isChunk ? <Sparkles size={12} /> : <AlertTriangle size={12} />}
-              <span>{isChunk ? 'New Version Available' : 'Application Recovery Mode'}</span>
-            </div>
-
-            <h1 className="text-xl font-bold tracking-tight text-white mb-2">
-              {isChunk ? 'Update Ready' : (this.props.fallbackTitle || 'Workspace Encountered an Error')}
+        <div className="min-h-screen bg-bg text-main flex items-center justify-center p-6">
+          <div className="w-full max-w-md">
+            <AuvrynLogo size={24} />
+            <h1 className="mt-6 text-xl sm:text-2xl font-semibold tracking-tight">
+              {isChunk ? 'A new version is available' : (this.props.fallbackTitle || 'Something went wrong')}
             </h1>
-            
-            <p className="text-sm text-gray-400 mb-6 leading-relaxed">
+            <p className="mt-2 text-sm text-muted leading-relaxed">
               {isChunk
-                ? 'A new version of AUVRYN has been deployed. Please refresh to load the latest workspace components.'
-                : 'AUVRYN caught an unexpected runtime exception. You can reload the page or return to the landing overview.'}
+                ? 'Auvryn was updated while this tab was open. Reload to continue with the latest version.'
+                : 'This page hit an unexpected error. Your data is safe — reloading usually fixes it. If it keeps happening, go back to the home page.'}
             </p>
 
-            {this.state.error && !isChunk && (
-              <div className="mb-6 text-left">
-                <details className="text-xs text-gray-500 bg-[#07070B] p-3 rounded-lg border border-[#181824] cursor-pointer">
-                  <summary className="font-mono text-gray-400 hover:text-gray-300">
-                    Diagnostics: {this.state.error.message || 'Unknown error'}
-                  </summary>
-                  <pre className="mt-2 text-[10px] text-red-400/80 overflow-x-auto whitespace-pre-wrap font-mono">
-                    {this.state.error.stack || String(this.state.error)}
-                  </pre>
-                </details>
-              </div>
-            )}
-
-            <div className="flex flex-col gap-2.5">
-              <button
-                onClick={this.handleReload}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#FF6B4A] hover:bg-[#FF552B] text-white font-medium text-xs transition-colors flex items-center justify-center gap-2 shadow-[0_0_16px_rgba(255,107,74,0.3)] cursor-pointer"
-              >
-                <RefreshCw size={14} />
-                <span>{isChunk ? 'Refresh Application Now' : 'Reload Page'}</span>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <button type="button" onClick={this.handleReload} className="btn btn-primary">
+                <RefreshCw size={14} aria-hidden />
+                Reload page
               </button>
-
-              <button
-                onClick={this.handleResetHome}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#14141E] hover:bg-[#1c1c2a] border border-[#26263a] text-gray-300 hover:text-white font-medium text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Home size={14} />
-                <span>Return to Home</span>
-              </button>
-
-              <button
-                onClick={this.handleClearCacheAndReload}
-                className="w-full py-2 px-4 rounded-xl hover:bg-red-500/10 text-gray-500 hover:text-red-400 font-mono text-[11px] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <Trash2 size={12} />
-                <span>Clear session cache & restart</span>
+              <button type="button" onClick={this.handleResetHome} className="btn btn-secondary">
+                Go to home
               </button>
             </div>
+
+            {this.state.error && !isChunk && (
+              <details className="mt-8 text-xs text-muted border-t border-line pt-4">
+                <summary className="cursor-pointer hover:text-main">Technical details</summary>
+                <p className="mt-2 font-mono text-main break-words">{this.state.error.message || 'Unknown error'}</p>
+                <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap font-mono text-2xs text-muted">
+                  {this.state.error.stack || String(this.state.error)}
+                </pre>
+                <button
+                  type="button"
+                  onClick={this.handleClearCacheAndReload}
+                  className="mt-3 text-xs text-muted underline underline-offset-2 hover:text-danger"
+                >
+                  Still broken? Clear local data and sign out
+                </button>
+              </details>
+            )}
           </div>
         </div>
       );

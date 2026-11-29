@@ -17,6 +17,7 @@ import {
   PageHeader, MetricStrip, StatusSignal, type MetricItem
 } from '../components/ui/ObsidianPrimitives';
 import { toast } from '../components/ui/Toast';
+import { fmtDate } from '../lib/dates';
 
 export default function ProjectDetails() {
   const { id } = useParams();
@@ -218,7 +219,7 @@ export default function ProjectDetails() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="w-8 h-8 border-2 border-[#FF6B4A] border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -226,12 +227,12 @@ export default function ProjectDetails() {
   if (!project) {
     return (
       <div className="text-center py-24 font-sans select-none space-y-4">
-        <p className="text-muted text-sm font-semibold">Access Denied or Project Not Found</p>
-        <p className="text-zinc-600 text-xs max-w-md mx-auto">
-          You do not have authorization to view this project initiative, or it does not exist.
+        <h1 className="text-base font-semibold text-main">Project not available</h1>
+        <p className="text-muted text-sm max-w-md mx-auto">
+          It may have been deleted, or you don’t have access to it. Ask a project owner to add you if you need it.
         </p>
-        <button onClick={() => navigate('/projects')} className="px-4 py-2 bg-[#FF6B4A] text-main rounded text-xs font-semibold hover:bg-[#FF552B] transition-colors">
-          Return to Projects
+        <button onClick={() => navigate('/projects')} className="btn btn-primary">
+          Back to projects
         </button>
       </div>
     );
@@ -239,7 +240,7 @@ export default function ProjectDetails() {
 
   const doneCount = tasks.filter(t => t.status === 'done').length;
   const progress = tasks.length > 0 ? Math.round((doneCount / tasks.length) * 100) : 0;
-  const coverColor = project.cover_color || '#FF6B4A';
+  const coverColor = project.cover_color || 'rgb(var(--c-accent))';
 
   const metrics: MetricItem[] = [
     { label: 'COMPLETION', value: `${progress}%`, isOrange: progress > 0 },
@@ -247,7 +248,7 @@ export default function ProjectDetails() {
     { label: 'STAGE STATUS', value: project.status?.toUpperCase() || 'ACTIVE' },
     { label: 'LEAD', value: project.owner?.full_name?.split(' ')[0] || 'Lead' },
     { label: 'DEPARTMENT', value: project.department?.name || 'Workspace' },
-    { label: 'DEADLINE', value: project.due_date ? new Date(project.due_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Open' },
+    { label: 'DEADLINE', value: project.due_date ? fmtDate(project.due_date, undefined, { month: 'short', day: 'numeric' }) : 'Open' },
   ];
 
   return (
@@ -260,65 +261,65 @@ export default function ProjectDetails() {
           { label: 'Projects', href: '/projects' },
           { label: project.title }
         ]}
-        description={project.description || 'Project initiative and task deliverables queue.'}
+        description={project.description || 'No description yet.'}
         actions={
           <div className="flex items-center gap-2">
             <button
               onClick={() => setIsEditing(!isEditing)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
-                isEditing
-                  ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
+ isEditing
+                  ? 'bg-warning/20 border-warning/40 text-warning'
                   : 'bg-hover hover:bg-hover text-muted hover:text-main border-divider'
               }`}
             >
               {isEditing ? <X size={13} /> : <Edit3 size={13} />}
-              <span>{isEditing ? 'Cancel Edit' : 'Edit Project'}</span>
+              <span>{isEditing ? 'Cancel editing' : 'Edit project'}</span>
             </button>
             <button
               onClick={() => { setWhyInitialType('delivery'); setIsWhyOpen(true); }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FF6B4A]/10 hover:bg-[#FF6B4A]/20 text-[#FF6B4A] border border-[#FF6B4A]/30 text-xs font-bold transition-colors shadow-sm"
+              className="btn btn-secondary btn-sm"
             >
               <HelpCircle size={13} />
-              <span>WHY?</span>
+              <span>Why did this change?</span>
             </button>
             <button
               onClick={() => setIsDnaOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-hover hover:bg-hover text-muted hover:text-main border border-divider text-xs font-semibold transition-colors"
+              className="btn btn-secondary btn-sm"
             >
-              <Layers size={13} className="text-emerald-400" />
-              <span>Project DNA</span>
+              <Layers size={13} />
+              <span>Event history</span>
             </button>
             <button
               onClick={() => setIsProofOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-hover hover:bg-hover text-muted hover:text-main border border-divider text-xs font-semibold transition-colors"
+              className="btn btn-secondary btn-sm"
             >
-              <ShieldCheck size={13} className="text-emerald-400" />
-              <span>Proof</span>
+              <ShieldCheck size={13} />
+              <span>Receipts</span>
             </button>
             <button
               onClick={() => setIsCROpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-hover hover:bg-hover text-muted hover:text-main border border-divider text-xs font-semibold transition-colors"
+              className="btn btn-secondary btn-sm"
             >
-              <GitBranch size={13} className="text-[#FF6B4A]" />
-              <span>Change Request</span>
+              <GitBranch size={13} />
+              <span>Change request</span>
             </button>
             <button
               onClick={() => setIsInviteOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FF6B4A] hover:bg-[#FF5530] text-main text-xs font-bold transition-colors shadow-sm"
+              className="btn btn-primary btn-sm"
             >
               <UserPlus size={13} />
-              <span>Invite Client</span>
+              <span>Invite client</span>
             </button>
             <button
               onClick={() => navigate('/projects')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-hover hover:bg-hover text-muted hover:text-main border border-divider text-xs transition-colors"
+              className="btn btn-ghost btn-sm"
             >
               <ArrowLeft size={13} />
               <span>Projects</span>
             </button>
             <button
               onClick={() => setIsDeleteModalOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold border border-red-500/20 transition-colors"
+              className="btn btn-ghost btn-sm text-danger"
             >
               <Trash2 size={13} />
               <span>Delete</span>
@@ -333,30 +334,30 @@ export default function ProjectDetails() {
       {/* ── Internal Provider & Client Reporting Banner ── */}
       <div className="p-4 rounded-xl bg-card-bg border border-divider flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-white/[0.04] border border-divider flex items-center justify-center text-muted">
+          <div className="w-10 h-10 rounded-lg bg-ink/[0.04] border border-divider flex items-center justify-center text-muted">
             {project.organization?.name ? (
-              <Building size={18} className="text-blue-400" />
+              <Building size={18} className="text-info" />
             ) : (
-              <User size={18} className="text-emerald-400" />
+              <User size={18} className="text-success" />
             )}
           </div>
           <div>
-            <span className="text-[10px] font-mono text-muted uppercase tracking-wider block">
+            <span className="text-2xs text-muted block">
               {project.organization?.name ? 'ORGANIZATION REPORTING TO CLIENT' : 'INDEPENDENT FREELANCER REPORTING TO CLIENT'}
             </span>
-            <span className="text-sm font-bold text-main mt-0.5 block">
+            <span className="text-sm font-semibold text-main mt-0.5 block">
               {project.organization?.name || project.owner?.full_name || 'Project Lead'}
             </span>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-mono px-2.5 py-1 rounded bg-white/[0.03] text-muted border border-divider">
-            Mode: <strong className="text-zinc-200">{project.organization?.name ? 'Organization' : 'Freelancer'}</strong>
+          <span className="text-2xs tabular-nums px-2.5 py-1 rounded bg-ink/[0.03] text-muted border border-divider">
+            Mode: <strong className="text-main">{project.organization?.name ? 'Organization' : 'Freelancer'}</strong>
           </span>
           <button
             onClick={() => navigate(`/projects/${project.id}/client-room`)}
-            className="text-[11px] font-mono px-3 py-1 rounded bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/20 font-bold transition-colors cursor-pointer"
+            className="text-2xs tabular-nums px-3 py-1 rounded bg-info/10 hover:bg-info/20 text-info border border-info/20 font-semibold transition-colors cursor-pointer"
           >
             Preview Client Project Room →
           </button>
@@ -373,18 +374,18 @@ export default function ProjectDetails() {
                 style={{
                   backgroundColor: project.department.color ? `${project.department.color}15` : undefined,
                   borderColor: project.department.color ? `${project.department.color}35` : undefined,
-                  color: project.department.color || '#FF6B4A',
+                  color: project.department.color || 'rgb(var(--c-accent))',
                 }}
               >
-                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: project.department.color || '#FF6B4A' }} />
+                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: project.department.color || 'rgb(var(--c-accent))' }} />
                 {project.department.name}
               </span>
-              <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-surface border border-divider text-muted">
+              <span className="text-2xs px-2 py-0.5 rounded bg-surface border border-divider text-muted">
                 Type: <strong className="text-main">{(project.project_type || 'standard').replace(/_/g, ' ')}</strong>
               </span>
             </div>
-            <span className="text-[11px] font-mono text-muted">
-              Current Stage: <strong className="text-accent uppercase">{(project.workflow_stage || project.status || 'planning').replace(/_/g, ' ')}</strong>
+            <span className="text-2xs tabular-nums text-muted">
+              Current Stage: <strong className="text-accent">{(project.workflow_stage || project.status || 'planning').replace(/_/g, ' ')}</strong>
             </span>
           </div>
 
@@ -412,19 +413,19 @@ export default function ProjectDetails() {
                       key={st.key}
                       onClick={() => handleWorkflowStageChange(st.key)}
                       className={`p-2 rounded-lg border text-left transition-all cursor-pointer ${
-                        isActive
+ isActive
                           ? 'border-accent bg-accent/15 text-main ring-1 ring-accent/40 shadow-xs'
                           : isPast
-                          ? 'border-emerald-500/30 bg-emerald-500/5 text-muted hover:text-main'
+                          ? 'border-success/30 bg-success/5 text-muted hover:text-main'
                           : 'border-divider bg-surface/60 hover:bg-hover text-muted hover:text-main'
                       }`}
                     >
-                      <div className="flex items-center justify-between text-[10px] font-mono text-muted mb-0.5">
+                      <div className="flex items-center justify-between text-2xs tabular-nums text-muted mb-0.5">
                         <span>STAGE 0{idx + 1}</span>
                         {isActive ? (
                           <span className="w-1.5 h-1.5 rounded-full bg-accent animate-ping" />
                         ) : isPast ? (
-                          <span className="text-emerald-400">✓</span>
+                          <span className="text-success">✓</span>
                         ) : null}
                       </div>
                       <div className={`text-xs font-semibold truncate ${isActive ? 'text-accent' : ''}`}>
@@ -441,8 +442,8 @@ export default function ProjectDetails() {
           {project.department_metadata && Object.keys(project.department_metadata).length > 0 && (
             <div className="pt-2 border-t border-divider flex flex-wrap gap-3">
               {Object.entries(project.department_metadata).map(([k, v]) => (
-                <div key={k} className="px-2.5 py-1 rounded bg-surface border border-divider text-[11px]">
-                  <span className="font-mono text-muted uppercase text-[10px] mr-1.5">
+                <div key={k} className="px-2.5 py-1 rounded bg-surface border border-divider text-2xs">
+                  <span className="text-muted text-2xs mr-1.5">
                     {k.replace(/_/g, ' ')}:
                   </span>
                   <span className="font-medium text-main">{String(v)}</span>
@@ -453,52 +454,29 @@ export default function ProjectDetails() {
         </div>
       )}
 
-      {/* ── Interactive Causality Quick Triggers ── */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-card-bg p-3 rounded-lg border border-divider">
-        <button
-          onClick={() => { setWhyInitialType('progress'); setIsWhyOpen(true); }}
-          className="flex items-center justify-between p-2.5 rounded bg-hover hover:bg-hover border border-divider hover:border-[#FF6B4A]/40 transition-all text-left group"
-        >
-          <div>
-            <span className="text-[9px] font-mono text-muted uppercase tracking-wider block">PROGRESS: {progress}%</span>
-            <span className="text-xs font-bold text-main group-hover:text-[#FF6B4A] transition-colors">Why {progress}%?</span>
+      {/* ── Key figures, each with an explanation drawn from the project record ── */}
+      <dl className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-line border border-line rounded-xl overflow-hidden">
+        {([
+          ['Progress', `${progress}%`, 'progress', 'How this is calculated'],
+          ['Due', project.due_date ? fmtDate(project.due_date, 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not set', 'delivery', 'Why this date'],
+          ['Project value', 'From the commitment', 'cost', 'Show the calculation'],
+          ['Scope', `${tasks.length} deliverable${tasks.length === 1 ? '' : 's'}`, 'scope', 'Why this scope'],
+        ] as const).map(([label, value, type, why]) => (
+          <div key={label} className="bg-surface p-4 min-w-0">
+            <dt className="text-xs text-muted">{label}</dt>
+            <dd className={`mt-1 tracking-tight tabular-nums truncate ${type === 'cost' ? 'text-sm text-muted pt-1 pb-0.5' : 'text-lg font-semibold'}`}>{value}</dd>
+            <dd className="mt-2">
+              <button
+                type="button"
+                onClick={() => { setWhyInitialType(type); setIsWhyOpen(true); }}
+                className="text-xs font-medium text-accent hover:underline underline-offset-2"
+              >
+                {why}
+              </button>
+            </dd>
           </div>
-          <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#FF6B4A]/10 text-[#FF6B4A]">WHY?</span>
-        </button>
-
-        <button
-          onClick={() => { setWhyInitialType('delivery'); setIsWhyOpen(true); }}
-          className="flex items-center justify-between p-2.5 rounded bg-hover hover:bg-hover border border-divider hover:border-[#FF6B4A]/40 transition-all text-left group"
-        >
-          <div>
-            <span className="text-[9px] font-mono text-muted uppercase tracking-wider block">DELIVERY: {project.due_date ? new Date(project.due_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Open'}</span>
-            <span className="text-xs font-bold text-main group-hover:text-[#FF6B4A] transition-colors">Why Delivery Date?</span>
-          </div>
-          <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#FF6B4A]/10 text-[#FF6B4A]">WHY?</span>
-        </button>
-
-        <button
-          onClick={() => { setWhyInitialType('cost'); setIsWhyOpen(true); }}
-          className="flex items-center justify-between p-2.5 rounded bg-hover hover:bg-hover border border-divider hover:border-[#FF6B4A]/40 transition-all text-left group"
-        >
-          <div>
-            <span className="text-[9px] font-mono text-muted uppercase tracking-wider block">PROJECT VALUE</span>
-            <span className="text-xs font-bold text-main group-hover:text-[#FF6B4A] transition-colors">Why Project Cost?</span>
-          </div>
-          <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#FF6B4A]/10 text-[#FF6B4A]">WHY?</span>
-        </button>
-
-        <button
-          onClick={() => { setWhyInitialType('scope'); setIsWhyOpen(true); }}
-          className="flex items-center justify-between p-2.5 rounded bg-hover hover:bg-hover border border-divider hover:border-[#FF6B4A]/40 transition-all text-left group"
-        >
-          <div>
-            <span className="text-[9px] font-mono text-muted uppercase tracking-wider block">SCOPE: {tasks.length} DELIVERABLES</span>
-            <span className="text-xs font-bold text-main group-hover:text-[#FF6B4A] transition-colors">Why Scope Count?</span>
-          </div>
-          <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#FF6B4A]/10 text-[#FF6B4A]">WHY?</span>
-        </button>
-      </div>
+        ))}
+      </dl>
 
       {/* ── 2-Column Content Grid ── */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
@@ -508,8 +486,8 @@ export default function ProjectDetails() {
           <div className="bg-card-bg border border-divider rounded-lg p-4">
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-divider">
               <div className="flex items-center gap-2">
-                <CheckSquare size={14} className="text-[#FF6B4A]" />
-                <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-main">Project Deliverables ({tasks.length})</h2>
+                <CheckSquare size={14} className="text-accent" />
+                <h2 className="text-xs font-medium text-main">Project Deliverables ({tasks.length})</h2>
               </div>
             </div>
 
@@ -517,15 +495,15 @@ export default function ProjectDetails() {
             <form onSubmit={handleQuickAddTask} className="flex gap-2 mb-4">
               <input
                 type="text"
-                placeholder="Assign quick deliverable to this workstream..."
+                placeholder="Add a task to this project…"
                 value={taskTitle}
                 onChange={e => setTaskTitle(e.target.value)}
-                className="flex-1 bg-app border border-divider focus:border-[#FF6B4A]/50 rounded px-3 py-1.5 text-xs text-main placeholder-zinc-500 focus:outline-none transition-colors"
+                className="flex-1 bg-app border border-divider focus:border-accent/50 rounded px-3 py-1.5 text-xs text-main placeholder-muted focus:outline-none transition-colors"
               />
               <button
                 type="submit"
                 disabled={addingTask || !taskTitle.trim()}
-                className="px-3 py-1.5 bg-[#FF6B4A] hover:bg-[#FF552B] disabled:opacity-40 text-main font-semibold text-xs rounded transition-colors shadow-sm"
+                className="btn btn-primary btn-sm"
               >
                 {addingTask ? 'Adding...' : 'Add'}
               </button>
@@ -533,18 +511,18 @@ export default function ProjectDetails() {
 
             {/* Deliverables List */}
             {tasks.length === 0 ? (
-              <p className="text-center py-6 text-xs text-muted font-mono">No tasks recorded for this project.</p>
+              <p className="text-center py-6 text-xs text-muted tabular-nums">No tasks recorded for this project.</p>
             ) : (
-              <div className="divide-y divide-white/[0.03]">
+              <div className="divide-y divide-ink/[0.03]">
                 {tasks.map(t => (
                   <div key={t.id} className="py-2.5 flex items-center justify-between group">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <button
                         onClick={() => handleToggleTaskStatus(t.id, t.status)}
                         className={`w-4 h-4 rounded-[3px] border flex items-center justify-center transition-colors ${
-                          t.status === 'done'
-                            ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400'
-                            : 'border-divider hover:border-[#FF6B4A]'
+ t.status === 'done'
+                            ? 'bg-success/20 border-success/40 text-success'
+                            : 'border-divider hover:border-accent'
                         }`}
                       >
                         {t.status === 'done' && <Check size={11} />}
@@ -568,15 +546,15 @@ export default function ProjectDetails() {
         <div className="xl:col-span-4 space-y-6">
           <div className="bg-card-bg border border-divider rounded-lg p-4 space-y-4">
             <div className="flex items-center justify-between border-b border-divider pb-2">
-              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-main">
-                {isEditing ? 'Edit Project Settings' : 'Workstream Scope'}
+              <h3 className="text-xs font-medium text-main">
+                {isEditing ? 'Edit Project Settings' : 'Details'}
               </h3>
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-[2px]" style={{ backgroundColor: coverColor }} />
                 {!isEditing && (
                   <button
                     onClick={() => setIsEditing(true)}
-                    className="text-[10px] font-mono text-[#FF6B4A] hover:underline flex items-center gap-1"
+                    className="text-2xs tabular-nums text-accent hover:underline flex items-center gap-1"
                   >
                     <Edit3 size={11} />
                     <span>Edit</span>
@@ -588,40 +566,40 @@ export default function ProjectDetails() {
             {isEditing ? (
               <div className="space-y-3 font-sans">
                 <div>
-                  <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
+                  <label htmlFor="projectdetails-project-title" className="text-2xs font-medium text-muted block mb-1">
                     Project Title
                   </label>
-                  <input
+                  <input id="projectdetails-project-title"
                     type="text"
                     value={editTitle}
                     onChange={(e) => setEditTitle(e.target.value)}
-                    className="w-full bg-app border border-divider focus:border-[#FF6B4A] rounded px-3 py-1.5 text-xs text-main placeholder-zinc-500 focus:outline-none"
+                    className="w-full bg-app border border-divider focus:border-accent rounded px-3 py-1.5 text-xs text-main placeholder-muted focus:outline-none"
                     placeholder="Project title..."
                   />
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
+                  <label htmlFor="projectdetails-scope-objectives-description" className="text-2xs font-medium text-muted block mb-1">
                     Scope & Objectives Description
                   </label>
-                  <textarea
+                  <textarea id="projectdetails-scope-objectives-description"
                     rows={4}
                     value={editDescription}
                     onChange={(e) => setEditDescription(e.target.value)}
-                    className="w-full bg-app border border-divider focus:border-[#FF6B4A] rounded px-3 py-2 text-xs text-main placeholder-zinc-500 focus:outline-none resize-none"
+                    className="w-full bg-app border border-divider focus:border-accent rounded px-3 py-2 text-xs text-main placeholder-muted focus:outline-none resize-none"
                     placeholder="Outline key deliverables, scope, and objectives..."
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
+                    <label htmlFor="projectdetails-status" className="text-2xs font-medium text-muted block mb-1">
                       Status
                     </label>
-                    <select
+                    <select id="projectdetails-status"
                       value={editStatus}
                       onChange={(e) => setEditStatus(e.target.value)}
-                      className="w-full bg-app border border-divider focus:border-[#FF6B4A] rounded px-2.5 py-1.5 text-xs text-main focus:outline-none"
+                      className="w-full bg-app border border-divider focus:border-accent rounded px-2.5 py-1.5 text-xs text-main focus:outline-none"
                     >
                       <option value="active">Active</option>
                       <option value="review">In Review</option>
@@ -631,14 +609,14 @@ export default function ProjectDetails() {
                   </div>
 
                   <div>
-                    <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
+                    <label htmlFor="projectdetails-target-deadline" className="text-2xs font-medium text-muted block mb-1">
                       Target Deadline
                     </label>
-                    <input
+                    <input id="projectdetails-target-deadline"
                       type="date"
                       value={editDueDate}
                       onChange={(e) => setEditDueDate(e.target.value)}
-                      className="w-full bg-app border border-divider focus:border-[#FF6B4A] rounded px-2.5 py-1.5 text-xs text-main focus:outline-none"
+                      className="w-full bg-app border border-divider focus:border-accent rounded px-2.5 py-1.5 text-xs text-main focus:outline-none"
                     />
                   </div>
                 </div>
@@ -647,7 +625,7 @@ export default function ProjectDetails() {
                   <button
                     onClick={handleSaveProjectEdit}
                     disabled={savingEdit || !editTitle.trim()}
-                    className="flex-1 px-3 py-2 bg-[#FF6B4A] hover:bg-[#FF552B] disabled:opacity-50 text-main font-semibold text-xs rounded transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+                    className="btn btn-primary flex-1"
                   >
                     <Save size={13} />
                     <span>{savingEdit ? 'Saving...' : 'Save Changes'}</span>
@@ -664,23 +642,23 @@ export default function ProjectDetails() {
             ) : (
               <>
                 <div>
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">Description</span>
+                  <span className="text-2xs font-medium text-muted block mb-1">Description</span>
                   <p className="text-xs text-muted leading-relaxed bg-app p-2.5 rounded border border-divider">
                     {project.description || 'No detailed scope description provided.'}
                   </p>
                 </div>
 
-                <div className="space-y-2 font-mono text-[11px]">
+                <div className="space-y-2 tabular-nums text-2xs">
                   <div className="flex justify-between py-1 border-b border-divider">
-                    <span className="text-muted">INITIATIVE ID</span>
+                    <span className="text-muted">Initiative ID</span>
                     <span className="text-muted">{project.id.slice(0, 8)}...</span>
                   </div>
                   <div className="flex justify-between py-1 border-b border-divider">
-                    <span className="text-muted">CREATION DATE</span>
-                    <span className="text-muted">{new Date(project.created_at).toLocaleDateString()}</span>
+                    <span className="text-muted">Creation date</span>
+                    <span className="text-muted">{fmtDate(project.created_at)}</span>
                   </div>
                   <div className="flex justify-between py-1">
-                    <span className="text-muted">ASSIGNED MEMBERS</span>
+                    <span className="text-muted">Assigned members</span>
                     <span className="text-muted">{project.project_members?.length || 0} Operators</span>
                   </div>
                 </div>
@@ -694,7 +672,7 @@ export default function ProjectDetails() {
       {/* Delete Confirmation Dialogue */}
       <ConfirmModal
         isOpen={isDeleteModalOpen}
-        title="Delete Project Workstream"
+        title="Delete project"
         message={`Are you sure you want to permanently delete "${project.title}"? All associated tasks and assignments will be removed from the database.`}
         confirmText="Delete Project"
         cancelText="Cancel"

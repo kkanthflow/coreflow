@@ -16,7 +16,7 @@ export interface FlowLineProps {
 
 export function FlowLine({
   progress,
-  color = '#FF6B4A',
+  color = 'rgb(var(--c-accent))',
   height = 2.5,
   showNode = true,
   nodeSize = 6,
@@ -83,7 +83,7 @@ export interface FlowStepperProps {
 export function FlowStepper({
   steps,
   activeStepKey,
-  color = '#FF6B4A',
+  color = 'rgb(var(--c-accent))',
   className = '',
   onStepClick,
 }: FlowStepperProps) {
@@ -101,7 +101,7 @@ export function FlowStepper({
 
         {/* Dynamic Trajectory Fill */}
         <motion.div
-          className="absolute left-0 h-[2px] rounded-full shadow-[0_0_8px_rgba(255,107,74,0.4)]"
+          className="absolute left-0 h-[2px] rounded-full"
           style={{ backgroundColor: color }}
           initial={shouldReduceMotion ? { width: `${progressPercent}%` } : { width: '0%' }}
           animate={{ width: `${progressPercent}%` }}
@@ -124,23 +124,23 @@ export function FlowStepper({
               key={step.key}
               onClick={() => onStepClick && onStepClick(step.key)}
               className={`flex flex-col items-center group ${
-                onStepClick ? 'cursor-pointer' : ''
+ onStepClick ? 'cursor-pointer' : ''
               }`}
             >
               {/* Step Node Circle (28px x 28px) */}
               <div
                 className={`w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200 select-none ${
-                  isCurrent
-                    ? 'bg-card-bg border-2 border-[#FF6B4A] text-[#FF6B4A] shadow-[0_0_12px_rgba(255,107,74,0.35)] scale-105'
+ isCurrent
+                    ? 'bg-card-bg border-2 border-accent text-accent scale-105'
                     : isPassed
-                    ? 'bg-card-bg border-2 border-[#FF6B4A] text-[#FF6B4A]'
+                    ? 'bg-card-bg border-2 border-accent text-accent'
                     : 'bg-card-bg border-2 border-divider text-muted'
                 }`}
               >
                 {isPassed || isCompletedFinal ? (
                   <Check size={12} className="stroke-[2.5]" />
                 ) : isCurrent ? (
-                  <div className="w-2.5 h-2.5 rounded-full bg-[#FF6B4A]" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-accent" />
                 ) : (
                   <div className="w-1.5 h-1.5 rounded-full bg-divider" />
                 )}
@@ -148,8 +148,8 @@ export function FlowStepper({
 
               {/* Step Label */}
               <span
-                className={`text-[10px] font-mono font-semibold tracking-wider uppercase mt-2 text-center transition-colors ${
-                  isCurrent || isPassed
+                className={`text-2xs font-mono font-semibold tracking-wider uppercase mt-2 text-center transition-colors ${
+ isCurrent || isPassed
                     ? 'text-main'
                     : 'text-muted'
                 }`}
@@ -157,7 +157,7 @@ export function FlowStepper({
                 {step.label}
               </span>
               {step.subtitle && (
-                <span className="text-[9px] text-muted font-mono mt-0.5 text-center">
+                <span className="text-2xs text-muted tabular-nums mt-0.5 text-center">
                   {step.subtitle}
                 </span>
               )}
@@ -241,7 +241,7 @@ export function MagneticSurface({
 export function RealtimeHighlight({
   children,
   triggerKey,
-  accentColor = '#FF6B4A',
+  accentColor = 'rgb(var(--c-accent))',
   className = '',
 }: {
   children: React.ReactNode;
@@ -265,7 +265,7 @@ export function RealtimeHighlight({
   return (
     <div
       className={`transition-colors duration-700 rounded-lg ${
-        isHighlighted
+ isHighlighted
           ? `ring-1 ring-[${accentColor}]/40 bg-[${accentColor}]/[0.04]`
           : ''
       } ${className}`}
@@ -278,7 +278,7 @@ export function RealtimeHighlight({
 // ── 6. LIVE Pulse Indicator ────────────────────────────────────────────────
 export function LiveIndicator({
   label = 'LIVE',
-  color = '#FF6B4A',
+  color = 'rgb(var(--c-accent))',
   className = '',
 }: {
   label?: string;
@@ -287,7 +287,7 @@ export function LiveIndicator({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-[#FF6B4A]/10 border border-[#FF6B4A]/25 text-[#FF6B4A] select-none ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-2xs font-medium uppercase tracking-wide bg-accent/10 border border-accent/25 text-accent select-none ${className}`}
     >
       <span className="relative flex h-2 w-2">
         <span
@@ -321,9 +321,9 @@ export function TaskCompletionSweep({
         ease: EASINGS.precision,
       }}
       onAnimationComplete={onComplete}
-      className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#FF6B4A] to-emerald-400 origin-left pointer-events-none z-20"
+      className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-accent to-success origin-left pointer-events-none z-20"
       style={{
-        boxShadow: '0 0 10px rgba(255,107,74,0.6)',
+        boxShadow: '0 0 10px rgba(93,134,108,0.55)',
       }}
     />
   );

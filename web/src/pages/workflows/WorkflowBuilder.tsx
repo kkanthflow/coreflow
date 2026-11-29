@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, Fragment } from 'react';
 import { useNavigate, useParams, Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
@@ -8,6 +8,10 @@ import {
   Trash2,
   Check,
   Sliders,
+  Zap,
+  Filter,
+  ListChecks,
+  Flag,
 } from 'lucide-react';
 import { useWorkspace } from '../../hooks/useWorkspace';
 import { supabase } from '../../lib/supabase';
@@ -65,6 +69,83 @@ const ACTION_OPTIONS = [
   { value: 'escalate_task', label: 'Escalate Task', desc: 'Escalate task priority to urgent and alert owner' },
 ];
 
+const triggerLabel = (v: string) => TRIGGER_OPTIONS.find((o) => o.value === v)?.label || v.replace(/_/g, ' ');
+const actionLabel = (v: string) => ACTION_OPTIONS.find((o) => o.value === v)?.label || v.replace(/_/g, ' ');
+const conditionSummary = (conds: ConditionItem[]) =>
+  conds.length === 0 ? 'Always — no conditions' : conds.length === 1 ? '1 condition must match' : `${conds.length} conditions must match`;
+
+const actionDetail = (a: ActionItem): string | undefined => {
+  const c = a.config || {};
+  if (a.type === 'send_webhook') return c.url ? `POST to ${c.url}` : 'No destination URL yet';
+  if (a.type === 'send_notification') return c.message || c.title || undefined;
+  if (a.type === 'create_task' || a.type === 'create_approval_request') return c.title || 'No title yet';
+  return ACTION_OPTIONS.find((o) => o.value === a.type)?.desc;
+};
+
+/*
+ * Canvas nodes. Colour marks the role of a step, never decoration: green starts the run,
+ * bronze is the gate that can stop it, neutral steps are the actions, dashed is the finish.
+ */
+const NODE_TONE = {
+  trigger: 'bg-accent text-accent-fg',
+  gate: 'bg-sand/30 text-oxblood',
+  action: 'bg-surface-3 text-main',
+  end: 'bg-surface-2 text-muted',
+} as const;
+
+function WfNode({
+  icon: Icon,
+  tone,
+  kicker,
+  title,
+  detail,
+  selected,
+  onSelect,
+}: {
+  icon: React.ComponentType<{ size?: number; className?: string }>;
+  tone: keyof typeof NODE_TONE;
+  kicker: string;
+  title: string;
+  detail?: string;
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-pressed={selected}
+      className={`w-full text-left rounded-lg border px-4 py-3 shadow-xs transition-[border-color,box-shadow,background-color] duration-150 ${
+        tone === 'end' ? 'border-dashed' : ''
+      } ${
+        selected
+          ? 'bg-elevated border-accent ring-[3px] ring-accent/15'
+          : 'bg-elevated/90 border-line hover:border-line-strong hover:bg-elevated'
+      }`}
+    >
+      <span className="flex items-center gap-2.5 min-w-0">
+        <span className={`w-7 h-7 rounded-md flex items-center justify-center shrink-0 ${NODE_TONE[tone]}`} aria-hidden>
+          <Icon size={14} />
+        </span>
+        <span className="min-w-0">
+          <span className="block text-2xs font-semibold uppercase tracking-[0.08em] text-muted">{kicker}</span>
+          <span className="block text-sm font-semibold text-main truncate">{title}</span>
+        </span>
+      </span>
+      {detail && <span className="mt-1.5 block text-xs text-muted leading-snug pl-[2.375rem] line-clamp-2 break-words">{detail}</span>}
+    </button>
+  );
+}
+
+/** The connector between two steps: the run continues downwards. */
+function WfLink({ dashed = false }: { dashed?: boolean }) {
+  return (
+    <li aria-hidden className="flex justify-center py-0.5">
+      <span className={`block w-0 h-6 border-l-2 ${dashed ? 'border-dashed border-line-strong' : 'border-ember/60'}`} />
+    </li>
+  );
+}
+
 export default function WorkflowBuilder() {
   const navigate = useNavigate();
   const { id } = useParams<{ id?: string }>();
@@ -110,6 +191,25 @@ export default function WorkflowBuilder() {
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [activeStep, setActiveStep] = useState<'trigger' | 'conditions' | 'actions' | 'preview'>('trigger');
+  const [focusedActionId, setFocusedActionId] = useState<string | null>(null);
+
+  // On narrow screens the inspector sits below the canvas: bring it into view when a step is chosen,
+  // so tapping a node visibly does something. (Skipped on first render.)
+  const firstStepRender = useRef(true);
+  useEffect(() => {
+    if (firstStepRender.current) { firstStepRender.current = false; return; }
+    if (window.matchMedia('(min-width: 1024px)').matches) return;
+    document.getElementById('wf-inspector')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, [activeStep]);
+
+  // Selecting an action node opens the actions inspector and brings that action into view.
+  const focusAction = (actionId: string) => {
+    setActiveStep('actions');
+    setFocusedActionId(actionId);
+    requestAnimationFrame(() =>
+      document.getElementById(`wf-action-${actionId}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    );
+  };
 
   const apiUrl = '/api';
 
@@ -264,29 +364,29 @@ export default function WorkflowBuilder() {
   if (loading) {
     return (
       <div className="py-20 text-center space-y-3">
-        <div className="w-8 h-8 border-2 border-[#FF6B4A] border-t-transparent rounded-full animate-spin mx-auto" />
-        <p className="text-xs font-mono text-muted">LOADING WORKFLOW DEFINITION...</p>
+        <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin mx-auto" />
+        <p className="text-xs tabular-nums text-muted">Loading workflow definition…</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto px-4 sm:px-6 py-6 font-sans">
+    <div className="space-y-5">
       {/* ── Header ── */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-divider pb-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-4">
         <div className="flex items-center gap-3">
-          <Link
+          <Link aria-label="Back to workflows"
             to="/workflows"
-            className="p-2 rounded-xl bg-card-bg hover:bg-hover border border-divider text-muted hover:text-main transition-colors"
+            className="btn btn-secondary btn-icon"
           >
             <ArrowLeft size={16} />
           </Link>
           <div>
-            <h1 className="text-2xl font-extrabold text-main tracking-tight">
-              {isEditing ? 'Edit Workflow Pipeline' : 'Visual Workflow Builder'}
+            <h1 className="t-page-title">
+              {isEditing ? 'Edit workflow' : 'New workflow'}
             </h1>
-            <p className="text-xs text-muted mt-0.5">
-              Configure deterministic triggers, filtering conditions, and automated actions.
+            <p className="text-sm text-muted mt-1">
+              Select a step on the canvas to configure it. Steps run top to bottom.
             </p>
           </div>
         </div>
@@ -295,27 +395,27 @@ export default function WorkflowBuilder() {
           <button
             onClick={() => handleSave('draft')}
             disabled={saving}
-            className="px-4 py-2 rounded-xl bg-card-bg hover:bg-hover border border-divider text-xs font-semibold text-main transition-colors"
+            className="btn btn-secondary"
           >
-            Save Draft
+            Save draft
           </button>
           <button
             onClick={() => handleSave('active')}
             disabled={saving}
-            className="px-4 py-2 rounded-xl bg-[#FF6B4A] hover:bg-[#FF552B] text-white text-xs font-bold transition-all shadow-[0_0_15px_rgba(255,107,74,0.3)] flex items-center gap-2"
+            className="btn btn-primary"
           >
             <Check size={14} />
-            <span>{saving ? 'Saving...' : 'Save & Activate'}</span>
+            <span>{saving ? 'Saving…' : 'Save and activate'}</span>
           </button>
         </div>
       </div>
 
       {/* Validation Error Banner */}
       {errors.length > 0 && (
-        <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs space-y-1">
-          <div className="flex items-center gap-2 font-bold">
+        <div role="alert" className="p-4 rounded-lg bg-danger/10 border border-danger/30 text-danger text-xs space-y-1">
+          <div className="flex items-center gap-2 font-semibold">
             <AlertTriangle size={15} />
-            <span>Validation Checks Failed:</span>
+            <span>Fix these before saving:</span>
           </div>
           <ul className="list-disc pl-5 space-y-0.5">
             {errors.map((e, idx) => (
@@ -326,25 +426,25 @@ export default function WorkflowBuilder() {
       )}
 
       {/* ── Workflow Metadata ── */}
-      <div className="p-5 rounded-2xl bg-card-bg border border-divider space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="md:col-span-2 space-y-1.5">
-            <label className="text-xs font-semibold text-main">Workflow Name *</label>
-            <input
+      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,3fr)] gap-3">
+        <div className="contents">
+          <div className="space-y-1.5">
+            <label htmlFor="workflowbuilder-workflow-name" className="field-label !mb-0">Name <span className="text-danger" aria-hidden>*</span></label>
+            <input id="workflowbuilder-workflow-name"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Auto-Assign Urgent Tasks & Notify Owner"
-              className="w-full bg-hover/50 border border-divider rounded-xl px-3.5 py-2 text-xs text-main placeholder-muted focus:outline-none focus:border-[#FF6B4A]/50"
+              className="input"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-main">Category</label>
-            <select
+            <label htmlFor="workflowbuilder-category" className="field-label !mb-0">Category</label>
+            <select id="workflowbuilder-category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full bg-hover/50 border border-divider rounded-xl px-3.5 py-2 text-xs text-main focus:outline-none focus:border-[#FF6B4A]/50"
+              className="input"
             >
               <option value="project_task">Project & Tasks</option>
               <option value="deadline_reminder">Deadlines & Escalations</option>
@@ -361,95 +461,166 @@ export default function WorkflowBuilder() {
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-main">Description (Optional)</label>
-          <input
+          <label htmlFor="workflowbuilder-description-optional" className="field-label !mb-0">Description <span className="text-faint font-normal">(optional)</span></label>
+          <input id="workflowbuilder-description-optional"
             type="text"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Describe what this automation accomplishes..."
-            className="w-full bg-hover/50 border border-divider rounded-xl px-3.5 py-2 text-xs text-main placeholder-muted focus:outline-none focus:border-[#FF6B4A]/50"
+            className="input"
           />
         </div>
       </div>
 
-      {/* ── Visual Pipeline Step Tabs ── */}
-      <div className="flex items-center justify-between border-b border-divider pb-2">
-        <div className="flex items-center gap-2">
-          {(['trigger', 'conditions', 'actions', 'preview'] as const).map((stepKey, idx) => (
-            <button
-              key={stepKey}
-              onClick={() => setActiveStep(stepKey)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold capitalize transition-colors flex items-center gap-1.5 ${
-                activeStep === stepKey
-                  ? 'bg-[#FF6B4A]/10 text-[#FF6B4A] border border-[#FF6B4A]/30'
-                  : 'text-muted hover:text-main hover:bg-hover'
-              }`}
-            >
-              <span className="w-4 h-4 rounded-full bg-card-bg border border-divider flex items-center justify-center text-[10px] font-mono">
-                {idx + 1}
-              </span>
-              <span>{stepKey}</span>
-            </button>
-          ))}
-        </div>
-      </div>
+      {/* ── Editor: the run order as a node canvas, with an inspector for the selected step ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(360px,440px)] border border-line rounded-lg overflow-hidden bg-surface">
+        <section
+          aria-label="Workflow steps, in run order"
+          className="wf-canvas relative px-4 py-8 sm:px-8 lg:min-h-[600px] lg:max-h-[calc(100dvh-16rem)] overflow-y-auto"
+        >
+          <ol className="relative mx-auto w-full max-w-sm">
+            <li>
+              <WfNode
+                icon={Zap}
+                tone="trigger"
+                kicker="When"
+                title={triggerLabel(triggerType)}
+                detail={
+                  triggerType === 'schedule_cron'
+                    ? `Schedule ${triggerConfig.cron || '0 9 * * 1'}`
+                    : TRIGGER_OPTIONS.find((o) => o.value === triggerType)?.desc
+                }
+                selected={activeStep === 'trigger'}
+                onSelect={() => setActiveStep('trigger')}
+              />
+            </li>
+            <WfLink />
+            <li>
+              <WfNode
+                icon={Filter}
+                tone="gate"
+                kicker="Only if"
+                title={conditionSummary(conditions)}
+                detail={
+                  conditions.length
+                    ? conditions
+                        .slice(0, 3)
+                        .map((c) => `${c.field || 'field'} ${OPERATOR_OPTIONS.find((o) => o.value === c.operator)?.label || c.operator} ${c.value ?? ''}`.trim())
+                        .join(' · ') + (conditions.length > 3 ? ` · +${conditions.length - 3} more` : '')
+                    : 'Every trigger event continues to the actions.'
+                }
+                selected={activeStep === 'conditions'}
+                onSelect={() => setActiveStep('conditions')}
+              />
+            </li>
+            {actions.map((a, i) => (
+              <Fragment key={a.id}>
+                <WfLink />
+                <li>
+                <WfNode
+                  icon={ListChecks}
+                  tone="action"
+                  kicker={`Then · step ${i + 1}`}
+                  title={actionLabel(a.type)}
+                  detail={actionDetail(a)}
+                  selected={activeStep === 'actions' && (focusedActionId === a.id || (!focusedActionId && i === 0))}
+                  onSelect={() => focusAction(a.id)}
+                />
+                </li>
+              </Fragment>
+            ))}
+            <WfLink dashed />
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  handleAddAction();
+                  setActiveStep('actions');
+                }}
+                className="w-full rounded-lg border border-dashed border-line-strong bg-surface/60 px-4 py-2.5 text-sm font-medium text-muted hover:text-main hover:border-accent/60 hover:bg-surface transition-colors flex items-center justify-center gap-1.5"
+              >
+                <Plus size={14} aria-hidden /> Add an action
+              </button>
+            </li>
+            <WfLink dashed />
+            <li>
+              <WfNode
+                icon={Flag}
+                tone="end"
+                kicker="Finish"
+                title="Review and save"
+                detail={`${actions.length} ${actions.length === 1 ? 'action runs' : 'actions run'} in this order.`}
+                selected={activeStep === 'preview'}
+                onSelect={() => setActiveStep('preview')}
+              />
+            </li>
+          </ol>
+        </section>
 
+        <div
+          id="wf-inspector"
+          aria-label="Step settings"
+          role="region"
+          className="scroll-mt-16 border-t lg:border-t-0 lg:border-l border-line bg-surface lg:max-h-[calc(100dvh-16rem)] overflow-y-auto"
+        >
       {/* ── STEP 1: TRIGGER ── */}
       {activeStep === 'trigger' && (
-        <div className="p-6 rounded-2xl bg-card-bg border border-divider space-y-4">
+        <div className="p-5 space-y-4">
           <div className="space-y-1">
-            <h3 className="text-sm font-bold text-main">Step 1: Choose Trigger Event</h3>
+            <h3 className="t-section-title">When this happens</h3>
             <p className="text-xs text-muted">What application event starts this automation?</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+          <div className="grid grid-cols-1 gap-1.5 pt-1" role="group" aria-label="Trigger event">
             {TRIGGER_OPTIONS.map((opt) => (
-              <div
+              <button
+                type="button"
                 key={opt.value}
                 onClick={() => setTriggerType(opt.value)}
-                className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                aria-pressed={triggerType === opt.value}
+                className={`w-full text-left px-3.5 py-2.5 rounded-lg border transition-colors ${
                   triggerType === opt.value
-                    ? 'bg-[#FF6B4A]/10 border-[#FF6B4A] shadow-[0_0_15px_rgba(255,107,74,0.15)] ring-1 ring-[#FF6B4A]'
-                    : 'bg-hover/40 border-divider hover:border-divider-strong'
+                    ? 'bg-brand-soft border-accent/50'
+                    : 'bg-surface border-line hover:border-line-strong hover:bg-surface-2'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold text-main">{opt.label}</h4>
+                  <h4 className="text-xs font-semibold text-main">{opt.label}</h4>
                   <div
                     className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                      triggerType === opt.value
-                        ? 'border-[#FF6B4A] bg-[#FF6B4A] text-white'
-                        : 'border-divider'
+ triggerType === opt.value
+                        ? 'border-accent bg-accent text-accent-fg'
+                        : 'border-line-strong'
                     }`}
                   >
                     {triggerType === opt.value && <Check size={10} />}
                   </div>
                 </div>
-                <p className="text-[11px] text-muted mt-1 leading-relaxed">{opt.desc}</p>
-              </div>
+                <p className="text-xs text-muted mt-0.5 leading-relaxed">{opt.desc}</p>
+              </button>
             ))}
           </div>
 
           {triggerType === 'schedule_cron' && (
-            <div className="p-4 rounded-xl bg-hover/40 border border-divider space-y-2 mt-4">
-              <label className="text-xs font-semibold text-main">Schedule Expression (Cron)</label>
-              <input
+            <div className="p-4 rounded-lg bg-surface-2 border border-line space-y-2 mt-4">
+              <label htmlFor="workflowbuilder-schedule-expression-cron" className="text-xs font-semibold text-main">Schedule Expression (Cron)</label>
+              <input id="workflowbuilder-schedule-expression-cron"
                 type="text"
                 value={triggerConfig.cron || '0 9 * * 1'}
                 onChange={(e) => setTriggerConfig({ ...triggerConfig, cron: e.target.value })}
                 placeholder="0 9 * * 1 (Every Monday at 9am)"
-                className="w-full bg-card-bg border border-divider rounded-xl px-3 py-2 text-xs font-mono text-main"
+                className="input font-code text-xs"
               />
-              <span className="text-[11px] text-muted">Format: minute hour day-of-month month day-of-week</span>
+              <span className="text-2xs text-muted">Format: minute hour day-of-month month day-of-week</span>
             </div>
           )}
 
           <div className="flex justify-end pt-4">
             <button
               onClick={() => setActiveStep('conditions')}
-              className="px-4 py-2 rounded-xl bg-hover border border-divider text-xs font-semibold text-main hover:bg-hover/80 flex items-center gap-1.5"
+              className="btn btn-secondary btn-sm"
             >
-              <span>Next: Set Conditions</span>
+              <span>Next: conditions</span>
               <ArrowRight size={14} />
             </button>
           </div>
@@ -458,28 +629,28 @@ export default function WorkflowBuilder() {
 
       {/* ── STEP 2: CONDITIONS ── */}
       {activeStep === 'conditions' && (
-        <div className="p-6 rounded-2xl bg-card-bg border border-divider space-y-4">
+        <div className="p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div className="space-y-1">
-              <h3 className="text-sm font-bold text-main">Step 2: Filtering Conditions</h3>
-              <p className="text-xs text-muted">Only run actions if these deterministic criteria match.</p>
+              <h3 className="t-section-title">Only if</h3>
+              <p className="text-xs text-muted">Actions run only when these conditions match.</p>
             </div>
             <button
               onClick={handleAddCondition}
-              className="px-3 py-1.5 rounded-xl bg-[#FF6B4A]/10 text-[#FF6B4A] border border-[#FF6B4A]/30 text-xs font-semibold flex items-center gap-1.5"
+              className="btn btn-secondary btn-sm"
             >
               <Plus size={13} />
-              <span>Add Condition</span>
+              <span>Add condition</span>
             </button>
           </div>
 
           {conditions.length === 0 ? (
-            <div className="py-8 text-center rounded-xl bg-hover/20 border border-dashed border-divider space-y-2">
+            <div className="py-8 text-center rounded-lg border border-dashed border-line-strong space-y-2">
               <Sliders size={20} className="text-muted mx-auto" />
               <p className="text-xs text-muted">No conditions set. This workflow will run for every trigger event.</p>
               <button
                 onClick={handleAddCondition}
-                className="text-xs text-[#FF6B4A] hover:underline font-semibold"
+                className="text-xs text-accent hover:underline font-semibold"
               >
                 + Add a filter condition
               </button>
@@ -489,9 +660,9 @@ export default function WorkflowBuilder() {
               {conditions.map((cond, idx) => (
                 <div
                   key={idx}
-                  className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-3 rounded-xl bg-hover/40 border border-divider"
+                  className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-2 p-3 rounded-lg bg-surface-2 border border-line"
                 >
-                  <span className="w-6 h-6 rounded-full bg-card-bg border border-divider flex items-center justify-center text-[10px] font-mono text-muted shrink-0">
+                  <span className="w-6 h-6 rounded-md bg-surface border border-line flex items-center justify-center text-2xs tabular-nums text-muted shrink-0">
                     {idx + 1}
                   </span>
 
@@ -504,7 +675,8 @@ export default function WorkflowBuilder() {
                       setConditions(updated);
                     }}
                     placeholder="field (e.g. priority, status, title)"
-                    className="flex-1 bg-card-bg border border-divider rounded-lg px-2.5 py-1.5 text-xs text-main"
+                    aria-label={`Condition ${idx + 1} field`}
+                    className="input h-9 text-xs"
                   />
 
                   <select
@@ -514,7 +686,8 @@ export default function WorkflowBuilder() {
                       updated[idx].operator = e.target.value;
                       setConditions(updated);
                     }}
-                    className="bg-card-bg border border-divider rounded-lg px-2.5 py-1.5 text-xs text-main"
+                    aria-label={`Condition ${idx + 1} operator`}
+                    className="input h-9 text-xs col-start-2"
                   >
                     {OPERATOR_OPTIONS.map((op) => (
                       <option key={op.value} value={op.value}>
@@ -532,12 +705,15 @@ export default function WorkflowBuilder() {
                       setConditions(updated);
                     }}
                     placeholder="target value (e.g. urgent, done)"
-                    className="flex-1 bg-card-bg border border-divider rounded-lg px-2.5 py-1.5 text-xs text-main"
+                    aria-label={`Condition ${idx + 1} value`}
+                    className="input h-9 text-xs col-start-2"
                   />
 
                   <button
+                    type="button"
                     onClick={() => handleRemoveCondition(idx)}
-                    className="p-1.5 rounded-lg text-muted hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                    aria-label={`Remove condition ${idx + 1}`}
+                    className="btn btn-ghost btn-icon hover:!text-danger col-start-3 row-start-1"
                   >
                     <Trash2 size={14} />
                   </button>
@@ -546,18 +722,18 @@ export default function WorkflowBuilder() {
             </div>
           )}
 
-          <div className="flex justify-between pt-4 border-t border-divider">
+          <div className="flex justify-between pt-4 border-t border-line">
             <button
               onClick={() => setActiveStep('trigger')}
-              className="px-4 py-2 rounded-xl bg-hover border border-divider text-xs font-semibold text-main"
+              className="btn btn-ghost btn-sm"
             >
               Back
             </button>
             <button
               onClick={() => setActiveStep('actions')}
-              className="px-4 py-2 rounded-xl bg-hover border border-divider text-xs font-semibold text-main flex items-center gap-1.5"
+              className="btn btn-secondary btn-sm"
             >
-              <span>Next: Configure Actions</span>
+              <span>Next: actions</span>
               <ArrowRight size={14} />
             </button>
           </div>
@@ -566,18 +742,18 @@ export default function WorkflowBuilder() {
 
       {/* ── STEP 3: ACTIONS ── */}
       {activeStep === 'actions' && (
-        <div className="p-6 rounded-2xl bg-card-bg border border-divider space-y-4">
+        <div className="p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div className="space-y-1">
-              <h3 className="text-sm font-bold text-main">Step 3: Sequential Actions</h3>
+              <h3 className="t-section-title">Then do this, in order</h3>
               <p className="text-xs text-muted">Actions execute sequentially when trigger & conditions match.</p>
             </div>
             <button
               onClick={handleAddAction}
-              className="px-3 py-1.5 rounded-xl bg-[#FF6B4A]/10 text-[#FF6B4A] border border-[#FF6B4A]/30 text-xs font-semibold flex items-center gap-1.5"
+              className="btn btn-secondary btn-sm"
             >
               <Plus size={13} />
-              <span>Add Action Step</span>
+              <span>Add action</span>
             </button>
           </div>
 
@@ -585,36 +761,41 @@ export default function WorkflowBuilder() {
             {actions.map((act, idx) => (
               <div
                 key={act.id}
-                className="p-4 rounded-xl bg-hover/40 border border-divider space-y-3"
+                id={`wf-action-${act.id}`}
+                className={`p-4 rounded-lg border space-y-3 scroll-mt-4 transition-colors ${
+                  focusedActionId === act.id ? 'bg-brand-soft/60 border-accent/50' : 'bg-surface-2 border-line'
+                }`}
               >
-                <div className="flex items-center justify-between border-b border-divider/60 pb-2">
+                <div className="flex items-center justify-between border-b border-line pb-2">
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-[#FF6B4A] text-white flex items-center justify-center text-[10px] font-mono font-bold">
+                    <span className="w-5 h-5 rounded-md bg-accent text-accent-fg flex items-center justify-center text-2xs tabular-nums font-semibold">
                       {idx + 1}
                     </span>
-                    <span className="text-xs font-bold text-main">Action Step #{idx + 1}</span>
+                    <span className="text-xs font-semibold text-main">Action {idx + 1}</span>
                   </div>
                   {actions.length > 1 && (
                     <button
+                      type="button"
                       onClick={() => handleRemoveAction(act.id)}
-                      className="text-muted hover:text-red-400 p-1"
+                      aria-label={`Remove action ${idx + 1}`}
+                      className="btn btn-ghost btn-icon hover:!text-danger"
                     >
                       <Trash2 size={13} />
                     </button>
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-muted">Action Type</label>
-                    <select
+                    <label htmlFor={`workflowbuilder-action-type-${act.id}`} className="field-label !mb-0">Action Type</label>
+                    <select id={`workflowbuilder-action-type-${act.id}`}
                       value={act.type}
                       onChange={(e) => {
                         const updated = [...actions];
                         updated[idx].type = e.target.value;
                         setActions(updated);
                       }}
-                      className="w-full bg-card-bg border border-divider rounded-lg px-2.5 py-1.5 text-xs text-main"
+                      className="input h-9 text-xs"
                     >
                       {ACTION_OPTIONS.map((ao) => (
                         <option key={ao.value} value={ao.value}>
@@ -627,8 +808,8 @@ export default function WorkflowBuilder() {
                   {/* Config based on action type */}
                   {act.type === 'create_task' && (
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-muted">Task Title Template</label>
-                      <input
+                      <label htmlFor={`workflowbuilder-task-title-template-${act.id}`} className="field-label !mb-0">Task Title Template</label>
+                      <input id={`workflowbuilder-task-title-template-${act.id}`}
                         type="text"
                         value={act.config.title || ''}
                         onChange={(e) => {
@@ -637,15 +818,15 @@ export default function WorkflowBuilder() {
                           setActions(updated);
                         }}
                         placeholder="e.g. Follow up on {{project.title}}"
-                        className="w-full bg-card-bg border border-divider rounded-lg px-2.5 py-1.5 text-xs text-main"
+                        className="input h-9 text-xs"
                       />
                     </div>
                   )}
 
                   {act.type === 'send_notification' && (
                     <div className="space-y-1 sm:col-span-2">
-                      <label className="text-[11px] font-semibold text-muted">Notification Message</label>
-                      <input
+                      <label htmlFor={`workflowbuilder-notification-message-${act.id}`} className="field-label !mb-0">Notification Message</label>
+                      <input id={`workflowbuilder-notification-message-${act.id}`}
                         type="text"
                         value={act.config.message || ''}
                         onChange={(e) => {
@@ -654,15 +835,15 @@ export default function WorkflowBuilder() {
                           setActions(updated);
                         }}
                         placeholder="Notification body with {{task.title}} interpolation..."
-                        className="w-full bg-card-bg border border-divider rounded-lg px-2.5 py-1.5 text-xs text-main"
+                        className="input h-9 text-xs"
                       />
                     </div>
                   )}
 
                   {act.type === 'send_webhook' && (
                     <div className="space-y-1 sm:col-span-2">
-                      <label className="text-[11px] font-semibold text-muted">Destination Webhook URL (SSRF Protected)</label>
-                      <input
+                      <label htmlFor={`workflowbuilder-destination-webhook-url-ssrf-pro-${act.id}`} className="field-label !mb-0">Webhook URL <span className="text-faint font-normal">(private and local addresses are blocked)</span></label>
+                      <input id={`workflowbuilder-destination-webhook-url-ssrf-pro-${act.id}`}
                         type="url"
                         value={act.config.url || ''}
                         onChange={(e) => {
@@ -671,15 +852,15 @@ export default function WorkflowBuilder() {
                           setActions(updated);
                         }}
                         placeholder="https://api.yourdomain.com/webhook"
-                        className="w-full bg-card-bg border border-divider rounded-lg px-2.5 py-1.5 text-xs text-main"
+                        className="input h-9 text-xs"
                       />
                     </div>
                   )}
 
                   {act.type === 'create_approval_request' && (
                     <div className="space-y-1 sm:col-span-2">
-                      <label className="text-[11px] font-semibold text-muted">Approval Request Title</label>
-                      <input
+                      <label htmlFor={`workflowbuilder-approval-request-title-${act.id}`} className="field-label !mb-0">Approval Request Title</label>
+                      <input id={`workflowbuilder-approval-request-title-${act.id}`}
                         type="text"
                         value={act.config.title || ''}
                         onChange={(e) => {
@@ -688,7 +869,7 @@ export default function WorkflowBuilder() {
                           setActions(updated);
                         }}
                         placeholder="e.g. Sign-off Required for Deliverables"
-                        className="w-full bg-card-bg border border-divider rounded-lg px-2.5 py-1.5 text-xs text-main"
+                        className="input h-9 text-xs"
                       />
                     </div>
                   )}
@@ -697,18 +878,18 @@ export default function WorkflowBuilder() {
             ))}
           </div>
 
-          <div className="flex justify-between pt-4 border-t border-divider">
+          <div className="flex justify-between pt-4 border-t border-line">
             <button
               onClick={() => setActiveStep('conditions')}
-              className="px-4 py-2 rounded-xl bg-hover border border-divider text-xs font-semibold text-main"
+              className="btn btn-ghost btn-sm"
             >
               Back
             </button>
             <button
               onClick={() => setActiveStep('preview')}
-              className="px-4 py-2 rounded-xl bg-hover border border-divider text-xs font-semibold text-main flex items-center gap-1.5"
+              className="btn btn-secondary btn-sm"
             >
-              <span>Next: Pipeline Preview</span>
+              <span>Next: review</span>
               <ArrowRight size={14} />
             </button>
           </div>
@@ -717,76 +898,49 @@ export default function WorkflowBuilder() {
 
       {/* ── STEP 4: PREVIEW ── */}
       {activeStep === 'preview' && (
-        <div className="p-6 rounded-2xl bg-card-bg border border-divider space-y-6">
+        <div className="p-5 space-y-6">
           <div className="space-y-1">
-            <h3 className="text-sm font-bold text-main">Step 4: Pipeline Execution Preview</h3>
-            <p className="text-xs text-muted">Review the end-to-end deterministic automation flow.</p>
+            <h3 className="t-section-title">Review the run order</h3>
+            <p className="text-xs text-muted">Check the order the steps run in before saving.</p>
           </div>
 
-          <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-divider">
-            {/* Stage 1: Trigger */}
-            <div className="relative">
-              <div className="absolute -left-6 top-1 w-5 h-5 rounded-full bg-[#FF6B4A] text-white flex items-center justify-center text-[10px] font-bold">
-                1
-              </div>
-              <div className="p-4 rounded-xl bg-hover/40 border border-divider">
-                <span className="text-[10px] font-mono font-bold text-[#FF6B4A] uppercase">Trigger</span>
-                <h4 className="text-xs font-bold text-main mt-0.5">{triggerType.replace('_', ' ')}</h4>
-              </div>
-            </div>
+          <ol className="divide-y divide-line border border-line rounded-lg text-sm">
+            <li className="flex gap-3 px-4 py-3">
+              <span className="w-14 shrink-0 text-xs text-muted pt-0.5">When</span>
+              <span className="text-main">{triggerLabel(triggerType)}</span>
+            </li>
+            <li className="flex gap-3 px-4 py-3">
+              <span className="w-14 shrink-0 text-xs text-muted pt-0.5">Only if</span>
+              <span className="text-main">{conditionSummary(conditions)}</span>
+            </li>
+            {actions.map((a, i) => (
+              <li key={a.id} className="flex gap-3 px-4 py-3">
+                <span className="w-14 shrink-0 text-xs text-muted pt-0.5 tabular-nums">Then {i + 1}</span>
+                <span className="text-main">{actionLabel(a.type)}</span>
+              </li>
+            ))}
+          </ol>
 
-            {/* Stage 2: Conditions */}
-            <div className="relative">
-              <div className="absolute -left-6 top-1 w-5 h-5 rounded-full bg-amber-500 text-white flex items-center justify-center text-[10px] font-bold">
-                2
-              </div>
-              <div className="p-4 rounded-xl bg-hover/40 border border-divider">
-                <span className="text-[10px] font-mono font-bold text-amber-400 uppercase">Conditions</span>
-                <p className="text-xs text-main mt-0.5">
-                  {conditions.length === 0
-                    ? 'Always execute (no filter restrictions)'
-                    : `${conditions.length} condition criteria must match`}
-                </p>
-              </div>
-            </div>
-
-            {/* Stage 3: Actions */}
-            <div className="relative">
-              <div className="absolute -left-6 top-1 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-bold">
-                3
-              </div>
-              <div className="p-4 rounded-xl bg-hover/40 border border-divider space-y-2">
-                <span className="text-[10px] font-mono font-bold text-emerald-400 uppercase">Actions Chain</span>
-                <div className="space-y-1.5">
-                  {actions.map((a, i) => (
-                    <div key={i} className="flex items-center gap-2 text-xs text-main font-mono">
-                      <span className="text-muted">#{i + 1}</span>
-                      <span>{a.type}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex justify-between pt-4 border-t border-divider">
+          <div className="flex justify-between pt-4 border-t border-line">
             <button
               onClick={() => setActiveStep('actions')}
-              className="px-4 py-2 rounded-xl bg-hover border border-divider text-xs font-semibold text-main"
+              className="btn btn-ghost btn-sm"
             >
               Back
             </button>
             <button
               onClick={() => handleSave('active')}
               disabled={saving}
-              className="px-6 py-2.5 rounded-xl bg-[#FF6B4A] hover:bg-[#FF552B] text-white text-xs font-bold shadow-[0_0_20px_rgba(255,107,74,0.3)] transition-all flex items-center gap-2"
+              className="btn btn-primary"
             >
               <Check size={14} />
-              <span>{saving ? 'Activating...' : 'Confirm & Save Workflow'}</span>
+              <span>{saving ? 'Activating…' : 'Save and activate'}</span>
             </button>
           </div>
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 }

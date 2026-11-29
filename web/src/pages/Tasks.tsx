@@ -13,6 +13,7 @@ import {
   EmptyState, SkeletonRow, type MetricItem
 } from '../components/ui/ObsidianPrimitives';
 import { FlowStepper } from '../components/ui/FlowMotion';
+import { fmtDate, fmtTime } from '../lib/dates';
 
 interface Task {
   id: string;
@@ -30,10 +31,10 @@ interface Task {
 }
 
 const STATUS_COLUMNS: { key: Task['status']; label: string; dot: string }[] = [
-  { key: 'todo',        label: 'To Do',       dot: 'bg-zinc-400' },
-  { key: 'in_progress', label: 'In Progress', dot: 'bg-blue-400' },
-  { key: 'review',      label: 'In Review',   dot: 'bg-purple-400' },
-  { key: 'done',        label: 'Completed',   dot: 'bg-emerald-400' },
+  { key: 'todo',        label: 'To do',       dot: 'bg-line-strong' },
+  { key: 'in_progress', label: 'In progress', dot: 'bg-info' },
+  { key: 'review',      label: 'In review',   dot: 'bg-ledger' },
+  { key: 'done',        label: 'Completed',   dot: 'bg-success' },
 ];
 
 export default function Tasks() {
@@ -265,22 +266,23 @@ export default function Tasks() {
   const reviewCount = tasks.filter(t => t.status === 'review').length;
   const todoCount = tasks.filter(t => t.status === 'todo').length;
 
+  const overdueCount = tasks.filter(t => t.status !== 'done' && t.due_date && new Date(t.due_date) < new Date()).length;
   const metrics: MetricItem[] = useMemo(() => [
-    { label: 'TOTAL QUEUE', value: tasks.length < 10 ? `0${tasks.length}` : tasks.length },
-    { label: 'TO DO', value: todoCount < 10 ? `0${todoCount}` : todoCount },
-    { label: 'IN PROGRESS', value: inProgressCount < 10 ? `0${inProgressCount}` : inProgressCount, isOrange: inProgressCount > 0 },
-    { label: 'IN REVIEW', value: reviewCount < 10 ? `0${reviewCount}` : reviewCount },
-    { label: 'COMPLETED', value: completedCount < 10 ? `0${completedCount}` : completedCount },
-    { label: 'SPRINT VELOCITY', value: '88.5%', indicator: 'On Schedule' },
-  ], [tasks, todoCount, inProgressCount, reviewCount, completedCount]);
+    { label: 'All tasks', value: tasks.length },
+    { label: 'To do', value: todoCount },
+    { label: 'In progress', value: inProgressCount, isOrange: inProgressCount > 0 },
+    { label: 'In review', value: reviewCount },
+    { label: 'Done', value: completedCount, indicator: tasks.length ? `${Math.round((completedCount / tasks.length) * 100)}% of all tasks` : undefined },
+    { label: 'Overdue', value: overdueCount },
+  ], [tasks, todoCount, inProgressCount, reviewCount, completedCount, overdueCount]);
 
   return (
     <div className="flex-1 space-y-6 pb-12 font-sans select-none text-muted">
       
       {/* ── Page Header ── */}
       <PageHeader
-        title="Deliverables & Execution"
-        description="High-density sprint backlog, task priorities, and cross-functional ownership."
+        title="Tasks"
+        description="Everything that needs doing, by status, priority and owner."
         actions={
           <>
             <button
@@ -293,10 +295,10 @@ export default function Tasks() {
             {canManage && (
               <button
                 onClick={() => setIsCreateModalOpen(true)}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent/90 text-white text-xs font-semibold transition-all shadow-sm shadow-accent/20"
+                className="btn btn-primary btn-sm"
               >
                 <Plus size={14} />
-                <span>New Task</span>
+                <span>New task</span>
               </button>
             )}
           </>
@@ -311,9 +313,9 @@ export default function Tasks() {
         <div className="flex items-center gap-3 flex-1 min-w-[240px] max-w-sm">
           <div className="relative w-full">
             <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input
+            <input aria-label="Search tasks or assignees"
               type="text"
-              placeholder="Search deliverables, scopes, or assignees..."
+              placeholder="Search tasks or assignees…"
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="w-full pl-8 pr-7 py-1.5 bg-surface-2 border border-line focus:border-accent/40 rounded-lg text-xs text-text placeholder-muted/60 focus:outline-none transition-colors"
@@ -326,26 +328,26 @@ export default function Tasks() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Project Filter */}
-          <select
+          <select aria-label="Filter by project"
             value={projectFilter}
             onChange={e => setProjectFilter(e.target.value)}
-            className="bg-surface-2 border border-line text-[11px] font-medium text-text rounded-lg px-2.5 py-1.5 focus:outline-none"
+            className="bg-surface-2 border border-line text-2xs font-medium text-text rounded-lg px-2.5 py-1.5 focus:outline-none"
           >
-            <option value="all">All Projects</option>
+            <option value="all">All projects</option>
             {projects.map(p => (
               <option key={p.id} value={p.id}>{p.title}</option>
             ))}
           </select>
 
           {/* Priority Filter */}
-          <select
+          <select aria-label="Filter by priority"
             value={priorityFilter}
             onChange={e => setPriorityFilter(e.target.value)}
-            className="bg-surface-2 border border-line text-[11px] font-medium text-text rounded-lg px-2.5 py-1.5 focus:outline-none"
+            className="bg-surface-2 border border-line text-2xs font-medium text-text rounded-lg px-2.5 py-1.5 focus:outline-none"
           >
-            <option value="all">All Priorities</option>
+            <option value="all">All priorities</option>
             <option value="low">Low</option>
             <option value="medium">Medium</option>
             <option value="high">High</option>
@@ -357,7 +359,7 @@ export default function Tasks() {
             <button
               onClick={() => setViewMode('board')}
               className={`p-1.5 rounded-md text-xs transition-colors ${
-                viewMode === 'board' ? 'bg-card-bg text-text shadow-xs' : 'text-muted hover:text-text'
+ viewMode === 'board' ? 'bg-card-bg text-text shadow-xs' : 'text-muted hover:text-text'
               }`}
               title="Kanban board"
             >
@@ -366,7 +368,7 @@ export default function Tasks() {
             <button
               onClick={() => setViewMode('list')}
               className={`p-1.5 rounded-md text-xs transition-colors ${
-                viewMode === 'list' ? 'bg-card-bg text-text shadow-xs' : 'text-muted hover:text-text'
+ viewMode === 'list' ? 'bg-card-bg text-text shadow-xs' : 'text-muted hover:text-text'
               }`}
               title="Table view"
             >
@@ -382,100 +384,80 @@ export default function Tasks() {
       ) : filteredTasks.length === 0 ? (
         <EmptyState
           icon={CheckSquare}
-          title="No deliverables found"
-          description={search ? "No tasks match the active filters." : "Create your first task deliverable to begin sprint execution."}
-          action={canManage && !search ? { label: "Create First Task", onClick: () => setIsCreateModalOpen(true) } : undefined}
+          title={search ? "No tasks match your filters" : "No tasks yet"}
+          description={search ? "Try a different search, or clear the filters." : "Create a task to start tracking work."}
+          action={canManage && !search ? { label: "New task", onClick: () => setIsCreateModalOpen(true) } : undefined}
+          showFox={!search}
         />
       ) : viewMode === 'board' ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start pb-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 items-start pb-6">
           {STATUS_COLUMNS.map(col => {
             const colTasks = filteredTasks.filter(t => t.status === col.key);
             return (
-              <div
+              <section
                 key={col.key}
-                className="bg-card-bg border border-divider rounded-xl shadow-sm p-3.5 flex flex-col min-h-[460px]"
+                aria-label={`${col.label}, ${colTasks.length} tasks`}
+                className="bg-surface-2/60 rounded-xl p-2 flex flex-col md:min-h-[420px]"
               >
-                {/* Column Header */}
-                <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-divider px-1">
-                  <div className="flex items-center gap-2">
-                    <span className={`w-2 h-2 rounded-full ${col.dot}`} />
-                    <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-main">{col.label}</span>
-                  </div>
-                  <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-surface-2 border border-line text-muted">
-                    {colTasks.length}
-                  </span>
-                </div>
+                <header className="flex items-center gap-2 px-2 pt-1 pb-2.5">
+                  <span className={`w-2 h-2 rounded-full ${col.dot}`} aria-hidden />
+                  <h3 className="text-sm font-medium text-main">{col.label}</h3>
+                  <span className="text-xs text-muted tabular-nums">{colTasks.length}</span>
+                </header>
 
-                {/* Task Cards */}
-                <div className="space-y-2.5 flex-1 overflow-y-auto pr-0.5">
-                  {colTasks.map((task, tIdx) => {
+                <ul className="space-y-2 flex-1">
+                  {colTasks.map((task) => {
                     const isCrit = task.priority === 'critical';
                     const isHigh = task.priority === 'high';
+                    const overdue = task.status !== 'done' && task.due_date && new Date(task.due_date) < new Date();
 
                     return (
-                      <motion.div
-                        layout
-                        layoutId={`task-${task.id}`}
-                        key={task.id}
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.22, delay: Math.min(tIdx * 0.03, 0.3), ease: [0.16, 1, 0.3, 1] }}
-                        whileHover={{ y: -2, transition: { duration: 0.15 } }}
-                        whileTap={{ scale: 0.98 }}
-                        onClick={() => handleSelectTask(task)}
-                        className={`p-3.5 bg-surface-2/40 hover:bg-surface-2 border rounded-xl shadow-xs transition-all cursor-pointer group space-y-2.5 ${
-                          isCrit ? 'border-red-500/40 hover:border-red-500/70' :
-                          isHigh ? 'border-accent/40 hover:border-accent/70' :
-                          'border-line hover:border-accent/30'
-                        }`}
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <span className={`text-[9px] font-mono font-semibold uppercase px-2 py-0.5 rounded-md ${
-                            isCrit ? 'bg-red-500/10 text-red-500 dark:text-red-400 border border-red-500/20' :
-                            isHigh ? 'bg-accent-soft text-accent border border-accent/20' :
-                            'bg-surface-2 text-muted border border-line'
-                          }`}>
-                            {task.priority}
-                          </span>
+                      <motion.li layout layoutId={`task-${task.id}`} key={task.id}>
+                        <button
+                          type="button"
+                          onClick={() => handleSelectTask(task)}
+                          className="w-full text-left p-3 bg-surface border border-line hover:border-line-strong rounded-lg shadow-xs transition-colors"
+                        >
                           {task.project && (
-                            <span className="text-[10px] font-mono text-muted truncate max-w-[120px]">
-                              {task.project.title}
-                            </span>
+                            <span className="block text-2xs text-muted truncate mb-1">{task.project.title}</span>
                           )}
-                        </div>
-
-                        <h4 className="text-xs font-semibold text-main group-hover:text-accent transition-colors leading-snug">
-                          {task.title}
-                        </h4>
-
-                        {task.description && (
-                          <p className="text-[11px] text-muted line-clamp-2 leading-relaxed">
-                            {task.description}
-                          </p>
-                        )}
-
-                        <div className="flex items-center justify-between pt-2 border-t border-divider text-[10px] font-mono text-muted">
-                          <span>{task.due_date ? new Date(task.due_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'No deadline'}</span>
-                          <span className="text-main font-medium">{task.assignee?.full_name?.split(' ')[0] || 'Unassigned'}</span>
-                        </div>
-                      </motion.div>
+                          <span className="block text-sm font-medium text-main leading-snug">{task.title}</span>
+                          {task.description && (
+                            <span className="block text-xs text-muted line-clamp-2 mt-1">{task.description}</span>
+                          )}
+                          <span className="mt-3 flex items-center gap-2 text-2xs text-muted">
+                            {(isCrit || isHigh) && (
+                              <span className={`inline-flex items-center gap-1 font-medium ${isCrit ? 'text-danger' : 'text-warning'}`}>
+                                <span className={`w-1.5 h-1.5 rounded-full ${isCrit ? 'bg-danger' : 'bg-warning'}`} aria-hidden />
+                                {isCrit ? 'Critical' : 'High'}
+                              </span>
+                            )}
+                            <span className={`tabular-nums ${overdue ? 'text-danger' : ''}`}>
+                              {task.due_date
+                                ? `${overdue ? 'Overdue · ' : ''}${fmtDate(task.due_date, undefined, { month: 'short', day: 'numeric' })}`
+                                : 'No due date'}
+                            </span>
+                            <span className="ml-auto truncate text-main">
+                              {task.assignee?.full_name?.split(' ')[0] || 'Unassigned'}
+                            </span>
+                          </span>
+                        </button>
+                      </motion.li>
                     );
                   })}
 
                   {colTasks.length === 0 && (
-                    <div className="h-24 flex items-center justify-center border border-dashed border-divider rounded-xl text-[11px] text-muted/60">
-                      Empty column
-                    </div>
+                    <li className="px-2 py-6 text-center text-xs text-faint">No tasks</li>
                   )}
-                </div>
-              </div>
+                </ul>
+              </section>
             );
           })}
         </div>
       ) : (
         <div className="bg-card-bg border border-divider rounded-xl shadow-sm overflow-hidden">
-          <div className="grid grid-cols-12 gap-4 px-4 py-2.5 border-b border-divider text-[10px] font-mono font-bold text-muted uppercase tracking-wider bg-surface-2/50">
-            <div className="col-span-5">Task Deliverable</div>
+          <div className="grid grid-cols-12 gap-4 px-4 py-2.5 border-b border-divider text-2xs font-medium text-muted uppercase tracking-wide bg-surface-2/50">
+            <div className="col-span-5">Task</div>
             <div className="col-span-2">Project Scope</div>
             <div className="col-span-2">Stage Status</div>
             <div className="col-span-1">Priority</div>
@@ -496,7 +478,7 @@ export default function Tasks() {
                   <div className="font-semibold text-main group-hover:text-accent transition-colors truncate">
                     {t.title}
                   </div>
-                  {t.description && <div className="text-muted text-[11px] truncate mt-0.5">{t.description}</div>}
+                  {t.description && <div className="text-muted text-2xs truncate mt-0.5">{t.description}</div>}
                 </div>
 
                 <div className="col-span-2 text-muted font-medium truncate">
@@ -508,15 +490,15 @@ export default function Tasks() {
                 </div>
 
                 <div className="col-span-1">
-                  <span className="text-[10px] font-mono uppercase text-muted">
+                  <span className="text-2xs text-muted">
                     {t.priority}
                   </span>
                 </div>
 
-                <div className="col-span-2 text-right text-[11px] font-mono">
+                <div className="col-span-2 text-right text-2xs tabular-nums">
                   <span className="text-main block">{t.assignee?.full_name?.split(' ')[0] || 'Unassigned'}</span>
-                  <span className="text-muted text-[10px]">
-                    {t.due_date ? new Date(t.due_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '—'}
+                  <span className="text-muted text-2xs">
+                    {t.due_date ? fmtDate(t.due_date, undefined, { month: 'short', day: 'numeric' }) : '—'}
                   </span>
                 </div>
               </motion.div>
@@ -543,9 +525,11 @@ export default function Tasks() {
                 className="flex-1 bg-surface-2 border border-line rounded-lg px-3 py-1.5 text-xs text-text placeholder-muted/60 focus:outline-none focus:border-accent/50"
               />
               <button
+                type="button"
+                aria-label="Post comment"
                 onClick={handleAddComment}
                 disabled={!newComment.trim()}
-                className="p-2 bg-accent hover:bg-accent/90 disabled:opacity-40 text-white rounded-lg transition-all shadow-xs"
+                className="p-2 bg-accent hover:bg-accent/90 disabled:opacity-40 text-accent-fg rounded-lg transition-all shadow-xs"
               >
                 <Send size={13} />
               </button>
@@ -556,7 +540,7 @@ export default function Tasks() {
           <div className="space-y-4 text-xs">
             {selectedTask.description && (
               <div>
-                <span className="text-[10px] font-mono uppercase tracking-wider text-muted block mb-1">Specifications</span>
+                <span className="text-2xs text-muted block mb-1">Specifications</span>
                 <p className="text-muted bg-card-bg p-3 rounded border border-divider leading-relaxed whitespace-pre-wrap">
                   {selectedTask.description}
                 </p>
@@ -564,11 +548,11 @@ export default function Tasks() {
             )}
 
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-wider text-muted block mb-1.5">Stage Workflow</span>
+              <span className="text-2xs text-muted block mb-1.5">Stage Workflow</span>
               <FlowStepper
                 steps={[
-                  { key: 'todo', label: 'To Do' },
-                  { key: 'in_progress', label: 'In Progress' },
+                  { key: 'todo', label: 'To do' },
+                  { key: 'in_progress', label: 'In progress' },
                   { key: 'review', label: 'Review' },
                   { key: 'done', label: 'Done' }
                 ]}
@@ -580,42 +564,42 @@ export default function Tasks() {
 
             <div className="grid grid-cols-2 gap-3 bg-card-bg p-3 rounded border border-divider">
               <div>
-                <span className="text-[10px] font-mono text-muted block mb-0.5">Assignee</span>
+                <span className="text-2xs tabular-nums text-muted block mb-0.5">Assignee</span>
                 <span className="text-main font-medium">{selectedTask.assignee?.full_name || 'Unassigned'}</span>
               </div>
               <div>
-                <span className="text-[10px] font-mono text-muted block mb-0.5">Due Date</span>
-                <span className="text-main font-mono text-[11px]">
-                  {selectedTask.due_date ? new Date(selectedTask.due_date).toLocaleDateString() : 'Continuous'}
+                <span className="text-2xs tabular-nums text-muted block mb-0.5">Due Date</span>
+                <span className="text-main tabular-nums text-2xs">
+                  {selectedTask.due_date ? fmtDate(selectedTask.due_date) : 'Continuous'}
                 </span>
               </div>
               <div>
-                <span className="text-[10px] font-mono text-muted block mb-0.5">Project Scope</span>
+                <span className="text-2xs tabular-nums text-muted block mb-0.5">Project Scope</span>
                 <span className="text-main font-medium">{selectedTask.project?.title || 'General'}</span>
               </div>
               <div>
-                <span className="text-[10px] font-mono text-muted block mb-0.5">Estimated Hours</span>
-                <span className="text-main font-mono">{selectedTask.estimated_hours ? `${selectedTask.estimated_hours}h` : '—'}</span>
+                <span className="text-2xs tabular-nums text-muted block mb-0.5">Estimated Hours</span>
+                <span className="text-main tabular-nums">{selectedTask.estimated_hours ? `${selectedTask.estimated_hours}h` : '—'}</span>
               </div>
             </div>
 
             {/* Comments Thread */}
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-wider text-muted block mb-2">
+              <span className="text-2xs text-muted block mb-2">
                 Activity Stream ({comments.length})
               </span>
               <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                 {loadingComments ? (
-                  <div className="h-12 bg-white/[0.02] rounded animate-pulse" />
+                  <div className="h-12 bg-ink/[0.02] rounded animate-pulse" />
                 ) : comments.length === 0 ? (
-                  <div className="text-muted text-[11px] italic py-2">No notes logged yet.</div>
+                  <div className="text-muted text-2xs italic py-2">No notes logged yet.</div>
                 ) : (
                   comments.map(c => (
-                    <div key={c.id} className="bg-card-bg p-2.5 rounded border border-divider text-[11px]">
+                    <div key={c.id} className="bg-card-bg p-2.5 rounded border border-divider text-2xs">
                       <div className="flex items-center justify-between mb-1">
                         <span className="font-semibold text-main">{c.author?.full_name || 'User'}</span>
-                        <span className="text-[9px] font-mono text-zinc-600">
-                          {new Date(c.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        <span className="text-2xs tabular-nums text-muted">
+                          {fmtTime(c.created_at, [], { hour: '2-digit', minute: '2-digit' })}
                         </span>
                       </div>
                       <p className="text-muted">{c.content}</p>
@@ -630,12 +614,12 @@ export default function Tasks() {
 
       {/* ── Create Task Modal ── */}
       {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-scrim/75 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-lg bg-card-bg border border-divider rounded-xl p-5 sm:p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-divider">
               <div>
-                <h2 className="text-sm font-bold text-main uppercase tracking-wider font-mono">New Deliverable</h2>
-                <p className="text-[11px] text-muted mt-0.5">Assign backlog item, set priority and estimate effort</p>
+                <h2 className="text-sm font-semibold text-main uppercase tracking-wider">New task</h2>
+                <p className="text-2xs text-muted mt-0.5">Assign backlog item, set priority and estimate effort</p>
               </div>
               <button onClick={() => setIsCreateModalOpen(false)} className="text-muted hover:text-main">
                 <X size={15} />
@@ -643,45 +627,45 @@ export default function Tasks() {
             </div>
 
             {taskError && (
-              <div className="bg-red-500/10 border border-red-500/20 rounded p-2.5 text-xs text-red-400">
+              <div className="bg-danger/10 border border-danger/20 rounded p-2.5 text-xs text-danger">
                 {taskError}
               </div>
             )}
 
             <form onSubmit={handleCreateTask} className="space-y-4">
               <div>
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
-                  Deliverable Title <span className="text-[#FF6B4A]">*</span>
+                <label htmlFor="tasks-deliverable-title" className="text-2xs font-medium text-muted block mb-1">
+                  Deliverable Title <span className="text-accent">*</span>
                 </label>
-                <input
+                <input id="tasks-deliverable-title"
                   type="text"
                   required
                   placeholder="e.g. Implement LiveKit SFU node optimization"
                   value={newTitle}
                   onChange={e => setNewTitle(e.target.value)}
-                  className="w-full bg-app border border-divider focus:border-[#FF6B4A]/50 rounded px-3 py-2 text-xs text-main placeholder-zinc-500 focus:outline-none transition-colors"
+                  className="w-full bg-app border border-divider focus:border-accent/50 rounded px-3 py-2 text-xs text-main placeholder-muted focus:outline-none transition-colors"
                 />
               </div>
 
               <div>
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
+                <label htmlFor="tasks-specifications-requirements" className="text-2xs font-medium text-muted block mb-1">
                   Specifications & Requirements
                 </label>
-                <textarea
+                <textarea id="tasks-specifications-requirements"
                   rows={2}
                   placeholder="Task details, criteria, architecture notes..."
                   value={newDesc}
                   onChange={e => setNewDesc(e.target.value)}
-                  className="w-full bg-app border border-divider focus:border-[#FF6B4A]/50 rounded px-3 py-2 text-xs text-main placeholder-zinc-500 focus:outline-none transition-colors resize-none"
+                  className="w-full bg-app border border-divider focus:border-accent/50 rounded px-3 py-2 text-xs text-main placeholder-muted focus:outline-none transition-colors resize-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
-                    Project Workstream
+                  <label htmlFor="tasks-project" className="text-2xs font-medium text-muted block mb-1">
+                    Project
                   </label>
-                  <select
+                  <select id="tasks-project"
                     value={newProject}
                     onChange={e => setNewProject(e.target.value)}
                     className="w-full bg-app border border-divider rounded px-2.5 py-1.5 text-xs text-main focus:outline-none"
@@ -694,10 +678,10 @@ export default function Tasks() {
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
+                  <label htmlFor="tasks-priority" className="text-2xs font-medium text-muted block mb-1">
                     Priority
                   </label>
-                  <select
+                  <select id="tasks-priority"
                     value={newPriority}
                     onChange={e => setNewPriority(e.target.value as any)}
                     className="w-full bg-app border border-divider rounded px-2.5 py-1.5 text-xs text-main focus:outline-none"
@@ -712,10 +696,10 @@ export default function Tasks() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
+                  <label htmlFor="tasks-assignee" className="text-2xs font-medium text-muted block mb-1">
                     Assignee
                   </label>
-                  <select
+                  <select id="tasks-assignee"
                     value={newAssignee}
                     onChange={e => setNewAssignee(e.target.value)}
                     className="w-full bg-app border border-divider rounded px-2.5 py-1.5 text-xs text-main focus:outline-none"
@@ -728,10 +712,10 @@ export default function Tasks() {
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
+                  <label htmlFor="tasks-target-deadline" className="text-2xs font-medium text-muted block mb-1">
                     Target Deadline
                   </label>
-                  <input
+                  <input id="tasks-target-deadline"
                     type="date"
                     value={newDueDate}
                     onChange={e => setNewDueDate(e.target.value)}
@@ -751,7 +735,7 @@ export default function Tasks() {
                 <button
                   type="submit"
                   disabled={creating || !newTitle.trim()}
-                  className="px-4 py-1.5 bg-accent hover:bg-accent/90 disabled:opacity-40 text-white font-semibold text-xs rounded-lg transition-all shadow-sm shadow-accent/20"
+                  className="btn btn-primary btn-sm"
                 >
                   {creating ? 'Saving...' : 'Create Task'}
                 </button>

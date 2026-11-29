@@ -144,7 +144,7 @@ export default function NotificationSettings() {
             <button
               type="button"
               onClick={requestNotificationPermission}
-              className="px-3 py-1.5 rounded-xl bg-accent hover:bg-accent/90 text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-accent hover:bg-accent/90 text-accent-fg text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
             >
               Enable Notifications
             </button>
@@ -290,19 +290,19 @@ export default function NotificationSettings() {
         >
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
             {notifications.quietHoursEnabled && (
-              <div className="flex items-center gap-1.5 font-mono text-xs text-text">
+              <div className="flex items-center gap-1.5 tabular-nums text-xs text-text">
                 <input
                   type="time"
                   value={notifications.quietHoursStart || '22:00'}
                   onChange={(e) => handleToggleNotification('quietHoursStart', e.target.value)}
-                  className="px-2 py-1 rounded-lg bg-surface-2 border border-line text-xs font-mono focus:outline-none focus:border-accent"
+                  className="px-2 py-1 rounded-lg bg-surface-2 border border-line text-xs tabular-nums focus:outline-none focus:border-accent"
                 />
                 <span className="text-muted">to</span>
                 <input
                   type="time"
                   value={notifications.quietHoursEnd || '08:00'}
                   onChange={(e) => handleToggleNotification('quietHoursEnd', e.target.value)}
-                  className="px-2 py-1 rounded-lg bg-surface-2 border border-line text-xs font-mono focus:outline-none focus:border-accent"
+                  className="px-2 py-1 rounded-lg bg-surface-2 border border-line text-xs tabular-nums focus:outline-none focus:border-accent"
                 />
               </div>
             )}
@@ -327,13 +327,13 @@ export default function NotificationSettings() {
               value={testEmailAddress}
               onChange={(e) => setTestEmailAddress(e.target.value)}
               placeholder="recipient@example.com"
-              className="flex-1 px-3.5 py-2 rounded-xl bg-surface-2 border border-line text-xs text-text placeholder-muted focus:outline-none focus:border-accent font-mono"
+              className="flex-1 px-3.5 py-2 rounded-xl bg-surface-2 border border-line text-xs text-text placeholder-muted focus:outline-none focus:border-accent tabular-nums"
             />
             <button
               type="button"
               onClick={handleSendTestEmail}
               disabled={testEmailSending}
-              className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded bg-accent hover:bg-accent/90 disabled:opacity-50 text-white font-semibold text-[11px] transition-colors shrink-0 cursor-pointer"
+              className="btn btn-primary btn-sm shrink-0"
             >
               <RefreshCw size={12} className={testEmailSending ? 'animate-spin' : ''} />
               <span>{testEmailSending ? 'Dispatching...' : 'Send Test Email'}</span>
@@ -343,18 +343,18 @@ export default function NotificationSettings() {
           {testEmailResult && (
             <div
               className={`p-3.5 rounded-xl text-xs font-mono border transition-colors ${
-                testEmailResult.success
-                  ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
-                  : 'bg-red-500/10 border-red-500/20 text-red-400'
+ testEmailResult.success
+                  ? 'bg-success/10 border-success/20 text-success'
+                  : 'bg-danger/10 border-danger/20 text-danger'
               }`}
             >
-              <div className="font-bold flex items-center gap-1.5 mb-0.5">
+              <div className="font-semibold flex items-center gap-1.5 mb-0.5">
                 {testEmailResult.success ? <CheckCircle2 size={13} /> : <AlertCircle size={13} />}
                 <span>{testEmailResult.success ? 'Resend Delivery Verified' : 'Delivery Error'}</span>
               </div>
               <div>{testEmailResult.message}</div>
               {testEmailResult.deliveryId && (
-                <div className="text-[10px] text-muted mt-1">
+                <div className="text-2xs text-muted mt-1">
                   Delivery ID: {testEmailResult.deliveryId}
                 </div>
               )}

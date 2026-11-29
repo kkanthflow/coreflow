@@ -13,6 +13,7 @@ import {
 import {
   PageHeader, MetricStrip, StatusSignal, EmptyState, SkeletonRow, type MetricItem
 } from '../components/ui/ObsidianPrimitives';
+import { fmtDate } from '../lib/dates';
 
 export function deriveInvoiceStatus(inv: {
   total_amount?: number;
@@ -57,18 +58,18 @@ interface Invoice {
 }
 
 const CLIENT_STATUS_FILTERS = [
-  { key: 'all',            label: 'All Invoices' },
+  { key: 'all',            label: 'All' },
   { key: 'unpaid',         label: 'Unpaid' },
-  { key: 'partially_paid', label: 'Partially Paid' },
+  { key: 'partially_paid', label: 'Partly paid' },
   { key: 'paid',           label: 'Paid' },
   { key: 'overdue',        label: 'Overdue' },
 ];
 
 const ADMIN_STATUS_FILTERS = [
-  { key: 'all',            label: 'All Invoices' },
-  { key: 'unpaid',         label: 'Awaiting Payment' },
-  { key: 'partially_paid', label: 'Partially Paid' },
-  { key: 'paid',           label: 'Settled & Paid' },
+  { key: 'all',            label: 'All' },
+  { key: 'unpaid',         label: 'Awaiting payment' },
+  { key: 'partially_paid', label: 'Partly paid' },
+  { key: 'paid',           label: 'Paid' },
   { key: 'overdue',        label: 'Overdue' },
   { key: 'draft',          label: 'Drafts' },
 ];
@@ -229,11 +230,10 @@ export default function Invoices() {
 
   const metrics: MetricItem[] = useMemo(() => [
     { label: isClient ? 'TOTAL BILLED' : 'TOTAL INVOICED', value: formatCurrency(totalInvoiced, defaultCurrency) },
-    { label: isClient ? 'AMOUNT SETTLED' : 'COLLECTED REVENUE', value: formatCurrency(totalPaid, defaultCurrency), indicator: 'Settled' },
+    { label: isClient ? 'Amount paid' : 'Collected', value: formatCurrency(totalPaid, defaultCurrency) },
     { label: isClient ? 'BALANCE DUE' : 'RECEIVABLES', value: formatCurrency(totalOutstanding, defaultCurrency), isOrange: totalOutstanding > 0 },
-    { label: 'OVERDUE CLAIMS', value: overdueCount < 10 ? `0${overdueCount}` : overdueCount, trend: overdueCount > 0 ? 'Requires Action' : undefined },
-    { label: 'TOTAL INVOICES', value: invoices.length < 10 ? `0${invoices.length}` : invoices.length },
-    { label: 'LEDGER HEALTH', value: '100% Synced' },
+    { label: 'Overdue', value: overdueCount, trend: overdueCount > 0 ? 'Needs follow-up' : undefined },
+    { label: 'TOTAL INVOICES', value: invoices.length },
   ], [totalInvoiced, totalPaid, totalOutstanding, overdueCount, invoices, defaultCurrency, isClient]);
 
   return (
@@ -241,8 +241,8 @@ export default function Invoices() {
       
       {/* ── Page Header Standard ── */}
       <PageHeader
-        title={isClient ? 'My Invoices' : 'Invoices & Billing Telemetry'}
-        description={isClient ? 'Review project invoices, payment history, settlement receipts, and outstanding balances.' : 'Accounts receivable governance, payment tracking, and ledger reconciliation.'}
+        title={isClient ? 'My Invoices' : 'Invoices'}
+        description={isClient ? 'Review project invoices, payment history, settlement receipts, and outstanding balances.' : 'Create invoices, track what’s been paid, and follow up on what’s due.'}
         actions={
           <div className="flex items-center gap-2">
             <button
@@ -255,10 +255,10 @@ export default function Invoices() {
             {canManage && (
               <button
                 onClick={() => navigate('/invoices/new')}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent/90 text-white text-xs font-semibold transition-all shadow-sm shadow-accent/20"
+                className="btn btn-primary btn-sm"
               >
                 <Plus size={14} />
-                <span>Create Invoice</span>
+                <span>Create invoice</span>
               </button>
             )}
           </div>
@@ -273,7 +273,7 @@ export default function Invoices() {
         <div className="flex items-center gap-3 flex-1 min-w-[240px] max-w-sm">
           <div className="relative w-full">
             <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input
+            <input aria-label="Search invoices"
               type="text"
               placeholder={isClient ? "Search by invoice # or issuing business..." : "Search invoice ID or client..."}
               value={search}
@@ -288,13 +288,13 @@ export default function Invoices() {
           </div>
         </div>
 
-        <div className="flex bg-surface-2 border border-line rounded-lg p-0.5 overflow-x-auto">
+        <div className="flex max-w-full min-w-0 bg-surface-2 border border-line rounded-lg p-0.5 overflow-x-auto">
           {activeFilters.map(f => (
             <button
               key={f.key}
               onClick={() => { setFilter(f.key); setCurrentPage(1); }}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors whitespace-nowrap ${
-                filter === f.key
+              className={`px-2.5 py-1 rounded-md text-2xs font-medium transition-colors whitespace-nowrap ${
+ filter === f.key
                   ? 'bg-card-bg text-text font-semibold shadow-xs'
                   : 'text-muted hover:text-text'
               }`}
@@ -325,10 +325,10 @@ export default function Invoices() {
         <div className="space-y-4">
           {/* 1. DESKTOP VIEW: Structured Tabular Grid (md and up) */}
           <div className="hidden md:block bg-card-bg border border-divider rounded-xl shadow-sm overflow-hidden">
-            <div className="grid grid-cols-12 gap-4 px-4 py-2.5 border-b border-divider text-[10px] font-mono font-bold text-muted uppercase tracking-wider bg-surface-2/50">
+            <div className="grid grid-cols-12 gap-4 px-4 py-2.5 border-b border-divider text-2xs font-medium text-muted uppercase tracking-wide bg-surface-2/50">
               <div className="col-span-3">Invoice Number</div>
-              <div className="col-span-3">{isClient ? 'Issuing Business' : 'Client Entity'}</div>
-              <div className="col-span-2">Settlement Status</div>
+              <div className="col-span-3">{isClient ? 'Issuing Business' : 'Client'}</div>
+              <div className="col-span-2">Status</div>
               <div className="col-span-2">Issue / Due Date</div>
               <div className="col-span-2 text-right">Total & Balance</div>
             </div>
@@ -336,7 +336,7 @@ export default function Invoices() {
             <div className="divide-y divide-divider">
               {paginatedInvoices.map((inv, idx) => {
                 const issuingBusiness = inv.organizations?.name || inv.owner?.full_name || 'Auvryn Business';
-                const clientName = inv.clients?.company_name || inv.clients?.name || 'Unassigned Client';
+                const clientName = inv.clients?.company_name || inv.clients?.name || 'No client';
 
                 return (
                   <motion.div
@@ -350,7 +350,7 @@ export default function Invoices() {
                       className="grid grid-cols-12 gap-4 px-4 py-3 hover:bg-hover/60 transition-colors items-center text-xs group cursor-pointer"
                     >
                       <div className="col-span-3 min-w-0 pr-2">
-                        <div className="font-mono font-bold text-main group-hover:text-accent transition-colors truncate">
+                        <div className="tabular-nums font-semibold text-main group-hover:text-accent transition-colors truncate">
                           {inv.invoice_number}
                         </div>
                       </div>
@@ -359,7 +359,7 @@ export default function Invoices() {
                         <div className="font-semibold text-main truncate">
                           {isClient ? issuingBusiness : clientName}
                         </div>
-                        <div className="text-muted text-[11px] truncate mt-0.5">
+                        <div className="text-muted text-2xs truncate mt-0.5">
                           {isClient ? (inv.organizations?.name ? 'Organization' : 'Freelancer') : (inv.clients?.company_name ? inv.clients?.name : '')}
                         </div>
                       </div>
@@ -368,18 +368,18 @@ export default function Invoices() {
                         <StatusSignal status={inv.derivedStatus} />
                       </div>
 
-                      <div className="col-span-2 text-muted text-xs font-mono text-[11px]">
+                      <div className="col-span-2 text-muted text-xs tabular-nums text-2xs">
                         <div>Issued: {new Date(inv.issue_date || Date.now()).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</div>
-                        <div className="text-muted text-[10px]">Due: {inv.due_date ? new Date(inv.due_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Immediate'}</div>
+                        <div className="text-muted text-2xs">Due: {inv.due_date ? fmtDate(inv.due_date, undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Immediate'}</div>
                       </div>
 
-                      <div className="col-span-2 text-right font-mono tabular-nums">
-                        <div className="font-bold text-main text-xs">{formatCurrency(inv.total_amount, inv.currency || defaultCurrency)}</div>
-                        <div className="text-[11px] font-mono text-muted">
+                      <div className="col-span-2 text-right tabular-nums ">
+                        <div className="font-semibold text-main text-xs">{formatCurrency(inv.total_amount, inv.currency || defaultCurrency)}</div>
+                        <div className="text-2xs tabular-nums text-muted">
                           {inv.balance_due > 0 ? (
                             <span className="text-accent">{formatCurrency(inv.balance_due, inv.currency || defaultCurrency)} due</span>
                           ) : (
-                            <span className="text-emerald-500">Settled</span>
+                            <span className="text-success">Settled</span>
                           )}
                         </div>
                       </div>
@@ -394,7 +394,7 @@ export default function Invoices() {
           <div className="block md:hidden space-y-3">
             {paginatedInvoices.map((inv, idx) => {
               const issuingBusiness = inv.organizations?.name || inv.owner?.full_name || 'Auvryn Business';
-              const clientName = inv.clients?.company_name || inv.clients?.name || 'Unassigned Client';
+              const clientName = inv.clients?.company_name || inv.clients?.name || 'No client';
 
               return (
                 <motion.div
@@ -408,12 +408,12 @@ export default function Invoices() {
                     className="block bg-card-bg border border-divider rounded-xl shadow-sm p-4 space-y-3 hover:border-accent/40 transition-colors"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-mono font-bold text-sm text-main">{inv.invoice_number}</span>
+                      <span className="tabular-nums font-semibold text-sm text-main">{inv.invoice_number}</span>
                       <StatusSignal status={inv.derivedStatus} />
                     </div>
 
                     <div>
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-muted block">
+                      <span className="text-2xs text-muted block">
                         {isClient ? 'Issuing Business' : 'Client Account'}
                       </span>
                       <span className="font-semibold text-main text-xs block truncate">
@@ -421,28 +421,28 @@ export default function Invoices() {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 text-[11px] font-mono text-muted bg-surface-2 p-2.5 rounded-lg border border-line">
+                    <div className="grid grid-cols-2 gap-2 text-2xs tabular-nums text-muted bg-surface-2 p-2.5 rounded-lg border border-line">
                       <div>
-                        <span className="block text-[10px] text-muted">Issued</span>
+                        <span className="block text-2xs text-muted">Issued</span>
                         <span className="text-main font-medium">{new Date(inv.issue_date || Date.now()).toLocaleDateString()}</span>
                       </div>
                       <div>
-                        <span className="block text-[10px] text-muted">Due Date</span>
-                        <span className="text-main font-medium">{inv.due_date ? new Date(inv.due_date).toLocaleDateString() : 'Immediate'}</span>
+                        <span className="block text-2xs text-muted">Due Date</span>
+                        <span className="text-main font-medium">{inv.due_date ? fmtDate(inv.due_date) : 'Immediate'}</span>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-1 border-t border-divider font-mono">
+                    <div className="flex items-center justify-between pt-1 border-t border-divider tabular-nums">
                       <div>
-                        <span className="text-[10px] text-muted block uppercase">Total Billed</span>
-                        <span className="font-bold text-main text-xs">{formatCurrency(inv.total_amount, inv.currency || defaultCurrency)}</span>
+                        <span className="text-2xs text-muted block">Total Billed</span>
+                        <span className="font-semibold text-main text-xs">{formatCurrency(inv.total_amount, inv.currency || defaultCurrency)}</span>
                       </div>
                       <div className="text-right">
-                      <span className="text-[10px] text-muted block uppercase">Balance Due</span>
+                      <span className="text-2xs text-muted block">Balance Due</span>
                       {inv.balance_due > 0 ? (
-                        <span className="font-bold text-accent text-xs">{formatCurrency(inv.balance_due, inv.currency || defaultCurrency)}</span>
+                        <span className="font-semibold text-accent text-xs">{formatCurrency(inv.balance_due, inv.currency || defaultCurrency)}</span>
                       ) : (
-                        <span className="font-bold text-emerald-500 text-xs">Settled</span>
+                        <span className="font-semibold text-success text-xs">Settled</span>
                       )}
                     </div>
                   </div>
@@ -455,7 +455,7 @@ export default function Invoices() {
           {/* ── Pagination Controls ── */}
           {totalPages > 1 && (
             <div className="flex items-center justify-between bg-card-bg border border-divider rounded-xl shadow-sm px-4 py-2.5 text-xs">
-              <span className="text-muted text-[11px] font-mono">
+              <span className="text-muted text-2xs tabular-nums">
                 Showing {((currentPage - 1) * PAGE_SIZE) + 1} to {Math.min(currentPage * PAGE_SIZE, filtered.length)} of {filtered.length} invoices
               </span>
 
@@ -468,7 +468,7 @@ export default function Invoices() {
                 >
                   <ChevronLeft size={14} />
                 </button>
-                <span className="px-2 font-mono text-xs font-semibold text-main">
+                <span className="px-2 tabular-nums text-xs font-semibold text-main">
                   {currentPage} / {totalPages}
                 </span>
                 <button

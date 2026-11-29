@@ -13,9 +13,10 @@ import {
   PageHeader, MetricStrip, StatusSignal, TrajectoryProgress,
   ContextInspector, EmptyState, SkeletonRow, type MetricItem
 } from '../components/ui/ObsidianPrimitives';
+import { fmtDate } from '../lib/dates';
 
 const STATUS_FILTERS = [
-  { key: 'all',       label: 'All Workstreams' },
+  { key: 'all',       label: 'All' },
   { key: 'active',    label: 'Active' },
   { key: 'planning',  label: 'Planning' },
   { key: 'review',    label: 'In Review' },
@@ -107,14 +108,15 @@ export default function Projects() {
   const inReviewCount = projects.filter(p => p.status === 'review').length;
   const totalTasksCount = projects.reduce((acc, p) => acc + (p.totalTasks || 0), 0);
 
+  const doneTasksCount = projects.reduce((acc, p) => acc + (p.doneTasks || 0), 0);
   const metrics: MetricItem[] = useMemo(() => [
-    { label: 'WORKSTREAMS', value: projects.length < 10 ? `0${projects.length}` : projects.length },
-    { label: 'ACTIVE DELIVERY', value: activeCount < 10 ? `0${activeCount}` : activeCount, isOrange: activeCount > 0 },
-    { label: 'IN REVIEW', value: inReviewCount < 10 ? `0${inReviewCount}` : inReviewCount },
-    { label: 'COMPLETED', value: completedCount < 10 ? `0${completedCount}` : completedCount },
-    { label: 'DELIVERABLES', value: totalTasksCount },
-    { label: 'PORTFOLIO HEALTH', value: 'Optimal', indicator: '96.2%' },
-  ], [projects, activeCount, inReviewCount, completedCount, totalTasksCount]);
+    { label: 'Projects', value: projects.length },
+    { label: 'Active', value: activeCount, isOrange: activeCount > 0 },
+    { label: 'In review', value: inReviewCount },
+    { label: 'Completed', value: completedCount },
+    { label: 'Tasks', value: totalTasksCount },
+    { label: 'Tasks done', value: totalTasksCount ? `${Math.round((doneTasksCount / totalTasksCount) * 100)}%` : '—', indicator: totalTasksCount ? `${doneTasksCount} of ${totalTasksCount}` : 'No tasks yet' },
+  ], [projects, activeCount, inReviewCount, completedCount, totalTasksCount, doneTasksCount]);
 
   return (
     <div className="flex-1 space-y-6 pb-12 font-sans select-none text-muted">
@@ -124,15 +126,15 @@ export default function Projects() {
         title={
           orgId && !hasOrgOversight && assignedDepartment
             ? `${assignedDepartment.name} Projects`
-            : "Projects & Workstreams"
+            : "Projects"
         }
         description={
           orgId && !hasOrgOversight && assignedDepartment
-            ? `Operational workstreams, sprint milestones, and deliverables within ${assignedDepartment.name}.`
-            : "Delivery governance, milestone velocity, and cross-functional engineering scopes."
+            ? `Projects in ${assignedDepartment.name}.`
+            : "Every project across your departments, with status and task progress."
         }
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={fetchProjects}
               className="p-2 rounded bg-hover hover:bg-hover text-muted hover:text-main border border-divider transition-colors cursor-pointer"
@@ -147,16 +149,16 @@ export default function Projects() {
                 title="Cross-department leadership view"
               >
                 <BarChart3 size={13} />
-                <span>Project Oversight</span>
+                <span>Project oversight</span>
               </button>
             )}
             {canCreate && (
               <button
                 onClick={() => navigate('/projects/new')}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent/90 text-white text-xs font-semibold transition-all shadow-sm shadow-accent/20 cursor-pointer"
+                className="btn btn-primary btn-sm"
               >
                 <Plus size={14} />
-                <span>New Project</span>
+                <span>New project</span>
               </button>
             )}
           </div>
@@ -171,9 +173,9 @@ export default function Projects() {
         <div className="flex items-center gap-3 flex-1 min-w-[240px] max-w-sm">
           <div className="relative w-full">
             <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input
+            <input aria-label="Search projects by name or owner"
               type="text"
-              placeholder="Search initiatives, scopes, or owners..."
+              placeholder="Search projects or owners…"
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="w-full pl-8 pr-7 py-1.5 bg-surface-2 border border-line focus:border-accent/40 rounded-lg text-xs text-text placeholder-muted/60 focus:outline-none transition-colors"
@@ -186,15 +188,15 @@ export default function Projects() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0 max-w-full">
           {/* Status Filter Tabs */}
-          <div className="flex bg-surface-2 border border-line rounded-lg p-0.5">
+          <div className="flex min-w-0 overflow-x-auto bg-surface-2 border border-line rounded-lg p-0.5">
             {STATUS_FILTERS.map(f => (
               <button
                 key={f.key}
                 onClick={() => setFilter(f.key)}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors ${
-                  filter === f.key
+                className={`px-2.5 py-1 rounded-md text-2xs font-medium transition-colors ${
+ filter === f.key
                     ? 'bg-card-bg text-text font-semibold shadow-xs'
                     : 'text-muted hover:text-text'
                 }`}
@@ -209,7 +211,7 @@ export default function Projects() {
             <button
               onClick={() => setViewMode('table')}
               className={`p-1.5 rounded-md text-xs transition-colors ${
-                viewMode === 'table' ? 'bg-card-bg text-text shadow-xs' : 'text-muted hover:text-text'
+ viewMode === 'table' ? 'bg-card-bg text-text shadow-xs' : 'text-muted hover:text-text'
               }`}
               title="Table view"
             >
@@ -218,7 +220,7 @@ export default function Projects() {
             <button
               onClick={() => setViewMode('grid')}
               className={`p-1.5 rounded-md text-xs transition-colors ${
-                viewMode === 'grid' ? 'bg-card-bg text-text shadow-xs' : 'text-muted hover:text-text'
+ viewMode === 'grid' ? 'bg-card-bg text-text shadow-xs' : 'text-muted hover:text-text'
               }`}
               title="Grid cards"
             >
@@ -234,17 +236,18 @@ export default function Projects() {
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={Briefcase}
-          title="No projects found"
-          description={search ? "No initiatives match the current filter query." : "Initialize your first project workstream to coordinate team deliverables."}
-          action={canCreate && !search ? { label: "Create First Project", onClick: () => navigate('/projects/new') } : undefined}
+          title={search ? "No projects match your search" : "No projects yet"}
+          description={search ? "Try a different search, or clear the filters." : "A project keeps the agreed scope, tasks, changes and invoices for one piece of client work."}
+          action={canCreate && !search ? { label: "New project", onClick: () => navigate('/projects/new') } : undefined}
+          showFox={!search}
         />
       ) : viewMode === 'table' ? (
         <div className="bg-card-bg border border-divider rounded-xl shadow-sm overflow-hidden">
-          <div className="grid grid-cols-12 gap-4 px-4 py-2.5 border-b border-divider text-[10px] font-mono font-bold text-muted uppercase tracking-wider bg-surface-2/50">
+          <div className="grid grid-cols-12 gap-4 px-4 py-2.5 border-b border-divider text-2xs font-medium text-muted uppercase tracking-wide bg-surface-2/50">
             <div className="col-span-4">Project & Scope</div>
             <div className="col-span-2">Department</div>
-            <div className="col-span-2">Stage Status</div>
-            <div className="col-span-3">Deliverable Velocity</div>
+            <div className="col-span-2">Status</div>
+            <div className="col-span-3">Task progress</div>
             <div className="col-span-1 text-right">Target</div>
           </div>
 
@@ -262,24 +265,24 @@ export default function Projects() {
                 >
                   <div className="col-span-4 min-w-0 pr-3">
                     <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-[2px] shrink-0" style={{ backgroundColor: project.cover_color || '#ff5a36' }} />
+                      <span className="w-2 h-2 rounded-[2px] shrink-0" style={{ backgroundColor: project.cover_color || 'rgb(var(--c-accent))' }} />
                       <span className="font-semibold text-main group-hover:text-accent transition-colors truncate">
                         {project.title}
                       </span>
                       {project.project_type && (
-                        <span className="shrink-0 font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-surface border border-divider text-muted">
+                        <span className="shrink-0 text-2xs uppercase tracking-wide px-1.5 py-0.5 rounded bg-surface border border-divider text-muted">
                           {project.project_type.replace(/_/g, ' ')}
                         </span>
                       )}
                     </div>
                     {project.description && (
-                      <p className="text-[11px] text-muted truncate mt-0.5 pl-4">{project.description}</p>
+                      <p className="text-2xs text-muted truncate mt-0.5 pl-4">{project.description}</p>
                     )}
                   </div>
 
                   <div className="col-span-2 text-muted truncate">
                     <span 
-                      className="px-2 py-0.5 border rounded text-[11px] font-medium inline-flex items-center gap-1.5"
+                      className="px-2 py-0.5 border rounded text-2xs font-medium inline-flex items-center gap-1.5"
                       style={{
                         backgroundColor: project.department?.color ? `${project.department.color}15` : undefined,
                         borderColor: project.department?.color ? `${project.department.color}35` : undefined,
@@ -289,15 +292,15 @@ export default function Projects() {
                       {project.department?.color && (
                         <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: project.department.color }} />
                       )}
-                      {project.department?.name || 'Workspace Core'}
+                      {project.department?.name || 'No department'}
                     </span>
                   </div>
 
                   <div className="col-span-2">
-                    <div className="flex flex-col gap-0.5">
+                    <div className="flex flex-col items-start gap-0.5">
                       <StatusSignal status={project.status} />
                       {project.workflow_stage && project.workflow_stage !== project.status && (
-                        <span className="text-[10px] text-muted capitalize font-medium">
+                        <span className="text-2xs text-muted capitalize font-medium">
                           {project.workflow_stage.replace(/_/g, ' ')}
                         </span>
                       )}
@@ -305,15 +308,15 @@ export default function Projects() {
                   </div>
 
                   <div className="col-span-3 pr-4">
-                    <div className="flex items-center justify-between text-[10px] font-mono text-muted mb-1">
+                    <div className="flex items-center justify-between text-2xs tabular-nums text-muted mb-1">
                       <span>{project.doneTasks}/{project.totalTasks} Done</span>
-                      <span className="text-main font-bold">{progress}%</span>
+                      <span className="text-main font-semibold">{progress}%</span>
                     </div>
-                    <TrajectoryProgress value={progress} color={project.cover_color || '#FF6B4A'} />
+                    <TrajectoryProgress value={progress} />
                   </div>
 
-                  <div className="col-span-1 text-right font-mono text-[11px] text-muted">
-                    <span className="font-mono text-muted">{project.due_date ? new Date(project.due_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Sprint Queue'}</span>
+                  <div className="col-span-1 text-right tabular-nums text-2xs text-muted">
+                    <span className="tabular-nums text-muted">{project.due_date ? fmtDate(project.due_date, undefined, { month: 'short', day: 'numeric' }) : 'Sprint Queue'}</span>
                   </div>
                 </motion.div>
               );
@@ -339,7 +342,7 @@ export default function Projects() {
                       <StatusSignal status={project.status} />
                       {project.department?.name && (
                         <span 
-                          className="px-1.5 py-0.5 rounded text-[10px] font-medium border"
+                          className="px-1.5 py-0.5 rounded text-2xs font-medium border"
                           style={{
                             backgroundColor: project.department.color ? `${project.department.color}15` : undefined,
                             borderColor: project.department.color ? `${project.department.color}35` : undefined,
@@ -350,17 +353,17 @@ export default function Projects() {
                         </span>
                       )}
                     </div>
-                    <span className="text-[10px] font-mono text-muted">
-                      {project.due_date ? new Date(project.due_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'No deadline'}
+                    <span className="text-2xs tabular-nums text-muted">
+                      {project.due_date ? fmtDate(project.due_date, undefined, { month: 'short', day: 'numeric' }) : 'No deadline'}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-2 mb-1">
-                    <h3 className="text-sm font-bold text-main group-hover:text-accent transition-colors truncate">
+                    <h3 className="text-sm font-semibold text-main group-hover:text-accent transition-colors truncate">
                       {project.title}
                     </h3>
                     {project.project_type && (
-                      <span className="shrink-0 font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-surface-2 border border-divider text-muted">
+                      <span className="shrink-0 text-2xs uppercase tracking-wide px-1.5 py-0.5 rounded bg-surface-2 border border-divider text-muted">
                         {project.project_type.replace(/_/g, ' ')}
                       </span>
                     )}
@@ -371,11 +374,11 @@ export default function Projects() {
                 </div>
 
                 <div className="pt-4 border-t border-divider mt-4 space-y-2">
-                  <div className="flex items-center justify-between text-[10px] font-mono">
+                  <div className="flex items-center justify-between text-2xs tabular-nums">
                     <span className="text-muted">{project.doneTasks}/{project.totalTasks} Deliverables</span>
-                    <span className="text-main font-bold">{progress}%</span>
+                    <span className="text-main font-semibold">{progress}%</span>
                   </div>
-                  <TrajectoryProgress value={progress} color={project.cover_color || '#ff5a36'} />
+                  <TrajectoryProgress value={progress} />
                 </div>
               </motion.div>
             );
@@ -394,13 +397,13 @@ export default function Projects() {
             <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
               <Link
                 to={`/projects/${inspectingProject.id}/client-room`}
-                className="w-full sm:flex-1 py-2 px-3 bg-accent-soft hover:bg-accent/15 text-accent border border-accent/25 text-xs font-bold rounded-lg text-center transition-colors flex items-center justify-center gap-1.5"
+                className="w-full sm:flex-1 py-2 px-3 bg-accent-soft hover:bg-accent/15 text-accent border border-accent/25 text-xs font-semibold rounded-lg text-center transition-colors flex items-center justify-center gap-1.5"
               >
                 <span>Client Project Room</span>
               </Link>
               <Link
                 to={role === 'client' ? `/projects/${inspectingProject.id}/client-room` : `/projects/${inspectingProject.id}`}
-                className="w-full sm:flex-1 py-2 px-3 bg-accent hover:bg-accent/90 text-white text-xs font-semibold rounded-lg text-center shadow-sm shadow-accent/20 transition-all"
+                className="btn btn-primary w-full sm:flex-1 text-center"
               >
                 {role === 'client' ? 'Enter Client Project Room' : 'Open Project Center'}
               </Link>
@@ -411,7 +414,7 @@ export default function Projects() {
           {/* Inspector Content */}
           <div className="space-y-4 text-xs">
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-wider text-muted block mb-1">Scope & Specifications</span>
+              <span className="text-2xs text-muted block mb-1">Scope & Specifications</span>
               <p className="text-muted bg-card-bg p-3 rounded border border-divider leading-relaxed">
                 {inspectingProject.description || 'No detailed scope documented.'}
               </p>
@@ -419,36 +422,36 @@ export default function Projects() {
 
             <div className="grid grid-cols-2 gap-3 bg-card-bg p-3 rounded border border-divider">
               <div>
-                <span className="text-[10px] font-mono text-muted block mb-0.5">Status</span>
+                <span className="text-2xs tabular-nums text-muted block mb-0.5">Status</span>
                 <StatusSignal status={inspectingProject.status} />
               </div>
               <div>
-                <span className="text-[10px] font-mono text-muted block mb-0.5">Deadline</span>
-                <span className="text-main font-mono text-[11px]">
-                  {inspectingProject.due_date ? new Date(inspectingProject.due_date).toLocaleDateString() : 'Unscheduled'}
+                <span className="text-2xs tabular-nums text-muted block mb-0.5">Deadline</span>
+                <span className="text-main tabular-nums text-2xs">
+                  {inspectingProject.due_date ? fmtDate(inspectingProject.due_date) : 'Unscheduled'}
                 </span>
               </div>
               <div>
-                <span className="text-[10px] font-mono text-muted block mb-0.5">Owner</span>
+                <span className="text-2xs tabular-nums text-muted block mb-0.5">Owner</span>
                 <span className="text-main font-medium">{inspectingProject.owner?.full_name || 'Organization'}</span>
               </div>
               <div>
-                <span className="text-[10px] font-mono text-muted block mb-0.5">Tasks Done</span>
-                <span className="text-main font-mono">{inspectingProject.doneTasks} / {inspectingProject.totalTasks}</span>
+                <span className="text-2xs tabular-nums text-muted block mb-0.5">Tasks Done</span>
+                <span className="text-main tabular-nums">{inspectingProject.doneTasks} / {inspectingProject.totalTasks}</span>
               </div>
             </div>
 
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-wider text-muted block mb-2">Recent Tasks in Workstream</span>
+              <span className="text-2xs text-muted block mb-2">Recent tasks</span>
               <div className="space-y-1.5">
                 {(inspectingProject.tasks || []).slice(0, 5).map((t: any) => (
                   <div key={t.id} className="flex items-center justify-between p-2 rounded bg-card-bg border border-divider">
-                    <span className="text-zinc-200 truncate pr-2">{t.title}</span>
+                    <span className="text-main truncate pr-2">{t.title}</span>
                     <StatusSignal status={t.status || 'todo'} />
                   </div>
                 ))}
                 {(inspectingProject.tasks || []).length === 0 && (
-                  <div className="text-muted text-[11px] italic py-2">No tasks created yet.</div>
+                  <div className="text-muted text-2xs italic py-2">No tasks created yet.</div>
                 )}
               </div>
             </div>

@@ -37,7 +37,7 @@ export default function SaveBar({
           exit={{ opacity: 0, y: 20, scale: 0.98 }}
           transition={{ type: 'spring', stiffness: 420, damping: 30 }}
           className={`
-            fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50
+ fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50
             w-[calc(100%-2rem)] max-w-lg mx-auto
             bg-surface/95 backdrop-blur-md border border-line/90
             rounded-2xl p-3 sm:p-3.5 shadow-xl shadow-black/15
@@ -50,15 +50,15 @@ export default function SaveBar({
           {/* Status Message */}
           <div className="flex items-center gap-2.5 min-w-0 pl-1">
             <span className="relative flex h-2 w-2 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500" />
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-warning opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-warning" />
             </span>
 
             <div className="min-w-0">
               <span className="text-xs font-semibold text-text truncate block">
                 {message || 'You have unsaved changes'}
               </span>
-              <span className="text-[10px] text-muted hidden sm:block">
+              <span className="text-2xs text-muted hidden sm:block">
                 Careful — changes won't persist until saved
               </span>
             </div>
@@ -70,7 +70,7 @@ export default function SaveBar({
               type="button"
               disabled={isSaving}
               onClick={onDiscard}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface hover:bg-surface-2 text-muted hover:text-text text-[11px] font-mono border border-line transition-colors cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface hover:bg-surface-2 text-muted hover:text-text text-2xs tabular-nums border border-line transition-colors cursor-pointer disabled:opacity-50"
             >
               Discard
             </button>
@@ -81,7 +81,7 @@ export default function SaveBar({
               onClick={async () => {
                 await onSave();
               }}
-              className="px-3 py-1.5 rounded bg-accent hover:bg-accent/90 text-white text-[11px] font-semibold transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              className="btn btn-primary btn-sm"
             >
               {isSaving ? (
                 <>

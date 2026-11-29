@@ -26,7 +26,7 @@ const CONNECTED_SERVICES = [
     description: 'Powers workflow approval notifications, diagnostic emails, and workspace digests.',
     icon: Mail,
     status: 'Operational',
-    statusColor: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+    statusColor: 'text-success bg-success/10 border-success/20',
   },
   {
     name: 'LiveKit Cloud',
@@ -34,7 +34,7 @@ const CONNECTED_SERVICES = [
     description: 'Drives low-latency group video rooms, screen sharing, and audio streams.',
     icon: Video,
     status: 'Operational',
-    statusColor: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+    statusColor: 'text-success bg-success/10 border-success/20',
   },
   {
     name: 'Supabase Platform',
@@ -42,7 +42,7 @@ const CONNECTED_SERVICES = [
     description: 'Manages multi-tenant identity, encrypted credentials, Row-Level Security, and storage.',
     icon: Database,
     status: 'Operational',
-    statusColor: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+    statusColor: 'text-success bg-success/10 border-success/20',
   },
   {
     name: 'Razorpay Gateway',
@@ -50,7 +50,7 @@ const CONNECTED_SERVICES = [
     description: 'Processes credit card, UPI, and netbanking subscriptions and client invoice settlements.',
     icon: CreditCard,
     status: 'Operational',
-    statusColor: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+    statusColor: 'text-success bg-success/10 border-success/20',
   },
 ];
 
@@ -84,11 +84,11 @@ export default function IntegrationsSettings() {
                       <span className="font-semibold text-xs sm:text-sm text-text">
                         {service.name}
                       </span>
-                      <span className="text-[10px] font-mono text-muted">
+                      <span className="text-2xs tabular-nums text-muted">
                         ({service.category})
                       </span>
                     </div>
-                    <div className="text-[11px] text-muted leading-relaxed mt-0.5">
+                    <div className="text-2xs text-muted leading-relaxed mt-0.5">
                       {service.description}
                     </div>
                   </div>
@@ -96,9 +96,9 @@ export default function IntegrationsSettings() {
 
                 <div className="shrink-0 pl-13 sm:pl-0">
                   <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border ${service.statusColor}`}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-2xs font-medium uppercase tracking-wide border ${service.statusColor}`}
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
                     <span>{service.status}</span>
                   </span>
                 </div>
@@ -126,7 +126,7 @@ export default function IntegrationsSettings() {
           </div>
 
           <div className="pt-1">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-surface-2 border border-line text-[10px] font-mono font-semibold text-muted">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-surface-2 border border-line text-2xs tabular-nums font-semibold text-muted">
               <Clock size={11} />
               <span>Release v2.4 Target</span>
             </span>
@@ -152,7 +152,7 @@ export default function IntegrationsSettings() {
           </div>
 
           <div className="pt-1">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-surface-2 border border-line text-[10px] font-mono font-semibold text-muted">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-surface-2 border border-line text-2xs tabular-nums font-semibold text-muted">
               <Clock size={11} />
               <span>Event Engine Integration Pending</span>
             </span>
@@ -167,16 +167,16 @@ export default function IntegrationsSettings() {
       >
         <div className="divide-y divide-line">
           <div className="flex justify-between items-center py-3 sm:py-3.5 px-[18px]">
-            <span className="text-[13px] text-muted">App Version</span>
-            <span className="text-[13px] font-mono font-normal text-text">1.0.0 (Production)</span>
+            <span className="text-sm text-muted">App Version</span>
+            <span className="text-sm tabular-nums font-normal text-text">1.0.0 (Production)</span>
           </div>
           <div className="flex justify-between items-center py-3 sm:py-3.5 px-[18px]">
-            <span className="text-[13px] text-muted">Supabase Environment</span>
-            <span className="text-[13px] font-mono font-normal text-emerald-400">Connected</span>
+            <span className="text-sm text-muted">Supabase Environment</span>
+            <span className="text-sm tabular-nums font-normal text-success">Connected</span>
           </div>
           <div className="flex justify-between items-center py-3 sm:py-3.5 px-[18px] min-w-0">
-            <span className="text-[13px] text-muted shrink-0 mr-3">Signed In As</span>
-            <span className="text-[13px] font-mono font-normal text-text truncate max-w-[260px] sm:max-w-none break-all" title={user?.email}>
+            <span className="text-sm text-muted shrink-0 mr-3">Signed In As</span>
+            <span className="text-sm tabular-nums font-normal text-text truncate max-w-[260px] sm:max-w-none break-all" title={user?.email}>
               {user?.email}
             </span>
           </div>

@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion } from 'motion/react';
+import { useChartColors } from '../lib/useChartColors';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../hooks/useAuth';
 import { useWorkspace } from '../hooks/useWorkspace';
 import {
-  Briefcase, CheckSquare, RefreshCw, DollarSign, Activity
+  Briefcase, CheckSquare, RefreshCw, Banknote
 } from 'lucide-react';
 import {
   PageHeader, MetricStrip, TrajectoryProgress, SkeletonRow, type MetricItem
@@ -17,6 +18,7 @@ function fmt(n: number, currency = 'USD') {
 }
 
 export default function Analytics() {
+  const chart = useChartColors();
   const { user, role } = useAuth();
   const { orgId } = useWorkspace();
 
@@ -146,23 +148,24 @@ export default function Analytics() {
   ];
 
   const metrics: MetricItem[] = useMemo(() => {
+    const pct = (n: number, d: number) => (d > 0 ? `${Math.round((n / d) * 100)}%` : '—');
     if (isManagement) {
       return [
-        { label: 'WORKSTREAMS', value: orgStats.totalProjects < 10 ? `0${orgStats.totalProjects}` : orgStats.totalProjects },
-        { label: 'TOTAL DELIVERABLES', value: orgStats.totalTasks },
-        { label: 'COMPLETED TASKS', value: orgStats.doneTasks, indicator: 'Closed' },
-        { label: 'REVENUE REALIZED', value: fmt(orgStats.paidValue, currency), isOrange: orgStats.paidValue > 0 },
-        { label: 'RECEIVABLES', value: fmt(orgStats.pendingValue, currency) },
-        { label: 'VELOCITY INDEX', value: '94.2%', indicator: 'Optimal' },
+        { label: 'Projects', value: orgStats.totalProjects },
+        { label: 'Tasks', value: orgStats.totalTasks },
+        { label: 'Tasks completed', value: orgStats.doneTasks },
+        { label: 'Completion rate', value: pct(orgStats.doneTasks, orgStats.totalTasks) },
+        { label: 'Revenue collected', value: fmt(orgStats.paidValue, currency), isOrange: orgStats.paidValue > 0 },
+        { label: 'Receivables', value: fmt(orgStats.pendingValue, currency) },
       ];
     }
     return [
-      { label: 'ASSIGNED TASKS', value: personalStats.total },
-      { label: 'COMPLETED', value: personalStats.done, indicator: 'Done' },
-      { label: 'IN PROGRESS', value: personalStats.inProgress, isOrange: personalStats.inProgress > 0 },
-      { label: 'IN REVIEW', value: personalStats.review },
-      { label: 'BACKLOG', value: personalStats.todo },
-      { label: 'COMPLETION RATE', value: personalStats.total > 0 ? `${Math.round((personalStats.done / personalStats.total) * 100)}%` : '100%' },
+      { label: 'Assigned to you', value: personalStats.total },
+      { label: 'Done', value: personalStats.done },
+      { label: 'In progress', value: personalStats.inProgress, isOrange: personalStats.inProgress > 0 },
+      { label: 'In review', value: personalStats.review },
+      { label: 'To do', value: personalStats.todo },
+      { label: 'Completion rate', value: pct(personalStats.done, personalStats.total) },
     ];
   }, [isManagement, orgStats, personalStats, currency]);
 
@@ -171,8 +174,8 @@ export default function Analytics() {
       
       {/* ── Page Header Standard ── */}
       <PageHeader
-        title="Executive Telemetry & Insights"
-        description={isManagement ? "Pipeline realization rates, sprint velocity, and financial efficiency curves." : "Personal milestone throughput and task deliverable trajectories."}
+        title="Analytics"
+        description={isManagement ? "Delivery and revenue across your organisation, from the projects, tasks and invoices in Auvryn." : "Progress on the tasks assigned to you."}
         actions={
           <div className="flex items-center gap-2">
             <div className="flex bg-card-bg border border-divider rounded p-0.5 relative">
@@ -182,10 +185,10 @@ export default function Analytics() {
                   <button
                     key={p.key}
                     onClick={() => setPeriod(p.key)}
-                    className={`relative px-2.5 py-1 rounded text-[11px] font-medium transition-colors z-10 ${
-                      isActive
+                    className={`relative px-2.5 py-1 rounded text-2xs font-medium transition-colors z-10 ${
+ isActive
                         ? 'text-main font-semibold'
-                        : 'text-muted hover:text-zinc-200'
+                        : 'text-muted hover:text-main'
                     }`}
                   >
                     {isActive && (
@@ -201,23 +204,23 @@ export default function Analytics() {
               })}
             </div>
 
-            <div className={`px-2.5 py-1 rounded text-[11px] font-mono border ${
-              analyticsTier === 'unlimited'
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 font-bold'
+            <div className={`px-2 py-1 rounded text-2xs font-medium border ${
+ analyticsTier === 'unlimited'
+                ? 'bg-success/10 border-success/20 text-success'
                 : analyticsTier === 'standard'
-                ? 'bg-blue-500/10 border-blue-500/30 text-blue-400 font-bold'
-                : 'bg-zinc-800 border-zinc-700 text-zinc-300'
+                ? 'bg-info/10 border-info/20 text-info'
+                : 'bg-surface-2 border-line text-muted'
             }`}>
-              {analyticsTier === 'unlimited' ? 'Advanced Analytics (Pro)' : analyticsTier === 'standard' ? 'Standard Analytics' : 'Basic Analytics'}
+              {analyticsTier === 'unlimited' ? 'Advanced Analytics (Pro)' : analyticsTier === 'standard' ? 'Standard Analytics' : 'Basic'}
             </div>
 
             <button
               onClick={handleRefresh}
               disabled={refreshing}
               className="p-2 rounded bg-hover hover:bg-hover text-muted hover:text-main border border-divider transition-colors"
-              title="Refresh Telemetry"
+              title="Refresh"
             >
-              <RefreshCw size={13} className={refreshing ? 'animate-spin text-[#FF6B4A]' : ''} />
+              <RefreshCw size={13} className={refreshing ? 'animate-spin text-accent' : ''} />
             </button>
           </div>
         }
@@ -227,16 +230,16 @@ export default function Analytics() {
       <MetricStrip metrics={metrics} />
 
       {!canViewExecutive && (
-        <div className="p-4 rounded-lg bg-card-bg border border-[#FF6B4A]/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+        <div className="p-4 rounded-lg bg-card-bg border border-accent/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
           <div>
-            <span className="font-bold text-main">Executive Velocity & Telemetry</span>
-            <p className="text-muted text-[11px] mt-0.5">
+            <span className="font-semibold text-main">Delivery and revenue</span>
+            <p className="text-muted text-2xs mt-0.5">
               Advanced initiative trajectories and sprint velocity curves are included in Business Starter and Auvryn Pro plans.
             </p>
           </div>
           <a
             href="/pricing"
-            className="px-3 py-1.5 rounded bg-[#FF6B4A] hover:bg-[#FF552B] text-white font-semibold shrink-0 transition-colors shadow"
+            className="btn btn-primary btn-sm shrink-0"
           >
             Upgrade Plan at /pricing →
           </a>
@@ -251,35 +254,35 @@ export default function Analytics() {
           {/* Workstream Completion Trajectory */}
           <div className="bg-card-bg border border-divider rounded-lg p-5 space-y-4 animate-fade-up stagger-1">
             <div className="flex items-center justify-between pb-3 border-b border-divider">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-main flex items-center gap-2">
-                <Briefcase size={14} className="text-[#FF6B4A]" />
-                <span>Initiative Realization</span>
+              <span className="text-xs font-medium text-main flex items-center gap-2">
+                <Briefcase size={14} className="text-accent" />
+                <span>Project completion</span>
               </span>
-              <span className="text-[11px] font-mono text-muted">
+              <span className="text-2xs tabular-nums text-muted">
                 {orgStats.completedProjects} / {orgStats.totalProjects} Completed
               </span>
             </div>
 
             <div className="space-y-3 text-xs">
               <div>
-                <div className="flex justify-between text-muted mb-1 text-[11px]">
-                  <span>Completed Initiatives</span>
-                  <span className="text-main font-mono">{orgStats.completedProjects}</span>
+                <div className="flex justify-between text-muted mb-1 text-2xs">
+                  <span>Completed projects</span>
+                  <span className="text-main tabular-nums">{orgStats.completedProjects}</span>
                 </div>
                 <TrajectoryProgress
                   value={orgStats.totalProjects > 0 ? (orgStats.completedProjects / orgStats.totalProjects) * 100 : 0}
-                  color="#10B981"
+                  color={chart.success}
                 />
               </div>
 
               <div>
-                <div className="flex justify-between text-muted mb-1 text-[11px]">
-                  <span>Active Workstreams</span>
-                  <span className="text-main font-mono">{orgStats.totalProjects - orgStats.completedProjects}</span>
+                <div className="flex justify-between text-muted mb-1 text-2xs">
+                  <span>Active projects</span>
+                  <span className="text-main tabular-nums">{orgStats.totalProjects - orgStats.completedProjects}</span>
                 </div>
                 <TrajectoryProgress
                   value={orgStats.totalProjects > 0 ? ((orgStats.totalProjects - orgStats.completedProjects) / orgStats.totalProjects) * 100 : 0}
-                  color="#FF6B4A"
+                  color={chart.accent}
                 />
               </div>
             </div>
@@ -288,35 +291,35 @@ export default function Analytics() {
           {/* Task Throughput */}
           <div className="bg-card-bg border border-divider rounded-lg p-5 space-y-4 animate-fade-up stagger-2">
             <div className="flex items-center justify-between pb-3 border-b border-divider">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-main flex items-center gap-2">
-                <CheckSquare size={14} className="text-[#FF6B4A]" />
-                <span>Task Throughput & Velocity</span>
+              <span className="text-xs font-medium text-main flex items-center gap-2">
+                <CheckSquare size={14} className="text-accent" />
+                <span>Task completion</span>
               </span>
-              <span className="text-[11px] font-mono text-muted">
+              <span className="text-2xs tabular-nums text-muted">
                 {orgStats.doneTasks} / {orgStats.totalTasks} Done
               </span>
             </div>
 
             <div className="space-y-3 text-xs">
               <div>
-                <div className="flex justify-between text-muted mb-1 text-[11px]">
-                  <span>Completed Deliverables</span>
-                  <span className="text-main font-mono">{orgStats.doneTasks}</span>
+                <div className="flex justify-between text-muted mb-1 text-2xs">
+                  <span>Completed tasks</span>
+                  <span className="text-main tabular-nums">{orgStats.doneTasks}</span>
                 </div>
                 <TrajectoryProgress
                   value={orgStats.totalTasks > 0 ? (orgStats.doneTasks / orgStats.totalTasks) * 100 : 0}
-                  color="#10B981"
+                  color={chart.success}
                 />
               </div>
 
               <div>
-                <div className="flex justify-between text-muted mb-1 text-[11px]">
-                  <span>In Progress Deliverables</span>
-                  <span className="text-main font-mono">{orgStats.inProgressTasks}</span>
+                <div className="flex justify-between text-muted mb-1 text-2xs">
+                  <span>Tasks in progress</span>
+                  <span className="text-main tabular-nums">{orgStats.inProgressTasks}</span>
                 </div>
                 <TrajectoryProgress
                   value={orgStats.totalTasks > 0 ? (orgStats.inProgressTasks / orgStats.totalTasks) * 100 : 0}
-                  color="#3B82F6"
+                  color={chart.series[3]}
                 />
               </div>
             </div>
@@ -325,64 +328,38 @@ export default function Analytics() {
           {/* Revenue Realization */}
           <div className="bg-card-bg border border-divider rounded-lg p-5 space-y-4 animate-fade-up stagger-3">
             <div className="flex items-center justify-between pb-3 border-b border-divider">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-main flex items-center gap-2">
-                <DollarSign size={14} className="text-[#FF6B4A]" />
-                <span>Financial Realization Rate</span>
+              <span className="text-xs font-medium text-main flex items-center gap-2">
+                <Banknote size={14} className="text-accent" />
+                <span>Revenue collected</span>
               </span>
-              <span className="text-[11px] font-mono text-emerald-400">
+              <span className="text-2xs tabular-nums text-success">
                 {orgStats.paidValue + orgStats.pendingValue > 0
                   ? Math.round((orgStats.paidValue / (orgStats.paidValue + orgStats.pendingValue)) * 100)
-                  : 100}% Realized
+                  : '—'}{orgStats.paidValue + orgStats.pendingValue > 0 ? '% collected' : ''}
               </span>
             </div>
 
             <div className="space-y-3 text-xs">
               <div>
-                <div className="flex justify-between text-muted mb-1 text-[11px] font-mono">
-                  <span>Cleared Revenue ({currency})</span>
-                  <span className="text-main font-bold">{fmt(orgStats.paidValue, currency)}</span>
+                <div className="flex justify-between text-muted mb-1 text-2xs tabular-nums">
+                  <span>Collected ({currency})</span>
+                  <span className="text-main font-semibold">{fmt(orgStats.paidValue, currency)}</span>
                 </div>
                 <TrajectoryProgress
                   value={orgStats.paidValue + orgStats.pendingValue > 0 ? (orgStats.paidValue / (orgStats.paidValue + orgStats.pendingValue)) * 100 : 100}
-                  color="#10B981"
+                  color={chart.success}
                 />
               </div>
 
               <div>
-                <div className="flex justify-between text-muted mb-1 text-[11px] font-mono">
-                  <span>Pending Receivables ({currency})</span>
-                  <span className="text-amber-400 font-bold">{fmt(orgStats.pendingValue, currency)}</span>
+                <div className="flex justify-between text-muted mb-1 text-2xs tabular-nums">
+                  <span>Outstanding ({currency})</span>
+                  <span className="text-warning font-semibold">{fmt(orgStats.pendingValue, currency)}</span>
                 </div>
                 <TrajectoryProgress
                   value={orgStats.paidValue + orgStats.pendingValue > 0 ? (orgStats.pendingValue / (orgStats.paidValue + orgStats.pendingValue)) * 100 : 0}
-                  color="#F59E0B"
+                  color={chart.series[2]}
                 />
-              </div>
-            </div>
-          </div>
-
-          {/* System & Architecture Telemetry */}
-          <div className="bg-card-bg border border-divider rounded-lg p-5 space-y-4 animate-fade-up stagger-4">
-            <div className="flex items-center justify-between pb-3 border-b border-divider">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-main flex items-center gap-2">
-                <Activity size={14} className="text-[#FF6B4A]" />
-                <span>Architecture Health</span>
-              </span>
-              <span className="text-[10px] font-mono text-emerald-400">99.9% Uptime</span>
-            </div>
-
-            <div className="space-y-2 text-xs font-mono">
-              <div className="flex items-center justify-between p-2.5 rounded bg-card-bg border border-divider">
-                <span className="text-muted">Realtime SFU Protocol</span>
-                <span className="text-emerald-400 font-semibold">Healthy · 0 dropouts</span>
-              </div>
-              <div className="flex items-center justify-between p-2.5 rounded bg-card-bg border border-divider">
-                <span className="text-muted">E2EE Cryptographic Mesh</span>
-                <span className="text-emerald-400 font-semibold">P-256 ECDH Synced</span>
-              </div>
-              <div className="flex items-center justify-between p-2.5 rounded bg-card-bg border border-divider">
-                <span className="text-muted">Database Postgres RLS</span>
-                <span className="text-emerald-400 font-semibold">Isolated & Active</span>
               </div>
             </div>
           </div>
@@ -391,25 +368,25 @@ export default function Analytics() {
       ) : (
         <div className="bg-card-bg border border-divider rounded-lg p-5 space-y-4 max-w-xl animate-fade-up stagger-1">
           <div className="flex items-center justify-between pb-3 border-b border-divider">
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-main">Personal Milestone Progress</span>
-            <span className="text-xs font-mono text-muted">{personalStats.done} of {personalStats.total} done</span>
+            <span className="text-xs font-medium text-main">Your task progress</span>
+            <span className="text-xs tabular-nums text-muted">{personalStats.done} of {personalStats.total} done</span>
           </div>
 
           <div className="space-y-3 text-xs">
             <div>
-              <div className="flex justify-between text-muted mb-1 text-[11px]">
+              <div className="flex justify-between text-muted mb-1 text-2xs">
                 <span>Completed</span>
-                <span className="text-main font-mono">{personalStats.done}</span>
+                <span className="text-main tabular-nums">{personalStats.done}</span>
               </div>
-              <TrajectoryProgress value={personalStats.total > 0 ? (personalStats.done / personalStats.total) * 100 : 0} color="#10B981" />
+              <TrajectoryProgress value={personalStats.total > 0 ? (personalStats.done / personalStats.total) * 100 : 0} color={chart.success} />
             </div>
 
             <div>
-              <div className="flex justify-between text-muted mb-1 text-[11px]">
+              <div className="flex justify-between text-muted mb-1 text-2xs">
                 <span>In Progress</span>
-                <span className="text-main font-mono">{personalStats.inProgress}</span>
+                <span className="text-main tabular-nums">{personalStats.inProgress}</span>
               </div>
-              <TrajectoryProgress value={personalStats.total > 0 ? (personalStats.inProgress / personalStats.total) * 100 : 0} color="#FF6B4A" />
+              <TrajectoryProgress value={personalStats.total > 0 ? (personalStats.inProgress / personalStats.total) * 100 : 0} color={chart.accent} />
             </div>
           </div>
         </div>

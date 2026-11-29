@@ -100,22 +100,22 @@ export function InvoiceStudioLeftPanel({
   );
 
   // Dynamic theme tokens
-  const textPrimary = isDark ? 'text-[#F5F5F5]' : 'text-zinc-900';
-  const textSecondary = isDark ? 'text-[#B4B4BB]' : 'text-zinc-600';
-  const textMuted = isDark ? 'text-[#A1A1AA]' : 'text-zinc-500';
+  const textPrimary = isDark ? 'text-main' : 'text-main';
+  const textSecondary = isDark ? 'text-muted' : 'text-muted';
+  const textMuted = isDark ? 'text-muted' : 'text-muted';
   const cardBg = isDark
-    ? 'border-zinc-800/80 hover:border-zinc-700 bg-[#12131A]'
-    : 'border-zinc-200 hover:border-zinc-300 bg-white shadow-2xs hover:shadow-xs';
+    ? 'border-line-strong/80 hover:border-line-strong bg-surface'
+    : 'border-line hover:border-line-strong bg-white shadow-2xs hover:shadow-xs';
   const cardSelectedBg = isDark
-    ? 'border-[#FF6B4A] bg-[#FF6B4A]/10 ring-1 ring-[#FF6B4A]/40 shadow-md'
-    : 'border-[#FF6B4A] bg-[#FF6B4A]/10 ring-1 ring-[#FF6B4A]/40 shadow-xs';
+    ? 'border-accent bg-accent/10 ring-1 ring-accent/40 shadow-md'
+    : 'border-accent bg-accent/10 ring-1 ring-accent/40 shadow-xs';
   const innerCardBg = isDark
-    ? 'border-zinc-800 bg-[#12131A]'
-    : 'border-zinc-200 bg-zinc-50/90';
+    ? 'border-line-strong bg-surface'
+    : 'border-line bg-surface-2/90';
   const inputBg = isDark
-    ? 'bg-[#0A0B10] border-zinc-800 text-[#F5F5F5] placeholder-zinc-600/70 focus:border-[#FF6B4A]'
-    : 'bg-white border-zinc-200 text-zinc-900 placeholder-zinc-400/70 focus:border-[#FF6B4A] shadow-2xs';
-  const subtleBorder = isDark ? 'border-zinc-800/80' : 'border-zinc-200';
+    ? 'bg-bg border-line-strong text-main placeholder-muted/70 focus:border-accent'
+    : 'bg-elevated border-line text-main placeholder-faint/70 focus:border-accent shadow-2xs';
+  const subtleBorder = isDark ? 'border-line-strong/80' : 'border-line';
 
   // Helper to add custom text to canvas
   const handleAddTextElement = (type: 'heading' | 'subheading' | 'body') => {
@@ -179,15 +179,15 @@ export function InvoiceStudioLeftPanel({
 
   return (
     <aside className={`w-80 md:w-96 flex flex-col border-r h-full shrink-0 select-none transition-colors ${
-      isDark
-        ? 'border-zinc-800 bg-[#0E0F15] text-[#F5F5F5]'
-        : 'border-zinc-200 bg-white text-zinc-900 shadow-xs'
+ isDark
+        ? 'border-line-strong bg-bg text-main'
+        : 'border-line bg-white text-main shadow-xs'
     }`}>
       {/* ── UNCLIPPED HORIZONTALLY SCROLLABLE NAVIGATION RAIL WITH EDGE FADE ── */}
       <div className="relative border-b shrink-0">
         <div
           className={`flex items-center gap-1 p-1.5 text-xs font-mono overflow-x-auto no-scrollbar scroll-smooth ${
-            isDark ? 'border-zinc-800 bg-[#0A0B10]' : 'border-zinc-200 bg-zinc-50'
+ isDark ? 'border-line-strong bg-bg' : 'border-line bg-surface-2'
           }`}
           style={{
             scrollbarWidth: 'none',
@@ -200,11 +200,11 @@ export function InvoiceStudioLeftPanel({
             type="button"
             onClick={() => onTabChange('templates')}
             className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-semibold transition-all shrink-0 ${
-              activeTab === 'templates'
-                ? 'bg-[#FF6B4A] text-white shadow-xs'
+ activeTab === 'templates'
+                ? 'bg-accent text-accent-fg shadow-xs'
                 : isDark
-                ? 'text-[#A1A1AA] hover:text-[#F5F5F5] hover:bg-zinc-800/40'
-                : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200/50'
+                ? 'text-muted hover:text-main hover:bg-ink/40'
+                : 'text-muted hover:text-main hover:bg-surface-3/50'
             }`}
             title="Browse Templates"
           >
@@ -218,18 +218,18 @@ export function InvoiceStudioLeftPanel({
             type="button"
             onClick={() => onTabChange('text')}
             className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-semibold transition-all shrink-0 ${
-              activeTab === 'text'
-                ? 'bg-[#FF6B4A] text-white shadow-xs'
+ activeTab === 'text'
+                ? 'bg-accent text-accent-fg shadow-xs'
                 : isDark
-                ? 'text-[#A1A1AA] hover:text-[#F5F5F5] hover:bg-zinc-800/40'
-                : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200/50'
+                ? 'text-muted hover:text-main hover:bg-ink/40'
+                : 'text-muted hover:text-main hover:bg-surface-3/50'
             }`}
             title="Edit Text & Content"
           >
             <FileText size={13} />
             <span>Text</span>
-            <span className={`text-[9px] px-1 py-0.2 rounded-full font-bold ml-0.5 ${
-              activeTab === 'text' ? 'bg-white/20 text-white' : 'bg-[#FF6B4A]/20 text-[#FF6B4A]'
+            <span className={`text-2xs px-1 py-0.2 rounded-full font-semibold ml-0.5 ${
+ activeTab === 'text' ? 'bg-accent-fg/20 text-accent-fg' : 'bg-accent/20 text-accent'
             }`}>
               {items.length}
             </span>
@@ -241,11 +241,11 @@ export function InvoiceStudioLeftPanel({
             type="button"
             onClick={() => onTabChange('shapes')}
             className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-semibold transition-all shrink-0 ${
-              activeTab === 'shapes'
-                ? 'bg-[#FF6B4A] text-white shadow-xs'
+ activeTab === 'shapes'
+                ? 'bg-accent text-accent-fg shadow-xs'
                 : isDark
-                ? 'text-[#A1A1AA] hover:text-[#F5F5F5] hover:bg-zinc-800/40'
-                : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200/50'
+                ? 'text-muted hover:text-main hover:bg-ink/40'
+                : 'text-muted hover:text-main hover:bg-surface-3/50'
             }`}
             title="Shapes & Layout Accents"
           >
@@ -259,11 +259,11 @@ export function InvoiceStudioLeftPanel({
             type="button"
             onClick={() => onTabChange('images')}
             className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-semibold transition-all shrink-0 ${
-              activeTab === 'images'
-                ? 'bg-[#FF6B4A] text-white shadow-xs'
+ activeTab === 'images'
+                ? 'bg-accent text-accent-fg shadow-xs'
                 : isDark
-                ? 'text-[#A1A1AA] hover:text-[#F5F5F5] hover:bg-zinc-800/40'
-                : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200/50'
+                ? 'text-muted hover:text-main hover:bg-ink/40'
+                : 'text-muted hover:text-main hover:bg-surface-3/50'
             }`}
             title="Brand Logo & Images"
           >
@@ -277,11 +277,11 @@ export function InvoiceStudioLeftPanel({
             type="button"
             onClick={() => onTabChange('elements')}
             className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-semibold transition-all shrink-0 ${
-              activeTab === 'elements'
-                ? 'bg-[#FF6B4A] text-white shadow-xs'
+ activeTab === 'elements'
+                ? 'bg-accent text-accent-fg shadow-xs'
                 : isDark
-                ? 'text-[#A1A1AA] hover:text-[#F5F5F5] hover:bg-zinc-800/40'
-                : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200/50'
+                ? 'text-muted hover:text-main hover:bg-ink/40'
+                : 'text-muted hover:text-main hover:bg-surface-3/50'
             }`}
             title="Invoice Elements & Blocks"
           >
@@ -297,7 +297,7 @@ export function InvoiceStudioLeftPanel({
         {activeTab === 'templates' && (
           <div className="space-y-4">
             <div>
-              <h2 className={`text-sm font-bold ${textPrimary}`}>Template Gallery</h2>
+              <h2 className={`text-sm font-semibold ${textPrimary}`}>Template Gallery</h2>
               <p className={`text-xs leading-relaxed ${textSecondary}`}>
                 Choose from 12+ industry designs engineered for high-growth operations.
               </p>
@@ -312,12 +312,12 @@ export function InvoiceStudioLeftPanel({
                     key={cat}
                     type="button"
                     onClick={() => setTemplateCategoryFilter(cat)}
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold transition-all ${
-                      isCatSelected
-                        ? 'bg-[#FF6B4A] text-white shadow-xs'
+                    className={`px-2.5 py-1 rounded-md text-2xs font-mono font-semibold transition-all ${
+ isCatSelected
+                        ? 'bg-accent text-accent-fg shadow-xs'
                         : isDark
-                        ? 'bg-[#12131A] text-[#A1A1AA] hover:text-[#F5F5F5] border border-zinc-800'
-                        : 'bg-zinc-100 text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200/80 border border-zinc-200'
+                        ? 'bg-surface text-muted hover:text-main border border-line-strong'
+                        : 'bg-surface-2 text-muted hover:text-main hover:bg-surface-3/80 border border-line'
                     }`}
                   >
                     {cat}
@@ -336,7 +336,7 @@ export function InvoiceStudioLeftPanel({
                     key={tmpl.id}
                     onClick={() => onSelectTemplate(tmpl.id)}
                     className={`group relative rounded-xl p-3.5 border transition-all cursor-pointer ${
-                      isSelected
+ isSelected
                         ? cardSelectedBg
                         : cardBg
                     }`}
@@ -356,28 +356,28 @@ export function InvoiceStudioLeftPanel({
                           className="w-2.5 h-2.5 rounded-full shrink-0 shadow-xs"
                           style={{ backgroundColor: tmpl.thumbnailColor }}
                         />
-                        <h3 className={`font-bold text-xs ${textPrimary}`}>{tmpl.name}</h3>
+                        <h3 className={`font-semibold text-xs ${textPrimary}`}>{tmpl.name}</h3>
                       </div>
                       {tmpl.badge && (
-                        <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded uppercase border ${
-                          isDark
-                            ? 'bg-black/40 text-[#FF6B4A] border-[#FF6B4A]/40'
-                            : 'bg-[#FF6B4A]/15 text-[#FF6B4A] border-[#FF6B4A]/30'
+                        <span className={`text-2xs font-mono font-semibold px-1.5 py-0.5 rounded uppercase border ${
+ isDark
+                            ? 'bg-black/40 text-accent border-accent/40'
+                            : 'bg-accent/15 text-accent border-accent/30'
                         }`}>
                           {tmpl.badge}
                         </span>
                       )}
                     </div>
 
-                    <p className={`text-[11px] line-clamp-2 leading-relaxed ${textSecondary}`}>
+                    <p className={`text-2xs line-clamp-2 leading-relaxed ${textSecondary}`}>
                       {tmpl.description}
                     </p>
 
-                    <div className={`mt-3 flex items-center justify-between text-[10px] font-mono pt-2 border-t ${
-                      subtleBorder
+                    <div className={`mt-3 flex items-center justify-between text-2xs font-mono pt-2 border-t ${
+ subtleBorder
                     } ${textMuted}`}>
                       <span>Category: {tmpl.category}</span>
-                      <span className="text-[#FF6B4A] font-semibold flex items-center gap-1">
+                      <span className="text-accent font-semibold flex items-center gap-1">
                         {isSelected ? (
                           <>
                             <Check size={12} /> Active Canvas
@@ -398,7 +398,7 @@ export function InvoiceStudioLeftPanel({
         {activeTab === 'text' && (
           <div className="space-y-4 text-xs">
             <div>
-              <h2 className={`text-sm font-bold ${textPrimary}`}>Text & Data Content</h2>
+              <h2 className={`text-sm font-semibold ${textPrimary}`}>Text & Data Content</h2>
               <p className={`text-xs leading-relaxed ${textSecondary}`}>
                 Add custom text blocks or edit structured billing details.
               </p>
@@ -406,39 +406,39 @@ export function InvoiceStudioLeftPanel({
 
             {/* Quick Add Text Elements to Canvas */}
             <div className={`space-y-1.5 p-3 rounded-lg border ${innerCardBg}`}>
-              <span className={`text-xs font-mono uppercase font-bold block mb-1 ${textMuted}`}>
+              <span className={`text-xs font-medium block mb-1 ${textMuted}`}>
                 Insert Text to Canvas
               </span>
               <div className="grid grid-cols-3 gap-1.5">
                 <button
                   type="button"
                   onClick={() => handleAddTextElement('heading')}
-                  className={`p-2 rounded border hover:border-[#FF6B4A] text-center text-xs transition-colors ${
-                    isDark ? 'border-zinc-800 bg-[#0A0B10]' : 'border-zinc-200 bg-white shadow-2xs'
+                  className={`p-2 rounded border hover:border-accent text-center text-xs transition-colors ${
+ isDark ? 'border-line-strong bg-bg' : 'border-line bg-white shadow-2xs'
                   }`}
                 >
-                  <Heading size={14} className="mx-auto mb-1 text-[#FF6B4A]" />
-                  <span className={`font-bold block text-[10px] ${textPrimary}`}>Heading</span>
+                  <Heading size={14} className="mx-auto mb-1 text-accent" />
+                  <span className={`font-semibold block text-2xs ${textPrimary}`}>Heading</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleAddTextElement('subheading')}
-                  className={`p-2 rounded border hover:border-[#FF6B4A] text-center text-xs transition-colors ${
-                    isDark ? 'border-zinc-800 bg-[#0A0B10]' : 'border-zinc-200 bg-white shadow-2xs'
+                  className={`p-2 rounded border hover:border-accent text-center text-xs transition-colors ${
+ isDark ? 'border-line-strong bg-bg' : 'border-line bg-white shadow-2xs'
                   }`}
                 >
-                  <AlignLeft size={14} className="mx-auto mb-1 text-[#FF6B4A]" />
-                  <span className={`font-semibold block text-[10px] ${textSecondary}`}>Subtitle</span>
+                  <AlignLeft size={14} className="mx-auto mb-1 text-accent" />
+                  <span className={`font-semibold block text-2xs ${textSecondary}`}>Subtitle</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleAddTextElement('body')}
-                  className={`p-2 rounded border hover:border-[#FF6B4A] text-center text-xs transition-colors ${
-                    isDark ? 'border-zinc-800 bg-[#0A0B10]' : 'border-zinc-200 bg-white shadow-2xs'
+                  className={`p-2 rounded border hover:border-accent text-center text-xs transition-colors ${
+ isDark ? 'border-line-strong bg-bg' : 'border-line bg-white shadow-2xs'
                   }`}
                 >
-                  <FileText size={14} className="mx-auto mb-1 text-[#FF6B4A]" />
-                  <span className={`block text-[10px] ${textMuted}`}>Body Text</span>
+                  <FileText size={14} className="mx-auto mb-1 text-accent" />
+                  <span className={`block text-2xs ${textMuted}`}>Body Text</span>
                 </button>
               </div>
             </div>
@@ -446,7 +446,7 @@ export function InvoiceStudioLeftPanel({
             {/* Client Account Picker */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className={`text-xs font-mono uppercase font-bold flex items-center gap-1 ${textMuted}`}>
+                <label htmlFor="invoicestudioleftpanel-client-account" className={`text-xs font-medium flex items-center gap-1 ${textMuted}`}>
                   <Building2 size={12} />
                   <span>Client Account</span>
                 </label>
@@ -454,13 +454,13 @@ export function InvoiceStudioLeftPanel({
                   <button
                     type="button"
                     onClick={onOpenCreateClientModal}
-                    className="text-xs font-bold text-[#FF6B4A] hover:underline flex items-center gap-0.5"
+                    className="text-xs font-semibold text-accent hover:underline flex items-center gap-0.5"
                   >
                     <Plus size={10} /> New Client
                   </button>
                 )}
               </div>
-              <select
+              <select id="invoicestudioleftpanel-client-account"
                 value={clientId}
                 onChange={(e) => onClientChange(e.target.value)}
                 className={`w-full rounded-lg px-2.5 py-2 text-xs border focus:outline-none ${inputBg}`}
@@ -483,26 +483,26 @@ export function InvoiceStudioLeftPanel({
             {/* Dates & Currency Grid */}
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div>
-                <label className={`text-xs font-mono uppercase font-bold block mb-1 ${textMuted}`}>
+                <label htmlFor="invoicestudioleftpanel-issue-date" className={`text-xs font-medium block mb-1 ${textMuted}`}>
                   Issue Date
                 </label>
-                <input
+                <input id="invoicestudioleftpanel-issue-date"
                   type="date"
                   value={issueDate}
                   onChange={(e) => onIssueDateChange(e.target.value)}
-                  className={`w-full rounded-lg px-2 py-1.5 text-xs font-mono border focus:outline-none ${inputBg}`}
+                  className={`w-full rounded-lg px-2 py-1.5 text-xs tabular-nums border focus:outline-none ${inputBg}`}
                 />
               </div>
 
               <div>
-                <label className={`text-xs font-mono uppercase font-bold block mb-1 ${textMuted}`}>
+                <label className={`text-xs font-medium block mb-1 ${textMuted}`}>
                   {properties.templateId === 'quotation_estimate' ? 'Valid Until' : 'Due Date'}
                 </label>
                 <input
                   type="date"
                   value={dueDate}
                   onChange={(e) => onDueDateChange(e.target.value)}
-                  className={`w-full rounded-lg px-2 py-1.5 text-xs font-mono border focus:outline-none ${inputBg}`}
+                  className={`w-full rounded-lg px-2 py-1.5 text-xs tabular-nums border focus:outline-none ${inputBg}`}
                 />
               </div>
             </div>
@@ -510,13 +510,13 @@ export function InvoiceStudioLeftPanel({
             {/* Currency & Indian State Place of Supply */}
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div>
-                <label className={`text-xs font-mono uppercase font-bold block mb-1 ${textMuted}`}>
+                <label htmlFor="invoicestudioleftpanel-currency" className={`text-xs font-medium block mb-1 ${textMuted}`}>
                   Currency
                 </label>
-                <select
+                <select id="invoicestudioleftpanel-currency"
                   value={currency}
                   onChange={(e) => onCurrencyChange(e.target.value)}
-                  className={`w-full rounded-lg px-2 py-1.5 text-xs font-mono border focus:outline-none ${inputBg}`}
+                  className={`w-full rounded-lg px-2 py-1.5 text-xs tabular-nums border focus:outline-none ${inputBg}`}
                 >
                   <option value="INR">INR (₹)</option>
                   <option value="USD">USD ($)</option>
@@ -528,13 +528,13 @@ export function InvoiceStudioLeftPanel({
               </div>
 
               <div>
-                <label className={`text-xs font-mono uppercase font-bold block mb-1 ${textMuted}`}>
+                <label htmlFor="invoicestudioleftpanel-place-of-supply" className={`text-xs font-medium block mb-1 ${textMuted}`}>
                   Place of Supply
                 </label>
-                <select
+                <select id="invoicestudioleftpanel-place-of-supply"
                   value={properties.placeOfSupply || '34'}
                   onChange={(e) => onUpdateProperties({ placeOfSupply: e.target.value })}
-                  className={`w-full rounded-lg px-2 py-1.5 text-xs font-mono border focus:outline-none ${inputBg}`}
+                  className={`w-full rounded-lg px-2 py-1.5 text-xs tabular-nums border focus:outline-none ${inputBg}`}
                 >
                   {INDIAN_GST_STATES.map((s) => (
                     <option key={s.code} value={s.code}>
@@ -546,15 +546,15 @@ export function InvoiceStudioLeftPanel({
             </div>
 
             {/* Structured Line Items Table Editor */}
-            <div className="space-y-2 pt-2 border-t border-zinc-700/40">
+            <div className="space-y-2 pt-2 border-t border-line-strong/40">
               <div className="flex items-center justify-between">
-                <span className={`text-xs font-mono font-bold uppercase block ${textPrimary}`}>
+                <span className={`text-xs font-medium block ${textPrimary}`}>
                   Line Items ({items.length})
                 </span>
                 <button
                   type="button"
                   onClick={onAddItem}
-                  className="px-2 py-1 rounded bg-[#FF6B4A]/15 text-[#FF6B4A] hover:bg-[#FF6B4A]/25 text-[11px] font-bold flex items-center gap-1 transition-colors"
+                  className="px-2 py-1 rounded bg-accent/15 text-accent hover:bg-accent/25 text-2xs font-semibold flex items-center gap-1 transition-colors"
                 >
                   <Plus size={12} /> Add Item
                 </button>
@@ -567,7 +567,7 @@ export function InvoiceStudioLeftPanel({
                     className={`p-2.5 rounded-lg border space-y-2 text-xs ${innerCardBg}`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className={`text-[10px] font-mono font-bold ${textMuted}`}>
+                      <span className={`text-2xs tabular-nums font-semibold ${textMuted}`}>
                         #{index + 1}
                       </span>
                       <input
@@ -581,7 +581,7 @@ export function InvoiceStudioLeftPanel({
                         <button
                           type="button"
                           onClick={() => onRemoveItem(item.id)}
-                          className="p-1 rounded text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors"
+                          className="p-1 rounded text-danger hover:text-danger hover:bg-danger/10 transition-colors"
                           title="Remove Line Item"
                         >
                           <Trash2 size={13} />
@@ -591,7 +591,7 @@ export function InvoiceStudioLeftPanel({
 
                     <div className="grid grid-cols-3 gap-2">
                       <div>
-                        <label className={`text-[9px] font-mono uppercase block mb-0.5 ${textMuted}`}>
+                        <label className={`text-2xs block mb-0.5 ${textMuted}`}>
                           {properties.templateId === 'professional_services' ? 'Hours' : 'Quantity'}
                         </label>
                         <input
@@ -601,33 +601,33 @@ export function InvoiceStudioLeftPanel({
                           onChange={(e) =>
                             onUpdateItem(item.id, 'quantity', parseFloat(e.target.value) || 1)
                           }
-                          className={`w-full rounded px-2 py-1 text-xs font-mono border focus:outline-none ${inputBg}`}
+                          className={`w-full rounded px-2 py-1 text-xs tabular-nums border focus:outline-none ${inputBg}`}
                         />
                       </div>
                       <div>
-                        <label className={`text-[9px] font-mono uppercase block mb-0.5 ${textMuted}`}>
+                        <label htmlFor="invoicestudioleftpanel-rate" className={`text-2xs block mb-0.5 ${textMuted}`}>
                           Rate ({currency})
                         </label>
-                        <input
+                        <input id="invoicestudioleftpanel-rate"
                           type="number"
                           min="0"
                           value={item.rate}
                           onChange={(e) =>
                             onUpdateItem(item.id, 'rate', parseFloat(e.target.value) || 0)
                           }
-                          className={`w-full rounded px-2 py-1 text-xs font-mono border focus:outline-none ${inputBg}`}
+                          className={`w-full rounded px-2 py-1 text-xs tabular-nums border focus:outline-none ${inputBg}`}
                         />
                       </div>
                       <div>
-                        <label className={`text-[9px] font-mono uppercase block mb-0.5 ${textMuted}`}>
+                        <label htmlFor="invoicestudioleftpanel-hsn-sac" className={`text-2xs block mb-0.5 ${textMuted}`}>
                           HSN/SAC
                         </label>
-                        <input
+                        <input id="invoicestudioleftpanel-hsn-sac"
                           type="text"
                           value={item.hsn_code || ''}
                           onChange={(e) => onUpdateItem(item.id, 'hsn_code', e.target.value)}
                           placeholder="998314"
-                          className={`w-full rounded px-2 py-1 text-xs font-mono border focus:outline-none ${inputBg}`}
+                          className={`w-full rounded px-2 py-1 text-xs tabular-nums border focus:outline-none ${inputBg}`}
                         />
                       </div>
                     </div>
@@ -642,7 +642,7 @@ export function InvoiceStudioLeftPanel({
         {activeTab === 'shapes' && (
           <div className="space-y-4 text-xs">
             <div>
-              <h2 className={`text-sm font-bold ${textPrimary}`}>Geometric Shapes & Accents</h2>
+              <h2 className={`text-sm font-semibold ${textPrimary}`}>Geometric Shapes & Accents</h2>
               <p className={`text-xs leading-relaxed ${textSecondary}`}>
                 Add custom cards, lines, badges, or divider accents to the canvas.
               </p>
@@ -653,10 +653,10 @@ export function InvoiceStudioLeftPanel({
                 type="button"
                 onClick={() => handleAddShapeElement('rounded-rect')}
                 className={`p-3 rounded-lg border flex flex-col items-center justify-center gap-1.5 transition-colors ${
-                  isDark ? 'border-zinc-800 bg-[#12131A] hover:bg-zinc-800' : 'border-zinc-200 bg-white hover:bg-zinc-100 shadow-2xs'
+ isDark ? 'border-line-strong bg-surface hover:bg-ink' : 'border-line bg-white hover:bg-surface-2 shadow-2xs'
                 }`}
               >
-                <Square size={22} className="text-[#FF6B4A]" />
+                <Square size={22} className="text-accent" />
                 <span className={`font-semibold text-xs ${textPrimary}`}>Card Block</span>
               </button>
 
@@ -664,10 +664,10 @@ export function InvoiceStudioLeftPanel({
                 type="button"
                 onClick={() => handleAddShapeElement('circle')}
                 className={`p-3 rounded-lg border flex flex-col items-center justify-center gap-1.5 transition-colors ${
-                  isDark ? 'border-zinc-800 bg-[#12131A] hover:bg-zinc-800' : 'border-zinc-200 bg-white hover:bg-zinc-100 shadow-2xs'
+ isDark ? 'border-line-strong bg-surface hover:bg-ink' : 'border-line bg-white hover:bg-surface-2 shadow-2xs'
                 }`}
               >
-                <Circle size={22} className="text-[#FF6B4A]" />
+                <Circle size={22} className="text-accent" />
                 <span className={`font-semibold text-xs ${textPrimary}`}>Badge / Seal</span>
               </button>
 
@@ -675,10 +675,10 @@ export function InvoiceStudioLeftPanel({
                 type="button"
                 onClick={() => handleAddShapeElement('line')}
                 className={`col-span-2 p-3 rounded-lg border flex items-center justify-center gap-2 transition-colors ${
-                  isDark ? 'border-zinc-800 bg-[#12131A] hover:bg-zinc-800' : 'border-zinc-200 bg-white hover:bg-zinc-100 shadow-2xs'
+ isDark ? 'border-line-strong bg-surface hover:bg-ink' : 'border-line bg-white hover:bg-surface-2 shadow-2xs'
                 }`}
               >
-                <Minus size={22} className="text-[#FF6B4A]" />
+                <Minus size={22} className="text-accent" />
                 <span className={`font-semibold text-xs ${textPrimary}`}>Divider Line</span>
               </button>
             </div>
@@ -689,7 +689,7 @@ export function InvoiceStudioLeftPanel({
         {activeTab === 'images' && (
           <div className="space-y-4 text-xs">
             <div>
-              <h2 className={`text-sm font-bold ${textPrimary}`}>Brand Imagery & Logo</h2>
+              <h2 className={`text-sm font-semibold ${textPrimary}`}>Brand Imagery & Logo</h2>
               <p className={`text-xs leading-relaxed ${textSecondary}`}>
                 Upload official company logo or insert graphic asset overlays.
               </p>
@@ -731,10 +731,10 @@ export function InvoiceStudioLeftPanel({
                 });
               }}
               className={`w-full py-2 px-3 rounded-lg border text-xs font-semibold transition-colors flex items-center justify-center gap-2 ${
-                isDark ? 'bg-[#12131A] hover:bg-zinc-800 border-zinc-800 text-[#F5F5F5]' : 'bg-zinc-100 hover:bg-zinc-200 border-zinc-200 text-zinc-900'
+ isDark ? 'bg-surface hover:bg-ink border-line-strong text-main' : 'bg-surface-2 hover:bg-surface-3 border-line text-main'
               }`}
             >
-              <ImageIcon size={14} className="text-[#FF6B4A]" />
+              <ImageIcon size={14} className="text-accent" />
               <span>Insert Image Layer to Canvas</span>
             </button>
           </div>
@@ -744,7 +744,7 @@ export function InvoiceStudioLeftPanel({
         {activeTab === 'elements' && (
           <div className="space-y-4 text-xs">
             <div>
-              <h2 className={`text-sm font-bold ${textPrimary}`}>Modular Invoice Elements</h2>
+              <h2 className={`text-sm font-semibold ${textPrimary}`}>Modular Invoice Elements</h2>
               <p className={`text-xs leading-relaxed ${textSecondary}`}>
                 Configure brand logo, structured data components, and bank remittance.
               </p>
@@ -752,7 +752,7 @@ export function InvoiceStudioLeftPanel({
 
             {/* FEATURE 1: Brand Logo in Elements Panel */}
             <div className="space-y-2">
-              <span className={`text-xs font-mono font-bold uppercase block ${textPrimary}`}>
+              <span className={`text-xs font-medium block ${textPrimary}`}>
                 Brand Logo
               </span>
               <BrandLogoUploader
@@ -767,60 +767,60 @@ export function InvoiceStudioLeftPanel({
               />
             </div>
 
-            <div className="space-y-2 pt-2 border-t border-zinc-700/40">
-              <span className={`text-xs font-mono font-bold uppercase block ${textPrimary}`}>
+            <div className="space-y-2 pt-2 border-t border-line-strong/40">
+              <span className={`text-xs font-medium block ${textPrimary}`}>
                 Display Controls
               </span>
 
-              <label className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-colors ${innerCardBg} hover:border-[#FF6B4A]`}>
+              <label className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-colors ${innerCardBg} hover:border-accent`}>
                 <div>
                   <span className={`font-semibold block ${textPrimary}`}>GST Tax Breakdown</span>
-                  <span className={`text-[10px] block ${textMuted}`}>Display CGST and SGST line item split</span>
+                  <span className={`text-2xs block ${textMuted}`}>Display CGST and SGST line item split</span>
                 </div>
                 <input
                   type="checkbox"
                   checked={properties.showGstBreakdown}
                   onChange={(e) => onUpdateProperties({ showGstBreakdown: e.target.checked })}
-                  className="rounded text-[#FF6B4A] focus:ring-0"
+                  className="rounded text-accent focus:ring-0"
                 />
               </label>
 
-              <label className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-colors ${innerCardBg} hover:border-[#FF6B4A]`}>
+              <label className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-colors ${innerCardBg} hover:border-accent`}>
                 <div>
                   <span className={`font-semibold block ${textPrimary}`}>Bank Remittance Details</span>
-                  <span className={`text-[10px] block ${textMuted}`}>Include bank account, IFSC, and UPI ID</span>
+                  <span className={`text-2xs block ${textMuted}`}>Include bank account, IFSC, and UPI ID</span>
                 </div>
                 <input
                   type="checkbox"
                   checked={properties.showBankDetails}
                   onChange={(e) => onUpdateProperties({ showBankDetails: e.target.checked })}
-                  className="rounded text-[#FF6B4A] focus:ring-0"
+                  className="rounded text-accent focus:ring-0"
                 />
               </label>
 
-              <label className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-colors ${innerCardBg} hover:border-[#FF6B4A]`}>
+              <label className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-colors ${innerCardBg} hover:border-accent`}>
                 <div>
                   <span className={`font-semibold block ${textPrimary}`}>Authorized Signature Line</span>
-                  <span className={`text-[10px] block ${textMuted}`}>Printable signing rule on document base</span>
+                  <span className={`text-2xs block ${textMuted}`}>Printable signing rule on document base</span>
                 </div>
                 <input
                   type="checkbox"
                   checked={properties.showSignatureBlock}
                   onChange={(e) => onUpdateProperties({ showSignatureBlock: e.target.checked })}
-                  className="rounded text-[#FF6B4A] focus:ring-0"
+                  className="rounded text-accent focus:ring-0"
                 />
               </label>
 
-              <label className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-colors ${innerCardBg} hover:border-[#FF6B4A]`}>
+              <label className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-colors ${innerCardBg} hover:border-accent`}>
                 <div>
                   <span className={`font-semibold block ${textPrimary}`}>Notes & Payment Terms</span>
-                  <span className={`text-[10px] block ${textMuted}`}>Payment policies and client gratitude notice</span>
+                  <span className={`text-2xs block ${textMuted}`}>Payment policies and client gratitude notice</span>
                 </div>
                 <input
                   type="checkbox"
                   checked={properties.showNotesTerms}
                   onChange={(e) => onUpdateProperties({ showNotesTerms: e.target.checked })}
-                  className="rounded text-[#FF6B4A] focus:ring-0"
+                  className="rounded text-accent focus:ring-0"
                 />
               </label>
             </div>
@@ -828,15 +828,15 @@ export function InvoiceStudioLeftPanel({
             {/* Bank Credentials Sub-Form if Bank Block is enabled */}
             {properties.showBankDetails && (
               <div className={`space-y-3 pt-3 border-t ${subtleBorder}`}>
-                <span className={`text-xs font-mono font-bold uppercase block ${textPrimary}`}>
+                <span className={`text-xs font-medium block ${textPrimary}`}>
                   Remittance Settings
                 </span>
 
                 <div className="space-y-1">
-                  <label className={`text-xs font-mono uppercase font-bold block ${textMuted}`}>
+                  <label htmlFor="invoicestudioleftpanel-bank-name" className={`text-xs font-medium block ${textMuted}`}>
                     Bank Name
                   </label>
-                  <input
+                  <input id="invoicestudioleftpanel-bank-name"
                     type="text"
                     value={properties.bankName}
                     onChange={(e) => onUpdateProperties({ bankName: e.target.value })}
@@ -846,41 +846,41 @@ export function InvoiceStudioLeftPanel({
                 </div>
 
                 <div className="space-y-1">
-                  <label className={`text-xs font-mono uppercase font-bold block ${textMuted}`}>
+                  <label htmlFor="invoicestudioleftpanel-account-number" className={`text-xs font-medium block ${textMuted}`}>
                     Account Number
                   </label>
-                  <input
+                  <input id="invoicestudioleftpanel-account-number"
                     type="text"
                     value={properties.accountNumber}
                     onChange={(e) => onUpdateProperties({ accountNumber: e.target.value })}
                     placeholder="e.g. 98120019283100"
-                    className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono border focus:outline-none ${inputBg}`}
+                    className={`w-full rounded-lg px-2.5 py-1.5 text-xs tabular-nums border focus:outline-none ${inputBg}`}
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div className="space-y-1">
-                    <label className={`text-xs font-mono uppercase font-bold block ${textMuted}`}>
+                    <label htmlFor="invoicestudioleftpanel-ifsc-code" className={`text-xs font-medium block ${textMuted}`}>
                       IFSC Code
                     </label>
-                    <input
+                    <input id="invoicestudioleftpanel-ifsc-code"
                       type="text"
                       value={properties.ifscCode}
                       onChange={(e) => onUpdateProperties({ ifscCode: e.target.value })}
                       placeholder="SBIN0001234"
-                      className={`w-full rounded-lg px-2 py-1.5 text-xs font-mono uppercase border focus:outline-none ${inputBg}`}
+                      className={`w-full rounded-lg px-2 py-1.5 text-xs uppercase border focus:outline-none ${inputBg}`}
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className={`text-xs font-mono uppercase font-bold block ${textMuted}`}>
+                    <label htmlFor="invoicestudioleftpanel-upi-id" className={`text-xs font-medium block ${textMuted}`}>
                       UPI ID
                     </label>
-                    <input
+                    <input id="invoicestudioleftpanel-upi-id"
                       type="text"
                       value={properties.upiId}
                       onChange={(e) => onUpdateProperties({ upiId: e.target.value })}
                       placeholder="business@upi"
-                      className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-mono border focus:outline-none ${inputBg}`}
+                      className={`w-full rounded-lg px-2.5 py-1.5 text-xs tabular-nums border focus:outline-none ${inputBg}`}
                     />
                   </div>
                 </div>

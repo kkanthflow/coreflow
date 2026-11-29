@@ -1,29 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  Check,
-  Sparkles,
-  ArrowRight,
-  AlertCircle,
-  CheckCircle2,
-  Code2,
-  Shield,
-  Lock,
-  Building2,
-  User,
-  Users,
-  Clock,
-  Briefcase,
-  Sun,
-  Moon
-} from 'lucide-react';
+import { PublicHeader, PublicFooter } from '../components/landing/PublicChrome';
+import { BRAND } from '../brand';
+import { Check, ArrowRight, AlertCircle, CheckCircle2, Lock, Building2, User } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useWorkspace } from '../hooks/useWorkspace';
-import { useTheme } from '../contexts/ThemeContext';
 import { supabase } from '../lib/supabase';
 import { openRazorpaySubscriptionCheckout } from '../lib/razorpay';
 import ContactTeamModal from '../components/ContactTeamModal';
-import AuvrynLogo from '../components/AuvrynLogo';
 import type {
   PlanCategory,
   PlanDetail
@@ -32,13 +16,14 @@ import {
   FREELANCER_PLANS,
   ORGANIZATION_PLANS
 } from '../lib/plans';
+import { usePageMeta } from '../lib/usePageMeta';
 
 export type { PlanCategory, PlanDetail };
 export { FREELANCER_PLANS, ORGANIZATION_PLANS };
 
 export default function Pricing() {
+  usePageMeta({ title: 'Plans and pricing · Auvryn', description: 'Freelancer and organisation plans priced in Indian rupees. Both start free.', path: '/pricing' });
   const navigate = useNavigate();
-  const { theme, toggleTheme } = useTheme();
   const { session, user, accountType, loading: authLoading } = useAuth();
   const { orgId, orgName, membershipRole, canManageBilling, loading: workspaceLoading, refreshWorkspace } = useWorkspace();
 
@@ -100,7 +85,7 @@ export default function Pricing() {
         setActivePlanStatus(data.status || 'free');
         setSubscriptionError(null);
       } else {
-        setSubscriptionError('Unable to fetch subscription telemetry.');
+        setSubscriptionError('Couldn’t load your current plan.');
       }
     } catch (e: any) {
       console.warn('Failed to load active subscription or usage:', e);
@@ -301,359 +286,214 @@ export default function Pricing() {
   // Applicable plans list strictly segregated
   const displayedPlans = activeCategory === 'organization' ? ORGANIZATION_PLANS : FREELANCER_PLANS;
 
-  return (
-    <div className="min-h-screen bg-app text-main flex flex-col justify-between selection:bg-[#FF6B4A]/30 font-sans relative overflow-x-hidden transition-colors duration-200">
-      {/* Background Ambience */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute top-[-5%] left-1/2 -translate-x-1/2 w-[900px] h-[550px] bg-gradient-to-b from-[#FF6B4A]/10 to-transparent blur-[150px] rounded-full dark:opacity-80 opacity-35" />
-        <div className="absolute bottom-[-10%] right-[-5%] w-[500px] h-[500px] bg-blue-600/5 blur-[130px] rounded-full dark:opacity-80 opacity-20" />
-      </div>
+  const signedIn = Boolean(session?.user?.id);
+  const currentPlanName =
+    [...ORGANIZATION_PLANS, ...FREELANCER_PLANS].find((p) => p.tier === activePlanTier)?.name ??
+    (activePlanTier ? activePlanTier.replace(/_/g, ' ') : 'Unknown');
 
-      {/* Top Navbar */}
-      <header className="relative z-10 w-full max-w-7xl mx-auto px-6 py-6 flex items-center justify-between border-b border-divider bg-card-bg/40 backdrop-blur-md">
-        <Link to="/" className="flex items-center gap-3">
-          <AuvrynLogo className="h-8 w-auto text-[#FF6B4A]" />
-          <span className="font-extrabold text-lg tracking-wider text-main">AUVRYN</span>
-          <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-hover/70 border border-divider text-muted">
-            Authoritative Plans
-          </span>
+  const renderAction = (plan: PlanDetail) => {
+    const isCurrent = activePlanTier === plan.tier;
+    if (!signedIn) {
+      return (
+        <Link to="/register" className={`btn w-full ${plan.isPopular ? 'btn-primary' : 'btn-secondary'}`}>
+          {plan.priceMonthly === 0 ? 'Start for free' : 'Create an account'}
         </Link>
-        <div className="flex items-center gap-3 text-xs font-mono">
-          {/* Quick Theme Switcher */}
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label="Toggle light or dark theme"
-            className="p-2 rounded-lg bg-card-bg hover:bg-hover border border-divider text-muted hover:text-main transition-colors shadow-sm cursor-pointer flex items-center gap-1.5"
-            title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-          >
-            {theme === 'dark' ? <Sun size={15} className="text-amber-400" /> : <Moon size={15} className="text-indigo-600" />}
-            <span className="hidden sm:inline capitalize text-[11px]">{theme}</span>
-          </button>
-
-          {session?.user?.id ? (
-            <Link
-              to="/dashboard"
-              className="px-4 py-2 rounded-lg bg-card-bg hover:bg-hover border border-divider text-main transition-colors shadow-sm font-semibold"
-            >
-              Dashboard →
-            </Link>
-          ) : (
-            <div className="flex items-center gap-3">
-              <Link to="/login" className="text-muted hover:text-main transition-colors font-medium">Sign In</Link>
-              <Link to="/register" className="px-3.5 py-1.5 rounded-lg bg-[#FF6B4A] hover:bg-[#FF552B] text-white font-semibold transition-colors shadow-md">
-                Sign Up
-              </Link>
-            </div>
-          )}
+      );
+    }
+    if (subscriptionLoading) {
+      return <div className="btn btn-secondary w-full pointer-events-none text-muted">Checking your plan…</div>;
+    }
+    if (isCurrent) {
+      return (
+        <div className="btn w-full pointer-events-none bg-success/10 text-success border border-success/20">
+          <CheckCircle2 size={14} aria-hidden /> Your current plan
         </div>
-      </header>
+      );
+    }
+    if (isOrganizationAccount && !canManageBilling) {
+      return (
+        <button type="button" disabled className="btn btn-secondary w-full" title="Only the organisation owner or a billing admin can change plans">
+          <Lock size={13} aria-hidden /> Owner or billing admin only
+        </button>
+      );
+    }
+    return (
+      <button
+        type="button"
+        onClick={() => handleSubscribe(plan.tier)}
+        disabled={loadingTier !== null}
+        className={`btn w-full ${plan.priceMonthly > 0 && plan.isPopular ? 'btn-primary' : 'btn-secondary'}`}
+      >
+        {loadingTier === plan.tier ? (
+          <>
+            <span className="w-3.5 h-3.5 rounded-full border-2 border-line-strong border-t-current animate-spin" aria-hidden />
+            Processing…
+          </>
+        ) : plan.priceMonthly === 0 ? 'Switch to free plan' : `Upgrade to ${plan.name}`}
+      </button>
+    );
+  };
 
-      {/* Main Content */}
-      <main className="relative z-10 flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full">
-        {/* Title Header */}
-        <div className="text-center space-y-4 mb-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-card-bg border border-divider text-xs font-mono text-muted shadow-sm">
-            <Shield size={12} className="text-[#FF6B4A]" />
-            <span>Role-Based Governance · Transparent Billing</span>
-          </div>
+  return (
+    <div className="min-h-screen bg-bg text-main flex flex-col">
+      <PublicHeader />
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-main">
-            {activeCategory === 'organization' ? 'Organization Subscription Plans' : 'Freelancer Subscription Plans'}
-          </h1>
-          <p className="text-muted text-sm sm:text-base max-w-xl mx-auto">
+      <main className="flex-1 max-w-[1600px] w-full mx-auto px-5 sm:px-8 lg:px-12 2xl:px-16 pt-14 pb-20">
+        <div className="max-w-2xl">
+          <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-[-0.02em]">Plans and pricing</h1>
+          <p className="mt-3 text-muted">
             {activeCategory === 'organization'
-              ? 'Multi-member collaborative workbench for growing agencies, businesses, and enterprise teams.'
-              : 'Independent operating architecture engineered for solo specialists, contractors, and consultants.'}
+              ? 'For teams with departments, leadership roles and shared workspaces. Prices are per organisation, billed monthly in rupees.'
+              : 'For independent professionals working with their own clients. Prices are per user, billed monthly in rupees.'}
           </p>
-
-          {/* Customer & Payer Context Indicator for Authenticated Users */}
-          {session?.user?.id && (
-            <div className="inline-flex flex-col sm:flex-row items-center gap-2 sm:gap-4 p-3 rounded-xl bg-card-bg border border-divider text-xs font-mono text-main shadow-sm mx-auto mt-4">
-              <div className="flex items-center gap-2">
-                <span className="text-muted">Customer Account:</span>
-                <span className="font-bold text-main flex items-center gap-1.5">
-                  {isOrganizationAccount ? <Building2 size={13} className="text-[#FF6B4A]" /> : <User size={13} className="text-emerald-500" />}
-                  {isOrganizationAccount ? (orgName || 'Organization Workspace') : 'Freelancer Account'}
-                </span>
-              </div>
-              <span className="hidden sm:inline text-muted/40">|</span>
-              <div className="flex items-center gap-2">
-                <span className="text-muted">Current Plan:</span>
-                <span className="font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                  {subscriptionLoading ? (
-                    <span className="inline-flex items-center gap-1.5 animate-pulse text-muted">
-                      Checking status...
-                    </span>
-                  ) : (
-                    `${activePlanTier.replace(/_/g, ' ')} (${activePlanStatus})`
-                  )}
-                </span>
-              </div>
-              {isOrganizationAccount && (
-                <>
-                  <span className="hidden sm:inline text-muted/40">|</span>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-muted">Your Role:</span>
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                      canManageBilling ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-hover text-muted border border-divider'
-                    }`}>
-                      {membershipRole || 'member'}
-                    </span>
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-
-          {/* Public Visitor Plan Suite Selector (Only rendered when unauthenticated) */}
-          {!session?.user?.id && (
-            <div className="flex justify-center mt-6">
-              <div className="inline-flex p-1 rounded-xl bg-hover/60 border border-divider shadow-sm">
-                <button
-                  onClick={() => setPublicCategoryTab('freelancer')}
-                  className={`px-5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    publicCategoryTab === 'freelancer'
-                      ? 'bg-[#FF6B4A] text-white shadow-md'
-                      : 'text-muted hover:text-main'
-                  }`}
-                >
-                  Freelancer Plans (₹0 – ₹599)
-                </button>
-                <button
-                  onClick={() => setPublicCategoryTab('organization')}
-                  className={`px-5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    publicCategoryTab === 'organization'
-                      ? 'bg-[#FF6B4A] text-white shadow-md'
-                      : 'text-muted hover:text-main'
-                  }`}
-                >
-                  Organization Plans (₹0 – ₹499)
-                </button>
-              </div>
-            </div>
-          )}
         </div>
 
-        {/* Alerts & Messages */}
-        {error && (
-          <div className="max-w-3xl mx-auto mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center gap-3 text-red-600 dark:text-red-400 text-xs sm:text-sm">
-            <AlertCircle size={18} className="shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        {subscriptionError && !error && (
-          <div className="max-w-3xl mx-auto mb-6 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center gap-3 text-amber-600 dark:text-amber-400 text-xs sm:text-sm">
-            <AlertCircle size={18} className="shrink-0" />
-            <span>{subscriptionError}</span>
-          </div>
-        )}
-
-        {successMessage && (
-          <div className="max-w-3xl mx-auto mb-6 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-emerald-600 dark:text-emerald-400 text-xs sm:text-sm">
-            <div className="flex items-center gap-3">
-              <CheckCircle2 size={18} className="shrink-0" />
-              <span>{successMessage}</span>
-            </div>
-            <button
-              onClick={() => navigate('/dashboard')}
-              className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer self-start sm:self-auto"
-            >
-              <span>Go to Dashboard</span>
-              <ArrowRight size={13} />
-            </button>
-          </div>
-        )}
-
-        {/* Member Restricted Billing Notice */}
-        {isOrganizationAccount && !canManageBilling && (
-          <div className="max-w-3xl mx-auto mb-8 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start sm:items-center gap-3 text-amber-700 dark:text-amber-300 text-xs sm:text-sm">
-            <Lock size={18} className="shrink-0 mt-0.5 sm:mt-0 text-amber-500" />
-            <div>
-              <span className="font-semibold">Billing Actions Restricted: </span>
-              <span>Contact your organization owner or billing administrator to manage your subscription.</span>
-            </div>
-          </div>
-        )}
-
-        {/* Plan Cards Grid (Strictly separated per account type) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto mb-16">
-          {displayedPlans.map((plan, idx) => {
-            const isCurrent = activePlanTier === plan.tier;
-
-            return (
-              <div
-                key={plan.tier}
-                className={`rounded-2xl p-6 sm:p-8 border flex flex-col justify-between transition-all duration-300 relative animate-fade-up stagger-${idx + 1} ${
-                  plan.isPopular
-                    ? 'bg-card-bg border-[#FF6B4A] shadow-[0_4px_30px_rgba(255,107,74,0.15)] ring-1 ring-[#FF6B4A]/25'
-                    : 'bg-card-bg border-divider hover:border-black/20 dark:hover:border-white/20 shadow-sm hover:shadow-md'
+        {/* Plan family: visitors can switch; signed-in users see their own account type */}
+        {!signedIn ? (
+          <div role="tablist" aria-label="Plan type" className="mt-8 inline-flex p-1 rounded-lg bg-surface-2 border border-line">
+            {(['organization', 'freelancer'] as PlanCategory[]).map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                role="tab"
+                aria-selected={publicCategoryTab === cat}
+                onClick={() => setPublicCategoryTab(cat)}
+                className={`h-8 px-4 rounded-md text-sm font-medium transition-colors ${
+                  publicCategoryTab === cat ? 'bg-surface text-main shadow-xs' : 'text-muted hover:text-main'
                 }`}
               >
-                {/* Popular or Enterprise Badge */}
-                {plan.badge && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#FF6B4A] text-[10px] font-mono font-bold tracking-wider text-white uppercase shadow-md">
-                    {plan.badge}
-                  </div>
+                {cat === 'organization' ? 'Organisations' : 'Freelancers'}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm border-y border-line py-4">
+            <div>
+              <dt className="text-xs text-muted">Account</dt>
+              <dd className="font-medium flex items-center gap-1.5">
+                {isOrganizationAccount ? <Building2 size={14} aria-hidden /> : <User size={14} aria-hidden />}
+                {isOrganizationAccount ? (orgName || 'Organisation workspace') : 'Freelancer workspace'}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">Current plan</dt>
+              <dd className="font-medium capitalize">
+                {subscriptionLoading ? (
+                  <span className="text-muted">Checking…</span>
+                ) : (
+                  <>
+                    {currentPlanName}
+                    {activePlanStatus && activePlanStatus !== 'loading' && (
+                      <span className="text-muted font-normal"> · {activePlanStatus}</span>
+                    )}
+                  </>
                 )}
-
-                <div>
-                  {/* Header */}
-                  <div className="space-y-2 mb-6">
-                    <h3 className="text-xl font-extrabold text-main">{plan.name}</h3>
-                    <p className="text-xs text-muted min-h-[32px] leading-relaxed">
-                      {plan.tagline}
-                    </p>
-                  </div>
-
-                  {/* Pricing Display */}
-                  <div className="mb-6 pb-6 border-b border-divider">
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-3xl sm:text-4xl font-extrabold text-main tabular-nums">
-                        ₹{plan.priceMonthly.toLocaleString('en-IN')}
-                      </span>
-                      <span className="text-xs text-muted font-mono">/ month</span>
-                    </div>
-                    <div className="text-[11px] text-muted font-mono mt-1">
-                      {plan.priceMonthly === 0 ? 'No credit card required' : 'Billed monthly via Razorpay'}
-                    </div>
-                  </div>
-
-                  {/* Key Quota Limits */}
-                  <div className="space-y-2.5 mb-6 text-xs font-mono text-muted">
-                    <div className="flex items-center justify-between py-1 border-b border-divider/60">
-                      <span className="flex items-center gap-1.5"><Users size={12} className="text-[#FF6B4A]" /> Seats:</span>
-                      <span className="font-semibold text-main">{plan.limits.seats}</span>
-                    </div>
-                    <div className="flex items-center justify-between py-1 border-b border-divider/60">
-                      <span className="flex items-center gap-1.5"><Briefcase size={12} className="text-[#FF6B4A]" /> Projects:</span>
-                      <span className="font-semibold text-main">{plan.limits.projects}</span>
-                    </div>
-                    <div className="flex items-center justify-between py-1 border-b border-divider/60">
-                      <span className="flex items-center gap-1.5"><Sparkles size={12} className="text-[#FF6B4A]" /> Workflows:</span>
-                      <span className="font-semibold text-main">{plan.limits.workflows}</span>
-                    </div>
-                    <div className="flex items-center justify-between py-1 border-b border-divider/60">
-                      <span className="flex items-center gap-1.5"><Clock size={12} className="text-[#FF6B4A]" /> History:</span>
-                      <span className="font-semibold text-main">{plan.limits.history}</span>
-                    </div>
-                  </div>
-
-                  {/* Included Features List */}
-                  <div className="space-y-2.5 text-xs text-muted mb-8">
-                    {plan.features.map((feat, idx) => (
-                      <div key={idx} className="flex items-start gap-2.5">
-                        <Check size={14} className="text-emerald-500 dark:text-emerald-400 shrink-0 mt-0.5" />
-                        <span>{feat}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Action CTA Button */}
-                <div>
-                  {!session?.user?.id ? (
-                    <button
-                      onClick={() => navigate('/register')}
-                      className={`w-full py-3 px-4 rounded-xl font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                        plan.isPopular
-                          ? 'bg-[#FF6B4A] hover:bg-[#FF552B] text-white shadow-lg shadow-[#FF6B4A]/25'
-                          : 'bg-hover hover:bg-black/10 dark:hover:bg-white/10 text-main border border-divider shadow-sm'
-                      }`}
-                    >
-                      <span>Sign Up to Get Started →</span>
-                    </button>
-                  ) : subscriptionLoading ? (
-                    <div className="w-full py-3 px-4 rounded-xl bg-hover border border-divider text-muted font-semibold text-xs flex items-center justify-center gap-2 animate-pulse">
-                      <span>Checking plan status...</span>
-                    </div>
-                  ) : isCurrent ? (
-                    <div className="w-full py-3 px-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-semibold text-xs flex items-center justify-center gap-2">
-                      <CheckCircle2 size={14} />
-                      <span>Current Active Plan</span>
-                    </div>
-                  ) : isOrganizationAccount && !canManageBilling ? (
-                    <button
-                      disabled
-                      title="Only organization owner or billing administrator can purchase"
-                      className="w-full py-3 px-4 rounded-xl bg-hover border border-divider text-muted opacity-60 font-semibold text-xs flex items-center justify-center gap-2 cursor-not-allowed"
-                    >
-                      <Lock size={12} />
-                      <span>Locked (Contact Owner)</span>
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => handleSubscribe(plan.tier)}
-                      disabled={loadingTier === plan.tier}
-                      className={`w-full py-3 px-4 rounded-xl font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                        plan.priceMonthly === 0
-                          ? 'bg-hover hover:bg-black/10 dark:hover:bg-white/10 text-main border border-divider shadow-sm'
-                          : plan.isPopular
-                          ? 'bg-[#FF6B4A] hover:bg-[#FF552B] text-white shadow-lg shadow-[#FF6B4A]/25'
-                          : 'bg-[#FF6B4A]/10 hover:bg-[#FF6B4A]/20 text-[#FF6B4A] border border-[#FF6B4A]/30'
-                      }`}
-                    >
-                      {loadingTier === plan.tier ? (
-                        <span>Processing...</span>
-                      ) : (
-                        <>
-                          <span>{plan.priceMonthly === 0 ? 'Activate Free Plan' : `Upgrade to ${plan.name}`}</span>
-                          <ArrowRight size={13} />
-                        </>
-                      )}
-                    </button>
-                  )}
-                </div>
+              </dd>
+            </div>
+            {isOrganizationAccount && (
+              <div>
+                <dt className="text-xs text-muted">Your role</dt>
+                <dd className="font-medium capitalize">{membershipRole || 'member'}</dd>
               </div>
-            );
-          })}
+            )}
+          </dl>
+        )}
+
+        <div className="mt-6 space-y-3 max-w-3xl" aria-live="polite">
+          {error && (
+            <div role="alert" className="flex items-start gap-3 rounded-lg border border-danger/25 bg-danger/[0.06] px-4 py-3 text-sm text-danger">
+              <AlertCircle size={16} className="shrink-0 mt-0.5" aria-hidden /> {error}
+            </div>
+          )}
+          {subscriptionError && !error && (
+            <div className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/[0.08] px-4 py-3 text-sm text-warning">
+              <AlertCircle size={16} className="shrink-0 mt-0.5" aria-hidden />
+              We couldn’t load your current plan. You can still change plans; refresh to try again.
+            </div>
+          )}
+          {successMessage && (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-success/25 bg-success/[0.07] px-4 py-3 text-sm text-success">
+              <span className="flex items-center gap-2"><CheckCircle2 size={16} aria-hidden /> {successMessage}</span>
+              <button type="button" onClick={() => navigate('/dashboard')} className="btn btn-secondary btn-sm self-start">
+                Go to overview <ArrowRight size={13} aria-hidden />
+              </button>
+            </div>
+          )}
+          {isOrganizationAccount && !canManageBilling && signedIn && (
+            <div className="flex items-start gap-3 rounded-lg border border-line bg-surface-2 px-4 py-3 text-sm text-muted">
+              <Lock size={16} className="shrink-0 mt-0.5" aria-hidden />
+              Only your organisation owner or a billing admin can change the plan. Ask them if you need more capacity.
+            </div>
+          )}
         </div>
 
-        {/* Custom Development Banner */}
-        <div className="max-w-5xl mx-auto bg-gradient-to-r from-orange-500/[0.04] via-card-bg to-orange-500/[0.08] dark:from-[#181824] dark:via-[#121218] dark:to-[#181824] border border-divider rounded-2xl p-8 sm:p-10 shadow-lg relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8 mb-12">
-          <div className="space-y-3 max-w-xl text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-hover/70 border border-divider text-[11px] font-mono text-muted">
-              <Code2 size={12} className="text-[#FF6B4A]" />
-              <span>Bespoke Engineering Services</span>
-            </div>
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-main tracking-tight">
-              Need Custom Architecture or Tailored Quotas?
-            </h3>
-            <p className="text-xs sm:text-sm text-muted leading-relaxed">
-              For enterprises needing company-specific workflows, private cloud deployments, custom ERP sync rails, or bespoke modules. Skavelon Technologies provides custom architectural scoping and tailored quotations.
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5">
+          {displayedPlans.map((plan) => (
+            <section
+              key={plan.tier}
+              aria-labelledby={`plan-${plan.tier}`}
+              className={`relative flex flex-col rounded-xl border bg-surface p-6 ${plan.isPopular ? 'border-accent ring-1 ring-accent/30' : 'border-line'}`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h2 id={`plan-${plan.tier}`} className="text-base font-semibold">{plan.name}</h2>
+                {plan.isPopular && (
+                  <span className="text-2xs font-medium px-1.5 py-0.5 rounded bg-accent/10 text-accent">Most popular</span>
+                )}
+              </div>
+              <p className="mt-1 text-sm text-muted min-h-[40px]">{plan.tagline}</p>
+
+              <p className="mt-5 flex items-baseline gap-1">
+                <span className="text-3xl font-semibold tracking-tight tabular-nums">₹{plan.priceMonthly.toLocaleString('en-IN')}</span>
+                <span className="text-sm text-muted">/ month</span>
+              </p>
+              <p className="text-xs text-muted mt-0.5">
+                {plan.priceMonthly === 0 ? 'Free, no payment details needed' : 'Billed monthly through Razorpay'}
+              </p>
+
+              <div className="mt-5">{renderAction(plan)}</div>
+
+              <dl className="mt-6 text-sm divide-y divide-line border-y border-line">
+                {([
+                  ['Members', plan.limits.seats],
+                  ['Projects', plan.limits.projects],
+                  ['Workflows', plan.limits.workflows],
+                  ['History', plan.limits.history],
+                ] as const).map(([k, v]) => (
+                  <div key={k} className="flex items-center justify-between gap-3 py-2">
+                    <dt className="text-muted">{k}</dt>
+                    <dd className="text-right font-medium">{v.replace(/^Maximum /i, 'Up to ')}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              <ul className="mt-5 space-y-2 text-sm text-muted">
+                {plan.features.map((feat) => (
+                  <li key={feat} className="flex items-start gap-2">
+                    <Check size={15} className="text-success shrink-0 mt-0.5" aria-hidden />
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+
+        <div className="mt-12 flex flex-col md:flex-row md:items-center justify-between gap-5 rounded-xl border border-line bg-surface-2/60 p-6">
+          <div className="max-w-2xl">
+            <h2 className="text-base font-semibold">Need custom limits or a private deployment?</h2>
+            <p className="mt-1 text-sm text-muted">
+              {BRAND.company} can scope company-specific workflows, integrations and deployment options, and quote for them.
             </p>
           </div>
-
-          <div className="shrink-0">
-            <button
-              onClick={() => setIsContactModalOpen(true)}
-              className="px-6 py-3.5 bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 font-bold text-xs rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
-            >
-              <span>Contact Our Team →</span>
-            </button>
-          </div>
+          <button type="button" onClick={() => setIsContactModalOpen(true)} className="btn btn-secondary shrink-0">
+            Contact our team
+          </button>
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-divider py-10 px-6 bg-app text-xs font-mono text-muted transition-colors">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <span>© {new Date().getFullYear()} AUVRYN by Skavelon Technologies.</span>
-            <Link to="/terms" className="hover:text-main transition-colors">Terms</Link>
-            <Link to="/privacy-policy" className="hover:text-main transition-colors">Privacy</Link>
-            <Link to="/contact" className="hover:text-main transition-colors">Support</Link>
-          </div>
-          <span>Razorpay Subscriptions Gateway · INR (₹)</span>
-        </div>
-      </footer>
+      <PublicFooter />
 
-      {/* Contact Team Modal */}
-      <ContactTeamModal
-        isOpen={isContactModalOpen}
-        onClose={() => setIsContactModalOpen(false)}
-      />
+      <ContactTeamModal isOpen={isContactModalOpen} onClose={() => setIsContactModalOpen(false)} />
     </div>
   );
 }

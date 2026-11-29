@@ -22,7 +22,7 @@ export const FREELANCER_PLANS: PlanDetail[] = [
   {
     tier: 'freelancer_free',
     name: 'Free',
-    tagline: 'Individual workspace for solo specialists and consultants',
+    tagline: 'For trying Auvryn with your first few clients',
     priceMonthly: 0,
     workspaceType: 'Individual (1 User)',
     limits: {
@@ -43,7 +43,7 @@ export const FREELANCER_PLANS: PlanDetail[] = [
   {
     tier: 'freelancer_starter',
     name: 'Starter',
-    tagline: 'Expanded capacity for growing freelancers and solo practitioners',
+    tagline: 'For a steady roster of client projects',
     priceMonthly: 299,
     workspaceType: 'Individual (1 User)',
     limits: {
@@ -65,7 +65,7 @@ export const FREELANCER_PLANS: PlanDetail[] = [
   {
     tier: 'freelancer_pro',
     name: 'Pro',
-    tagline: 'Uncapped individual operating environment with zero artificial limits',
+    tagline: 'No caps on projects, workflows or history',
     badge: 'MOST POPULAR',
     isPopular: true,
     priceMonthly: 599,
@@ -93,7 +93,7 @@ export const ORGANIZATION_PLANS: PlanDetail[] = [
   {
     tier: 'business_free',
     name: 'Business Free',
-    tagline: 'Team collaboration workspace for small startup founding squads',
+    tagline: 'For a team of up to three getting started',
     priceMonthly: 0,
     workspaceType: 'Organization (Up to 3 Members)',
     limits: {
@@ -114,7 +114,7 @@ export const ORGANIZATION_PLANS: PlanDetail[] = [
   {
     tier: 'business_starter',
     name: 'Business Starter',
-    tagline: 'Collaborative operating workbench for agile teams and growing agencies',
+    tagline: 'For small teams that need roles and permissions',
     priceMonthly: 399,
     workspaceType: 'Organization (Up to 5 Members)',
     limits: {
@@ -136,7 +136,7 @@ export const ORGANIZATION_PLANS: PlanDetail[] = [
   {
     tier: 'business_pro',
     name: 'Business Pro',
-    tagline: 'Uncapped velocity and enterprise governance without arbitrary limits',
+    tagline: 'No caps on members, projects or workflows',
     badge: 'ENTERPRISE POWER',
     isPopular: true,
     priceMonthly: 499,

@@ -72,50 +72,35 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={contextValue}>
       {children}
-      {/* Toast Notification Container */}
-      <div className="fixed bottom-5 right-5 z-[9999] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-3 sm:px-0">
+      <div
+        aria-live="polite"
+        className="fixed bottom-4 right-4 left-4 sm:left-auto z-[200] flex flex-col gap-2 sm:w-96 pointer-events-none"
+      >
         {toasts.map((t) => {
-          const isSuccess = t.type === 'success';
-          const isError = t.type === 'error';
-          const isWarning = t.type === 'warning';
-
+          const tone =
+            t.type === 'success' ? { icon: CheckCircle2, cls: 'text-success' }
+            : t.type === 'error' ? { icon: AlertCircle, cls: 'text-danger' }
+            : t.type === 'warning' ? { icon: AlertCircle, cls: 'text-warning' }
+            : { icon: Info, cls: 'text-info' };
+          const Icon = tone.icon;
           return (
             <div
               key={t.id}
-              className={`pointer-events-auto rounded-lg p-3.5 shadow-2xl border backdrop-blur-xl transition-all animate-in slide-in-from-bottom-2 duration-200 flex items-start gap-3 ${
-                isSuccess
-                  ? 'bg-app/95 border-emerald-500/30 text-emerald-100'
-                  : isError
-                  ? 'bg-app/95 border-red-500/30 text-red-100'
-                  : isWarning
-                  ? 'bg-app/95 border-amber-500/30 text-amber-100'
-                  : 'bg-card-bg/95 border-divider text-zinc-100'
-              }`}
+              role={t.type === 'error' ? 'alert' : 'status'}
+              className="pointer-events-auto rounded-lg border border-line bg-elevated shadow-lg px-3.5 py-3 flex items-start gap-3 animate-fade-up"
             >
-              {/* Icon */}
-              <div className="shrink-0 mt-0.5">
-                {isSuccess && <CheckCircle2 size={16} className="text-emerald-400" />}
-                {isError && <AlertCircle size={16} className="text-red-400" />}
-                {isWarning && <AlertCircle size={16} className="text-amber-400" />}
-                {!isSuccess && !isError && !isWarning && <Info size={16} className="text-blue-400" />}
-              </div>
-
-              {/* Message Content */}
+              <Icon size={16} className={`shrink-0 mt-0.5 ${tone.cls}`} aria-hidden />
               <div className="min-w-0 flex-1">
-                {t.title && (
-                  <h4 className="text-xs font-semibold font-mono tracking-wide text-main mb-0.5">
-                    {t.title}
-                  </h4>
-                )}
-                <p className="text-xs text-muted leading-relaxed break-words">{t.message}</p>
+                {t.title && <p className="text-sm font-semibold text-main">{t.title}</p>}
+                <p className="text-sm text-muted break-words">{t.message}</p>
               </div>
-
-              {/* Close Button */}
               <button
+                type="button"
                 onClick={() => removeToast(t.id)}
-                className="shrink-0 p-1 text-muted hover:text-main rounded transition-colors"
+                className="shrink-0 -mr-1 -mt-0.5 p-1 text-muted hover:text-main rounded"
+                aria-label="Dismiss notification"
               >
-                <X size={13} />
+                <X size={14} />
               </button>
             </div>
           );

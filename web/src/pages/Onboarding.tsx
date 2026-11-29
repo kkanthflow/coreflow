@@ -18,8 +18,8 @@ export default function Onboarding() {
 
   return (
     <div className="min-h-screen bg-app flex flex-col items-center justify-center text-main">
-      <div className="w-10 h-10 border-2 border-[#FF6B4A] border-t-transparent rounded-full animate-spin mb-4" />
-      <p className="text-muted text-sm font-mono">Redirecting to workspace setup...</p>
+      <div className="w-10 h-10 border-2 border-accent border-t-transparent rounded-full animate-spin mb-4" />
+      <p className="text-muted text-sm tabular-nums">Redirecting to workspace setup...</p>
     </div>
   );
 }

@@ -3,8 +3,9 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { useAuth } from '../hooks/useAuth';
 import { supabase } from '../lib/supabase';
-import { Video, Mic, MicOff, VideoOff, LogOut, Smartphone, Calendar, Shield } from 'lucide-react';
+import { Video, Mic, MicOff, VideoOff, LogOut, Smartphone, Calendar } from 'lucide-react';
 import AuvrynLogo from '../components/AuvrynLogo';
+import { fmtDateTime } from '../lib/dates';
 
 const isMobileDevice = () =>
   /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
@@ -276,24 +277,22 @@ export default function PreJoin() {
     <div className="relative min-h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-app p-4 sm:p-6 lg:p-8">
       {/* Background Mesh Glow */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-[20%] left-[20%] w-[650px] h-[650px] rounded-full bg-gradient-to-br from-[#FF6B4A]/15 via-[#FF4500]/5 to-transparent blur-[140px] animate-float-slow" />
-        <div className="absolute -bottom-[20%] right-[10%] w-[550px] h-[550px] rounded-full bg-gradient-to-tl from-blue-600/10 via-purple-600/5 to-transparent blur-[140px] animate-float-delayed" />
       </div>
 
       {isMobile && (
         <div className="fixed top-0 left-0 right-0 p-3.5 bg-hover/90 border-b border-divider backdrop-blur-xl z-50 flex items-center justify-between shadow-2xl">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#FF6B4A] to-[#FF8E75] flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-accent to-accent flex items-center justify-center">
               <Smartphone className="w-4 h-4 text-main" />
             </div>
             <div>
-              <p className="font-bold text-main text-xs">AUVRYN Mobile</p>
-              <p className="text-muted text-[10px]">Optimized for mobile calling</p>
+              <p className="font-semibold text-main text-xs">AUVRYN Mobile</p>
+              <p className="text-muted text-2xs">Optimized for mobile calling</p>
             </div>
           </div>
           <button
             onClick={handleOpenApp}
-            className="px-3 py-1.5 bg-[#FF6B4A] hover:bg-[#FF552B] text-main font-bold rounded-xl text-xs transition-colors shadow-md shadow-[#FF6B4A]/20"
+            className="btn btn-primary btn-sm"
           >
             Open in App
           </button>
@@ -302,9 +301,9 @@ export default function PreJoin() {
 
       {/* Top Navbar Actions */}
       <div className="absolute top-6 left-6 right-6 z-40 flex items-center justify-between">
-        <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-divider backdrop-blur-md">
+        <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-ink/[0.04] border border-divider backdrop-blur-md">
           <AuvrynLogo size={14} />
-          <span className="text-main font-bold text-sm tracking-tight">AUVRYN</span>
+          <span className="text-main font-semibold text-sm tracking-tight">Auvryn</span>
         </div>
 
         <button 
@@ -312,7 +311,7 @@ export default function PreJoin() {
             await supabase.auth.signOut();
             navigate('/', { replace: true });
           }}
-          className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-muted hover:text-main border border-divider text-xs font-semibold backdrop-blur-md transition-all"
+          className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-ink/[0.04] hover:bg-ink/[0.08] text-muted hover:text-main border border-divider text-xs font-semibold backdrop-blur-md transition-all"
         >
           <LogOut className="w-3.5 h-3.5" />
           <span>Sign Out</span>
@@ -325,24 +324,21 @@ export default function PreJoin() {
         <div className="text-center mb-6">
           {meetingDetails ? (
             <>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF6B4A]/10 border border-[#FF6B4A]/20 text-muted text-xs font-bold uppercase tracking-wider mb-3">
-                <Shield className="w-3.5 h-3.5" />
-                <span>Enterprise Meeting</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-main tracking-tight">{meetingDetails.title}</h1>
+              <p className="text-sm text-muted mb-1">You’re about to join</p>
+              <h1 className="text-2xl sm:text-3xl font-semibold text-main tracking-tight">{meetingDetails.title}</h1>
               {meetingDetails.description && (
                 <p className="text-muted text-sm mt-1.5 max-w-md mx-auto">{meetingDetails.description}</p>
               )}
               {meetingDetails.start_time && (
-                <div className="inline-flex items-center gap-2 text-xs font-medium text-muted mt-3 px-3 py-1 rounded-lg bg-white/[0.04] border border-divider">
+                <div className="inline-flex items-center gap-2 text-xs font-medium text-muted mt-3 px-3 py-1 rounded-lg bg-ink/[0.04] border border-divider">
                   <Calendar className="w-3.5 h-3.5 text-muted" />
-                  <span>{new Date(meetingDetails.start_time).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                  <span>{fmtDateTime(meetingDetails.start_time, [], { dateStyle: 'medium', timeStyle: 'short' })}</span>
                 </div>
               )}
             </>
           ) : (
             <>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-main tracking-tight">Ready to join?</h1>
+              <h1 className="text-2xl sm:text-3xl font-semibold text-main tracking-tight">Ready to join?</h1>
               <p className="text-muted text-sm mt-1 font-medium">Verify your audio and video stream before entering</p>
             </>
           )}
@@ -365,7 +361,7 @@ export default function PreJoin() {
             />
           ) : (
             <div className="flex flex-col items-center justify-center p-6 text-center">
-              <div className="w-16 h-16 rounded-2xl bg-white/[0.04] border border-divider flex items-center justify-center mb-3">
+              <div className="w-16 h-16 rounded-2xl bg-ink/[0.04] border border-divider flex items-center justify-center mb-3">
                 <VideoOff className="w-7 h-7 text-muted" />
               </div>
               <p className="text-muted text-sm font-medium">
@@ -375,30 +371,30 @@ export default function PreJoin() {
           )}
 
           {/* Floating Camera / Audio Controls */}
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-black/60 backdrop-blur-xl px-4 py-2 rounded-full border border-divider shadow-2xl">
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-surface-2 backdrop-blur-xl px-4 py-2 rounded-full border border-divider shadow-2xl">
             <button
               type="button"
               onClick={() => setAudioEnabled(v => !v)}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
-                audioEnabled
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+ audioEnabled
                   ? 'bg-white/15 text-main hover:bg-white/25 border border-divider'
-                  : 'bg-red-500 text-main shadow-lg shadow-red-500/25'
+                  : 'bg-danger text-surface shadow-lg shadow-danger/25'
               }`}
             >
-              {audioEnabled ? <Mic className="w-3.5 h-3.5 text-emerald-400" /> : <MicOff className="w-3.5 h-3.5" />}
+              {audioEnabled ? <Mic className="w-3.5 h-3.5 text-success" /> : <MicOff className="w-3.5 h-3.5" />}
               <span>{audioEnabled ? 'Mic On' : 'Mic Off'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setVideoEnabled(v => !v)}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
-                videoEnabled
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+ videoEnabled
                   ? 'bg-white/15 text-main hover:bg-white/25 border border-divider'
-                  : 'bg-red-500 text-main shadow-lg shadow-red-500/25'
+                  : 'bg-danger text-surface shadow-lg shadow-danger/25'
               }`}
             >
-              {videoEnabled ? <Video className="w-3.5 h-3.5 text-emerald-400" /> : <VideoOff className="w-3.5 h-3.5" />}
+              {videoEnabled ? <Video className="w-3.5 h-3.5 text-success" /> : <VideoOff className="w-3.5 h-3.5" />}
               <span>{videoEnabled ? 'Cam On' : 'Cam Off'}</span>
             </button>
           </div>
@@ -410,13 +406,13 @@ export default function PreJoin() {
             <div className="grid grid-cols-2 gap-3">
               <button 
                 onClick={handleAcceptInvitation} 
-                className="w-full bg-emerald-600 hover:bg-emerald-500 text-main font-bold rounded-2xl py-3.5 text-sm transition-all shadow-lg shadow-emerald-600/20"
+                className="w-full bg-success hover:bg-success/90 text-surface font-semibold rounded-2xl py-3.5 text-sm transition-all shadow-lg shadow-success/20"
               >
                 Accept Invitation
               </button>
               <button 
                 onClick={handleDeclineInvitation} 
-                className="w-full bg-white/[0.04] hover:bg-red-500/10 border border-divider hover:border-red-500/30 text-muted hover:text-red-400 font-bold rounded-2xl py-3.5 text-sm transition-all"
+                className="w-full bg-ink/[0.04] hover:bg-danger/10 border border-divider hover:border-danger/30 text-muted hover:text-danger font-semibold rounded-2xl py-3.5 text-sm transition-all"
               >
                 Decline
               </button>
@@ -424,20 +420,20 @@ export default function PreJoin() {
           )}
 
           {meetingState === 'declined' && (
-            <div className="w-full bg-white/[0.03] border border-divider text-center rounded-2xl py-3.5">
-              <span className="text-muted font-bold text-sm">Invitation Declined</span>
+            <div className="w-full bg-ink/[0.03] border border-divider text-center rounded-2xl py-3.5">
+              <span className="text-muted font-semibold text-sm">Invitation Declined</span>
             </div>
           )}
 
           {meetingState === 'ended' && (
-            <div className="w-full bg-white/[0.03] border border-divider text-center rounded-2xl py-3.5">
-              <span className="text-muted font-bold text-sm">Meeting Ended</span>
+            <div className="w-full bg-ink/[0.03] border border-divider text-center rounded-2xl py-3.5">
+              <span className="text-muted font-semibold text-sm">Meeting Ended</span>
             </div>
           )}
 
           {meetingState === 'not_invited' && id && (
-            <div className="w-full bg-red-500/10 border border-red-500/20 text-center rounded-2xl py-3.5">
-              <span className="text-red-300 font-bold text-sm">Access Denied - Not Invited</span>
+            <div className="w-full bg-danger/10 border border-danger/20 text-center rounded-2xl py-3.5">
+              <span className="text-danger font-semibold text-sm">Access Denied - Not Invited</span>
             </div>
           )}
 
@@ -445,7 +441,7 @@ export default function PreJoin() {
             <button
               onClick={handleJoin}
               disabled={!id || meetingState === 'loading'}
-              className="w-full relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#FF6B4A] via-[#FF5722] to-[#FF4500] text-main font-bold py-3.5 text-sm shadow-xl shadow-[#FF6B4A]/25 hover:shadow-2xl hover:shadow-[#FF6B4A]/35 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="bg-accent hover:bg-accent-hover w-full relative overflow-hidden rounded-2xl text-main font-semibold py-3.5 text-sm shadow-xl shadow-accent/25 hover:shadow-2xl hover:shadow-accent/35 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {meetingState === 'loading' ? 'Checking Access...' : 'Join Meeting Now'}
             </button>

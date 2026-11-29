@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { FOX_THINKING } from '../lib/mascot';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../hooks/useAuth';
@@ -9,13 +10,12 @@ import {
   Plus,
   Hash,
   X,
-  Shield,
   MessageSquare,
   Lock,
-  Users,
   CheckCheck,
   ChevronRight
 } from 'lucide-react';
+import { fmtDate } from '../lib/dates';
 
 function timeAgo(dateStr: string) {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -24,7 +24,7 @@ function timeAgo(dateStr: string) {
   if (mins < 60) return `${mins}m`;
   const hrs = Math.floor(mins / 60);
   if (hrs < 24) return `${hrs}h`;
-  return new Date(dateStr).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return fmtDate(dateStr, undefined, { month: 'short', day: 'numeric' });
 }
 
 export default function Chat() {
@@ -119,7 +119,7 @@ export default function Chat() {
               }
             }
             if (lastMsgText.startsWith('__E2EE__:')) {
-              lastMsgText = '🔒 Encrypted message';
+              lastMsgText = 'Encrypted message';
             }
           }
 
@@ -254,24 +254,24 @@ export default function Chat() {
   );
 
   return (
-    <div className="h-full flex flex-1 -m-4 sm:-m-6 lg:-m-7 bg-card-bg text-muted select-none overflow-hidden">
+    <div className="h-full flex flex-1 bg-card-bg text-muted select-none overflow-hidden">
       
       {/* ── Panel 1: Conversation Navigator (280px - 320px) ── */}
-      <div className="w-80 border-r border-divider bg-app flex flex-col h-full shrink-0">
+      <div className="w-full md:w-80 border-r border-divider bg-app flex flex-col h-full shrink-0">
         
         {/* Header */}
         <div className="h-14 px-4 flex items-center justify-between border-b border-divider">
           <div className="flex items-center gap-2">
-            <h1 className="text-xs font-mono font-bold uppercase tracking-wider text-main">Chat</h1>
-            <span className="text-[10px] font-mono text-muted">· {channels.length}</span>
+            <h1 className="text-xs font-medium text-main">Chat</h1>
+            <span className="text-2xs tabular-nums text-muted">· {channels.length}</span>
           </div>
 
           <button
             onClick={() => setIsComposeOpen(true)}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-hover hover:bg-hover border border-divider text-muted hover:text-main text-[11px] font-medium transition-colors"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-hover hover:bg-hover border border-divider text-muted hover:text-main text-2xs font-medium transition-colors"
             title="Compose new conversation"
           >
-            <Plus size={12} className="text-[#FF6B4A]" />
+            <Plus size={12} className="text-accent" />
             <span>Compose</span>
           </button>
         </div>
@@ -280,12 +280,12 @@ export default function Chat() {
         <div className="p-3 border-b border-divider">
           <div className="relative">
             <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
-            <input
+            <input aria-label="Search conversations"
               type="text"
               placeholder="Search conversations..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="w-full pl-8 pr-7 py-1.5 bg-app border border-divider focus:border-[#FF6B4A]/40 rounded-md text-[11px] text-main placeholder-zinc-500 focus:outline-none transition-colors"
+              className="w-full pl-8 pr-7 py-1.5 bg-app border border-divider focus:border-accent/40 rounded-md text-2xs text-main placeholder-muted focus:outline-none transition-colors"
             />
             {search && (
               <button
@@ -303,7 +303,7 @@ export default function Chat() {
           {loading ? (
             <div className="p-3 space-y-2">
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="h-12 bg-white/[0.02] rounded-md animate-pulse" />
+                <div key={i} className="h-12 bg-ink/[0.02] rounded-md animate-pulse" />
               ))}
             </div>
           ) : (
@@ -311,7 +311,7 @@ export default function Chat() {
               {/* Direct Messages Section */}
               {directMessages.length > 0 && (
                 <div>
-                  <div className="px-4 py-1 text-[9px] font-mono font-bold uppercase tracking-wider text-zinc-600">
+                  <div className="px-4 py-1 text-2xs font-medium text-muted">
                     Direct Messages
                   </div>
                   <div className="space-y-0.5 mt-1 px-1.5">
@@ -323,34 +323,34 @@ export default function Chat() {
                         <Link
                           key={ch.id}
                           to={`/chat/${ch.id}`}
-                          className="relative flex items-center gap-2.5 px-2.5 py-2 rounded-md hover:bg-white/[0.03] transition-colors group"
+                          className="relative flex items-center gap-2.5 px-2.5 py-2 rounded-md hover:bg-ink/[0.03] transition-colors group"
                         >
                           {/* Avatar with subtle presence dot */}
                           <div className="relative shrink-0">
-                            <div className="w-7 h-7 rounded-md bg-hover border border-divider flex items-center justify-center text-[10px] font-bold text-main">
+                            <div className="w-7 h-7 rounded-md bg-hover border border-divider flex items-center justify-center text-2xs font-semibold text-main">
                               {(ch.name || 'U').charAt(0).toUpperCase()}
                             </div>
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 absolute -bottom-0.5 -right-0.5 ring-2 ring-[#0A0B10]" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-success absolute -bottom-0.5 -right-0.5 ring-2 ring-bg" />
                           </div>
 
                           <div className="flex-1 min-w-0">
                             <div className="flex items-baseline justify-between mb-0.5">
-                              <span className={`text-[12px] font-medium truncate ${hasUnread ? 'text-main font-semibold' : 'text-muted'}`}>
+                              <span className={`text-xs font-medium truncate ${hasUnread ? 'text-main font-semibold' : 'text-muted'}`}>
                                 {ch.name}
                               </span>
-                              <span className="text-[9px] font-mono text-zinc-600 shrink-0 ml-1">
+                              <span className="text-2xs tabular-nums text-muted shrink-0 ml-1">
                                 {timeAgo(ch.lastMessageTime)}
                               </span>
                             </div>
-                            <div className={`text-[11px] truncate flex items-center gap-1 ${hasUnread ? 'text-zinc-200 font-medium' : 'text-muted'}`}>
-                              {isMeSender && <CheckCheck size={11} className="text-zinc-600 shrink-0" />}
+                            <div className={`text-2xs truncate flex items-center gap-1 ${hasUnread ? 'text-main font-medium' : 'text-muted'}`}>
+                              {isMeSender && <CheckCheck size={11} className="text-muted shrink-0" />}
                               <span className="truncate">{ch.lastMessageText}</span>
                             </div>
                           </div>
 
                           {/* Unread Accent Badge */}
                           {hasUnread && (
-                            <span className="shrink-0 min-w-[16px] h-4 px-1 rounded bg-[#FF6B4A] text-main text-[9px] font-mono font-bold flex items-center justify-center shadow-sm">
+                            <span className="shrink-0 min-w-[16px] h-4 px-1 rounded bg-accent text-accent-fg text-2xs tabular-nums font-semibold flex items-center justify-center shadow-sm">
                               {ch.unreadCount}
                             </span>
                           )}
@@ -364,7 +364,7 @@ export default function Chat() {
               {/* Channels Section */}
               {groupChannels.length > 0 && (
                 <div>
-                  <div className="px-4 py-1 text-[9px] font-mono font-bold uppercase tracking-wider text-zinc-600">
+                  <div className="px-4 py-1 text-2xs font-medium text-muted">
                     Channels
                   </div>
                   <div className="space-y-0.5 mt-1 px-1.5">
@@ -375,28 +375,28 @@ export default function Chat() {
                         <Link
                           key={ch.id}
                           to={`/chat/${ch.id}`}
-                          className="relative flex items-center gap-2.5 px-2.5 py-2 rounded-md hover:bg-white/[0.03] transition-colors group"
+                          className="relative flex items-center gap-2.5 px-2.5 py-2 rounded-md hover:bg-ink/[0.03] transition-colors group"
                         >
                           <div className="w-7 h-7 rounded-md bg-hover border border-divider flex items-center justify-center text-muted shrink-0">
-                            <Hash size={13} className="text-[#FF6B4A]" />
+                            <Hash size={13} className="text-accent" />
                           </div>
 
                           <div className="flex-1 min-w-0">
                             <div className="flex items-baseline justify-between mb-0.5">
-                              <span className={`text-[12px] font-medium truncate ${hasUnread ? 'text-main font-semibold' : 'text-muted'}`}>
+                              <span className={`text-xs font-medium truncate ${hasUnread ? 'text-main font-semibold' : 'text-muted'}`}>
                                 #{ch.name}
                               </span>
-                              <span className="text-[9px] font-mono text-zinc-600 shrink-0 ml-1">
+                              <span className="text-2xs tabular-nums text-muted shrink-0 ml-1">
                                 {timeAgo(ch.lastMessageTime)}
                               </span>
                             </div>
-                            <div className="text-[11px] text-muted truncate">
+                            <div className="text-2xs text-muted truncate">
                               {ch.lastMessageText}
                             </div>
                           </div>
 
                           {hasUnread && (
-                            <span className="shrink-0 min-w-[16px] h-4 px-1 rounded bg-[#FF6B4A] text-main text-[9px] font-mono font-bold flex items-center justify-center shadow-sm">
+                            <span className="shrink-0 min-w-[16px] h-4 px-1 rounded bg-accent text-accent-fg text-2xs tabular-nums font-semibold flex items-center justify-center shadow-sm">
                               {ch.unreadCount}
                             </span>
                           )}
@@ -411,65 +411,49 @@ export default function Chat() {
         </div>
 
         {/* Security / Encryption Status Footer */}
-        <div className="p-3 border-t border-divider bg-app flex items-center justify-between text-[10px] font-mono text-muted">
+        <div className="p-3 border-t border-divider bg-app flex items-center justify-between text-2xs tabular-nums text-muted">
           <span className="flex items-center gap-1.5">
-            <Lock size={11} className="text-emerald-400" />
+            <Lock size={11} className="text-success" />
             <span>P-256 ECDH Encrypted</span>
           </span>
-          <span className="text-zinc-600">AES-GCM</span>
+          <span className="text-muted">Aes-gcm</span>
         </div>
 
       </div>
 
       {/* ── Panel 2: Active Conversation Placeholder / Operational Command Zero-State ── */}
-      <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-app relative">
-        <div className="max-w-md space-y-4">
-          <div className="w-12 h-12 rounded-lg bg-card-bg border border-divider flex items-center justify-center mx-auto text-[#FF6B4A] shadow-sm">
-            <Shield size={22} />
-          </div>
-
-          <div>
-            <h2 className="text-sm font-bold text-main tracking-tight">AUVRYN Secure Messaging</h2>
-            <p className="text-xs text-muted mt-1">
-              Select an active conversation or initialize a new direct encrypted thread with team members.
-            </p>
-          </div>
-
-          <div className="pt-2">
-            <button
-              onClick={() => setIsComposeOpen(true)}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded bg-[#FF6B4A] hover:bg-[#FF552B] text-main text-xs font-semibold transition-colors shadow-sm"
-            >
-              <Plus size={13} />
-              <span>New Conversation</span>
-            </button>
-          </div>
-
-          <div className="pt-8 border-t border-divider grid grid-cols-2 gap-4 text-left text-[11px]">
-            <div className="p-3 rounded bg-app border border-divider">
-              <div className="font-mono text-muted font-bold mb-1 flex items-center gap-1">
-                <Lock size={11} className="text-[#FF6B4A]" /> Zero Knowledge
-              </div>
-              <div className="text-zinc-600 text-[10px]">Client-side end-to-end encryption. The host server never holds message plaintext.</div>
-            </div>
-            <div className="p-3 rounded bg-app border border-divider">
-              <div className="font-mono text-muted font-bold mb-1 flex items-center gap-1">
-                <Users size={11} className="text-emerald-400" /> Work OS Linked
-              </div>
-              <div className="text-zinc-600 text-[10px]">Directly connect message context to deliverables, invoices, and meetings.</div>
-            </div>
-          </div>
+      <div className="flex-1 hidden md:flex flex-col items-center justify-center p-8 text-center bg-app">
+        <div className="max-w-sm">
+          <img
+            src={FOX_THINKING.src}
+            srcSet={FOX_THINKING.srcSet}
+            sizes="112px"
+            width={FOX_THINKING.width}
+            height={FOX_THINKING.height}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className="mx-auto w-28 h-auto object-contain select-none"
+          />
+          <h2 className="mt-4 text-base font-semibold text-main">Pick a conversation</h2>
+          <p className="mt-1 text-sm text-muted">
+            Choose a channel or direct message on the left, or start a new one with someone on your team. Messages are end-to-end encrypted.
+          </p>
+          <button onClick={() => setIsComposeOpen(true)} className="btn btn-primary btn-sm mt-5">
+            <Plus size={13} aria-hidden />
+            <span>New conversation</span>
+          </button>
         </div>
       </div>
 
       {/* ── Compose / New Conversation Modal Overlay ── */}
       {isComposeOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-scrim/65 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-md bg-card-bg border border-divider rounded-xl shadow-2xl overflow-hidden font-sans">
             <div className="px-4 py-3 border-b border-divider flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <MessageSquare size={14} className="text-[#FF6B4A]" />
-                <span className="text-xs font-bold text-main uppercase tracking-wider font-mono">New Direct Message</span>
+                <MessageSquare size={14} className="text-accent" />
+                <span className="text-xs font-medium text-main">New Direct Message</span>
               </div>
               <button onClick={() => setIsComposeOpen(false)} className="text-muted hover:text-main p-1">
                 <X size={14} />
@@ -479,13 +463,13 @@ export default function Chat() {
             <div className="p-3 border-b border-divider">
               <div className="relative">
                 <Search size={12} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-                <input
+                <input aria-label="Search team members by name or email"
                   type="text"
                   placeholder="Search team members by name or email..."
                   value={composeSearch}
                   onChange={e => setComposeSearch(e.target.value)}
                   autoFocus
-                  className="w-full pl-8 pr-3 py-1.5 bg-app border border-divider rounded text-xs text-main placeholder-zinc-500 focus:outline-none focus:border-[#FF6B4A]/50"
+                  className="w-full pl-8 pr-3 py-1.5 bg-app border border-divider rounded text-xs text-main placeholder-muted focus:outline-none focus:border-accent/50"
                 />
               </div>
             </div>
@@ -501,28 +485,28 @@ export default function Chat() {
                     key={emp.id}
                     onClick={() => handleStartDirectChat(emp)}
                     disabled={creatingDm}
-                    className="w-full flex items-center justify-between p-2 rounded hover:bg-white/[0.03] transition-colors text-left group"
+                    className="w-full flex items-center justify-between p-2 rounded hover:bg-ink/[0.03] transition-colors text-left group"
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="w-7 h-7 rounded-md bg-hover border border-divider flex items-center justify-center text-[10px] font-bold text-main">
+                      <div className="w-7 h-7 rounded-md bg-hover border border-divider flex items-center justify-center text-2xs font-semibold text-main">
                         {emp.full_name?.charAt(0).toUpperCase() || 'U'}
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-main group-hover:text-[#FF6B4A] transition-colors">
+                        <div className="text-xs font-semibold text-main group-hover:text-accent transition-colors">
                           {emp.full_name}
                         </div>
-                        <div className="text-[10px] font-mono text-muted">
+                        <div className="text-2xs tabular-nums text-muted">
                           {emp.role || 'Member'} · {emp.email}
                         </div>
                       </div>
                     </div>
-                    <ChevronRight size={13} className="text-zinc-600 group-hover:text-muted" />
+                    <ChevronRight size={13} className="text-muted group-hover:text-muted" />
                   </button>
                 ))
               )}
             </div>
 
-            <div className="p-3 border-t border-divider bg-card-bg text-[10px] font-mono text-muted flex justify-between">
+            <div className="p-3 border-t border-divider bg-card-bg text-2xs tabular-nums text-muted flex justify-between">
               <span>RBAC Scoped</span>
               <button onClick={() => setIsComposeOpen(false)} className="text-muted hover:text-main">Cancel</button>
             </div>

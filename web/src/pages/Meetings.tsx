@@ -6,17 +6,18 @@ import { useAuth } from '../hooks/useAuth';
 import { hasPermission } from '../lib/permissions';
 import {
   Video, Key, Play,
-  Plus, RefreshCw, Sparkles, ChevronRight
+  Plus, RefreshCw, ChevronRight
 } from 'lucide-react';
 import {
   PageHeader, MetricStrip, EmptyState, SkeletonRow, type MetricItem
 } from '../components/ui/ObsidianPrimitives';
+import { fmtDate, fmtTime } from '../lib/dates';
 
 function formatTime(dateStr: string) {
-  return new Date(dateStr).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return fmtTime(dateStr, [], { hour: '2-digit', minute: '2-digit' });
 }
 function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  return fmtDate(dateStr, undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 }
 
 function getDurationMinutes(m: any) {
@@ -96,12 +97,9 @@ export default function Meetings() {
   };
 
   const metrics: MetricItem[] = useMemo(() => [
-    { label: 'ACTIVE / SCHEDULED', value: upcomingMeetings.length < 10 ? `0${upcomingMeetings.length}` : upcomingMeetings.length, isOrange: upcomingMeetings.length > 0 },
-    { label: 'PAST ARCHIVE', value: pastMeetings.length < 10 ? `0${pastMeetings.length}` : pastMeetings.length },
-    { label: 'SFU TOPOLOGY', value: 'LiveKit SFU' },
-    { label: 'CODEC / FPS', value: 'VP8 / 30 FPS' },
-    { label: 'SECURITY MESH', value: 'AES-256' },
-    { label: 'AUDIO ROUTING', value: 'HD Voice' },
+    { label: 'Upcoming', value: upcomingMeetings.length, isOrange: upcomingMeetings.length > 0 },
+    { label: 'Past', value: pastMeetings.length },
+    { label: 'Today', value: upcomingMeetings.filter((m: any) => m.start_time && new Date(m.start_time).toDateString() === new Date().toDateString()).length },
   ], [upcomingMeetings, pastMeetings]);
 
   return (
@@ -109,19 +107,19 @@ export default function Meetings() {
       
       {/* ── Page Header Standard ── */}
       <PageHeader
-        title="Conferences & Video Rooms"
-        description="Sub-second WebRTC video, 1080p screen share, and secure client waiting rooms."
+        title="Meetings"
+        description="Schedule video meetings, start one instantly, and join from here."
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <form onSubmit={handleJoinWithCode} className="flex items-center gap-1.5">
               <div className="relative">
                 <Key size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
-                <input
+                <input aria-label="Enter meeting room code"
                   type="text"
                   placeholder="Enter meeting room code..."
                   value={meetingCode}
                   onChange={e => setMeetingCode(e.target.value)}
-                  className="w-48 pl-7 pr-3 py-1.5 bg-card-bg border border-divider focus:border-[#FF6B4A]/50 rounded text-xs text-main placeholder-zinc-500 focus:outline-none font-mono transition-colors"
+                  className="w-48 pl-7 pr-3 py-1.5 bg-card-bg border border-divider focus:border-accent/50 rounded text-xs text-main placeholder-muted focus:outline-none tabular-nums transition-colors"
                 />
               </div>
               <button
@@ -144,10 +142,10 @@ export default function Meetings() {
             {canSchedule && (
               <button
                 onClick={() => navigate('/meetings/new')}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#FF6B4A] hover:bg-[#FF552B] text-main text-xs font-semibold transition-colors shadow-sm"
+                className="btn btn-primary btn-sm"
               >
                 <Plus size={14} />
-                <span>Schedule Call</span>
+                <span>Schedule meeting</span>
               </button>
             )}
           </div>
@@ -165,34 +163,34 @@ export default function Meetings() {
           
           {/* Active / Next Prominent Meeting Banner */}
           {filter === 'upcoming' && nextMeeting && (
-            <div className="bg-card-bg border border-[#FF6B4A]/30 rounded-lg p-4 relative overflow-hidden">
+            <div className="bg-card-bg border border-accent/30 rounded-lg p-4 relative overflow-hidden">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[9px] font-mono font-bold text-[#FF6B4A] uppercase tracking-wider flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B4A] animate-pulse" />
-                  Next Scheduled Session
+                <span className="text-2xs font-medium text-accent flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+                  Next meeting
                 </span>
-                <span className="text-xs font-mono text-muted">
+                <span className="text-xs tabular-nums text-muted">
                   {formatDate(nextMeeting.start_time)} · {formatTime(nextMeeting.start_time)}
                 </span>
               </div>
 
-              <h2 className="text-base font-bold text-main mb-1">{nextMeeting.title || 'Team Conference'}</h2>
+              <h2 className="text-base font-semibold text-main mb-1">{nextMeeting.title || 'Team Conference'}</h2>
               {nextMeeting.description && (
                 <p className="text-xs text-muted mb-3 line-clamp-1">{nextMeeting.description}</p>
               )}
 
               <div className="flex items-center justify-between pt-2 border-t border-divider mt-2">
-                <div className="flex items-center gap-3 text-[11px] text-muted font-mono">
+                <div className="flex items-center gap-3 text-2xs text-muted tabular-nums">
                   <span>Duration: {getDurationMinutes(nextMeeting)} mins</span>
                   <span>Host: {nextMeeting.host?.full_name?.split(' ')[0] || 'Team'}</span>
                 </div>
 
                 <Link
                   to={`/meetings/${nextMeeting.id}`}
-                  className="flex items-center gap-1.5 px-4 py-1.5 bg-[#FF6B4A] hover:bg-[#FF552B] text-main text-xs font-semibold rounded transition-colors shadow-sm"
+                  className="btn btn-primary btn-sm"
                 >
                   <Play size={12} fill="currentColor" />
-                  <span>Enter Room</span>
+                  <span>Join</span>
                 </Link>
               </div>
             </div>
@@ -204,18 +202,18 @@ export default function Meetings() {
               <button
                 onClick={() => setFilter('upcoming')}
                 className={`px-3 py-1 rounded text-xs font-medium transition-colors ${
-                  filter === 'upcoming' ? 'bg-hover text-main font-semibold' : 'text-muted hover:text-zinc-200'
+ filter === 'upcoming' ? 'bg-hover text-main font-semibold' : 'text-muted hover:text-main'
                 }`}
               >
-                Upcoming Sessions ({upcomingMeetings.length})
+                Upcoming ({upcomingMeetings.length})
               </button>
               <button
                 onClick={() => setFilter('past')}
                 className={`px-3 py-1 rounded text-xs font-medium transition-colors ${
-                  filter === 'past' ? 'bg-hover text-main font-semibold' : 'text-muted hover:text-zinc-200'
+ filter === 'past' ? 'bg-hover text-main font-semibold' : 'text-muted hover:text-main'
                 }`}
               >
-                Past Conferences ({pastMeetings.length})
+                Past ({pastMeetings.length})
               </button>
             </div>
           </div>
@@ -231,7 +229,7 @@ export default function Meetings() {
               action={canSchedule && filter === 'upcoming' ? { label: "Schedule First Meeting", onClick: () => navigate('/meetings/new') } : undefined}
             />
           ) : (
-            <div className="bg-card-bg border border-divider rounded-lg divide-y divide-white/[0.03] overflow-hidden">
+            <div className="bg-card-bg border border-divider rounded-lg divide-y divide-ink/[0.03] overflow-hidden">
               {displayed.map((meeting, idx) => {
                 const isLive = meeting.status === 'active';
                 return (
@@ -240,26 +238,26 @@ export default function Meetings() {
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.22, delay: idx * 0.04, ease: [0.16, 1, 0.3, 1] }}
-                    className="p-4 hover:bg-white/[0.02] transition-colors flex items-center justify-between gap-4 group"
+                    className="p-4 hover:bg-ink/[0.02] transition-colors flex items-center justify-between gap-4 group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className={`w-8 h-8 rounded border flex items-center justify-center shrink-0 ${
-                        isLive ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-[#FF6B4A]/10 border-[#FF6B4A]/20 text-[#FF6B4A]'
+ isLive ? 'bg-success/10 border-success/20 text-success' : 'bg-accent/10 border-accent/20 text-accent'
                       }`}>
                         <Video size={15} />
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 mb-0.5">
-                          <span className="text-xs font-semibold text-main group-hover:text-[#FF6B4A] transition-colors truncate">
+                          <span className="text-xs font-semibold text-main group-hover:text-accent transition-colors truncate">
                             {meeting.title}
                           </span>
                           {isLive && (
-                            <span className="text-[9px] font-mono font-bold uppercase px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                            <span className="text-2xs font-medium uppercase px-1.5 py-0.2 rounded bg-success/20 text-success border border-success/30">
                               Live
                             </span>
                           )}
                         </div>
-                        <div className="flex items-center gap-3 text-[10px] font-mono text-muted">
+                        <div className="flex items-center gap-3 text-2xs tabular-nums text-muted">
                           <span>{formatDate(meeting.start_time)}</span>
                           <span>{formatTime(meeting.start_time)} ({getDurationMinutes(meeting)}m)</span>
                           {meeting.host && <span>Host: {meeting.host.full_name?.split(' ')[0]}</span>}
@@ -269,13 +267,9 @@ export default function Meetings() {
 
                     <Link
                       to={`/meetings/${meeting.id}`}
-                      className={`px-3 py-1.5 rounded text-xs font-semibold transition-colors shrink-0 flex items-center gap-1.5 ${
-                        isLive
-                          ? 'bg-emerald-600 hover:bg-emerald-500 text-main'
-                          : 'bg-hover hover:bg-hover text-zinc-200 border border-divider'
-                      }`}
+                      className={`btn btn-sm shrink-0 ${isLive ? 'btn-primary' : 'btn-secondary'}`}
                     >
-                      <span>{isLive ? 'Join Live' : 'Open'}</span>
+                      <span>{isLive ? 'Join now' : 'Open'}</span>
                       <ChevronRight size={12} />
                     </Link>
                   </motion.div>
@@ -287,41 +281,16 @@ export default function Meetings() {
 
         {/* Right Column: Infrastructure & Ad-hoc Room (4 cols) */}
         <div className="xl:col-span-4 space-y-6">
-          <div className="bg-card-bg border border-divider rounded-lg p-4 space-y-3">
-            <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-main flex items-center gap-2">
-              <Sparkles size={13} className="text-[#FF6B4A]" />
-              <span>LiveKit Protocol</span>
-            </h3>
-            <p className="text-xs text-muted leading-relaxed font-normal">
-              High performance selective forwarding unit (SFU) with dynamic bitrates, adaptive resolution switching, and end-to-end security.
-            </p>
-
-            <div className="pt-2 border-t border-divider space-y-2 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-muted font-mono text-[10px]">SFU TOPOLOGY</span>
-                <span className="text-main font-mono text-[11px]">LiveKit Cloud</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-muted font-mono text-[10px]">BITRATE MAX</span>
-                <span className="text-main font-mono text-[11px]">1080p @ 30fps</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-muted font-mono text-[10px]">GLOBAL LATENCY</span>
-                <span className="text-emerald-400 font-mono text-[11px]">&lt; 140ms</span>
-              </div>
-            </div>
-          </div>
-
           <div className="bg-card-bg border border-divider rounded-lg p-4">
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-muted block mb-1">Instant Session</span>
+            <span className="text-xs font-medium text-muted block mb-1">Instant meeting</span>
             <p className="text-xs text-muted mb-3">Launch an ad-hoc room immediately without calendar registration.</p>
             {canSchedule && (
               <button
                 onClick={() => navigate('/meetings/new')}
                 className="w-full py-2 bg-hover hover:bg-hover text-main text-xs font-semibold rounded border border-divider transition-colors flex items-center justify-center gap-2"
               >
-                <Video size={13} className="text-[#FF6B4A]" />
-                <span>Launch Instant Room</span>
+                <Video size={13} className="text-accent" />
+                <span>Start an instant meeting</span>
               </button>
             )}
           </div>

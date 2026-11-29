@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../hooks/useAuth';
 import { hasPermission } from '../lib/permissions';
 import {
-  ArrowLeft, Download, DollarSign, Trash2, Edit3, Printer, Copy, Check,
+  ArrowLeft, Download, Banknote, Trash2, Edit3, Printer, Copy, Check,
   Building, CreditCard, FileText, CheckCircle2, Clock, UploadCloud, AlertTriangle
 } from 'lucide-react';
 import html2canvas from 'html2canvas';
@@ -18,6 +18,7 @@ import InvoiceStatusStepper from '../components/invoices/InvoiceStatusStepper';
 import { deriveInvoiceStatus } from './Invoices';
 import { paymentSubmissionApi, type PaymentSubmission } from '../lib/paymentSubmissionApi';
 import SubmitPaymentProofModal from '../components/invoices/SubmitPaymentProofModal';
+import { fmtDate } from '../lib/dates';
 
 function fmt(amount: number, currency = 'USD') {
   try {
@@ -239,7 +240,7 @@ export default function InvoiceDetail() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-full min-h-[400px]">
-        <div className="w-8 h-8 border-2 border-[#FF6B4A] border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -247,16 +248,16 @@ export default function InvoiceDetail() {
   if (!invoice) {
     return (
       <div className="text-center py-20 font-sans select-none px-4">
-        <div className="w-12 h-12 rounded-full bg-red-500/10 text-red-400 flex items-center justify-center mx-auto mb-3">
+        <div className="w-12 h-12 rounded-full bg-danger/10 text-danger flex items-center justify-center mx-auto mb-3">
           <FileText size={24} />
         </div>
-        <h2 className="text-main font-bold text-base mb-1">Invoice Not Found</h2>
+        <h2 className="text-main font-semibold text-base mb-1">Invoice Not Found</h2>
         <p className="text-muted text-xs max-w-md mx-auto mb-4">
           This invoice does not exist or you do not have permission to view it. Invoices in draft status are not visible to clients.
         </p>
         <button
           onClick={() => navigate('/invoices')}
-          className="px-4 py-2 bg-[#FF6B4A] hover:bg-[#FF552B] text-main rounded text-xs font-semibold transition-colors"
+          className="btn btn-primary"
         >
           {isClient ? 'Return to My Invoices' : 'Return to Invoices'}
         </button>
@@ -308,9 +309,8 @@ export default function InvoiceDetail() {
     { label: 'TOTAL BILLED', value: fmt(invoice.total_amount, invoice.currency) },
     { label: 'COLLECTED', value: fmt(invoice.paid_amount || 0, invoice.currency), indicator: isPaid ? 'Settled' : undefined },
     { label: 'BALANCE DUE', value: fmt(authoritativeBalance, invoice.currency), isOrange: authoritativeBalance > 0 },
-    { label: 'STATUS', value: pendingSubmission ? 'UNDER REVIEW' : derivedStatus.replace('_', ' ').toUpperCase() },
-    { label: 'DUE DATE', value: invoice.due_date ? new Date(invoice.due_date).toLocaleDateString() : 'Immediate' },
-    { label: 'PAYMENTS', value: `${invoice.invoice_payments?.length || 0} Recorded` },
+    { label: 'DUE DATE', value: invoice.due_date ? fmtDate(invoice.due_date) : 'Immediate' },
+    { label: 'PAYMENTS', value: invoice.invoice_payments?.length || 0 },
   ];
 
   // Payments list sorted newest first
@@ -345,25 +345,25 @@ export default function InvoiceDetail() {
               {!isClient && canManageInvoices && (
                 <button
                   onClick={() => navigate(`/invoices/${invoice.id}/edit`)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-hover hover:bg-hover text-main hover:text-[#FF6B4A] border border-divider text-xs font-medium transition-colors shadow-sm"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-hover hover:bg-hover text-main hover:text-accent border border-divider text-xs font-medium transition-colors shadow-sm"
                   title="Open in Canva-style Invoice Studio"
                 >
-                  <Edit3 size={13} className="text-[#FF6B4A]" />
+                  <Edit3 size={13} className="text-accent" />
                   <span>Studio Editor</span>
                 </button>
               )}
 
               <button
                 onClick={handleDownloadPDF}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-hover hover:bg-hover text-main hover:text-[#FF6B4A] border border-divider text-xs font-medium transition-colors shadow-sm"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-hover hover:bg-hover text-main hover:text-accent border border-divider text-xs font-medium transition-colors shadow-sm"
               >
                 <Download size={13} />
-                <span>PDF Export</span>
+                <span>Export PDF</span>
               </button>
 
               <button
                 onClick={handlePrint}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-hover hover:bg-hover text-main hover:text-[#FF6B4A] border border-divider text-xs font-medium transition-colors shadow-sm"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-hover hover:bg-hover text-main hover:text-accent border border-divider text-xs font-medium transition-colors shadow-sm"
                 title="Print invoice"
               >
                 <Printer size={13} />
@@ -374,14 +374,14 @@ export default function InvoiceDetail() {
               {/* Client Action: Submit Payment Proof (Phase 3) */}
               {isClient && !isPaid && (
                 pendingSubmission ? (
-                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-amber-500/10 border border-amber-500/25 text-amber-600 dark:text-amber-400 text-xs font-medium">
+                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-warning/10 border border-warning/25 text-warning text-xs font-medium">
                     <Clock size={13} />
                     <span>Payment Under Review</span>
                   </div>
                 ) : (
                   <button
                     onClick={() => setIsSubmitProofOpen(true)}
-                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[#FF6B4A] hover:bg-[#FF552B] text-white text-xs font-semibold transition-colors shadow-sm"
+                    className="btn btn-primary btn-sm"
                   >
                     <UploadCloud size={13} />
                     <span>Submit Payment Proof</span>
@@ -392,9 +392,9 @@ export default function InvoiceDetail() {
               {canRecord && !isPaid && (
                 <button
                   onClick={() => setIsPayModalOpen(true)}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[#FF6B4A] hover:bg-[#FF552B] text-white text-xs font-semibold transition-colors shadow-sm"
+                  className="btn btn-primary btn-sm"
                 >
-                  <DollarSign size={13} />
+                  <Banknote size={13} />
                   <span>Record Payment</span>
                 </button>
               )}
@@ -402,7 +402,7 @@ export default function InvoiceDetail() {
               {!isClient && canManageInvoices && (
                 <button
                   onClick={() => setIsDeleteModalOpen(true)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 border border-red-500/20 text-xs font-medium transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-danger/10 hover:bg-danger/20 text-danger hover:text-danger dark:hover:text-danger border border-danger/20 text-xs font-medium transition-colors"
                   title="Delete invoice from database"
                 >
                   <Trash2 size={13} />
@@ -421,19 +421,19 @@ export default function InvoiceDetail() {
 
       {/* ── Pending Verification Banner (Phase 3) ── */}
       {pendingSubmission && (
-        <div className="print:hidden bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+        <div className="print:hidden bg-warning/10 border border-warning/30 rounded-lg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-amber-500/20 text-amber-500 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-full bg-warning/20 text-warning flex items-center justify-center shrink-0">
               <Clock size={16} />
             </div>
             <div>
-              <span className="font-bold text-amber-600 dark:text-amber-300 font-mono text-sm block">Payment Proof Under Review</span>
-              <p className="text-muted dark:text-zinc-300 text-[11px] mt-0.5">
-                Proof of <strong className="text-main">{fmt(pendingSubmission.amount, pendingSubmission.currency)}</strong> was submitted on {new Date(pendingSubmission.payment_date).toLocaleDateString()} via <span className="capitalize">{pendingSubmission.payment_method.replace('_', ' ')}</span> (Ref: <span className="font-mono text-main">{pendingSubmission.transaction_reference || 'N/A'}</span>). Our finance team is reviewing your settlement slip.
+              <span className="font-semibold text-warning tabular-nums text-sm block">Payment Proof Under Review</span>
+              <p className="text-muted text-2xs mt-0.5">
+                Proof of <strong className="text-main">{fmt(pendingSubmission.amount, pendingSubmission.currency)}</strong> was submitted on {fmtDate(pendingSubmission.payment_date)} via <span className="capitalize">{pendingSubmission.payment_method.replace('_', ' ')}</span> (Ref: <span className="tabular-nums text-main">{pendingSubmission.transaction_reference || 'N/A'}</span>). Our finance team is reviewing your settlement slip.
               </p>
             </div>
           </div>
-          <span className="text-[10px] font-mono uppercase px-2.5 py-1 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 shrink-0 font-semibold">
+          <span className="text-2xs uppercase px-2.5 py-1 rounded bg-warning/20 text-warning border border-warning/30 shrink-0 font-semibold">
             Pending Staff Clearance
           </span>
         </div>
@@ -441,14 +441,14 @@ export default function InvoiceDetail() {
 
       {/* ── Rejection Banner (Phase 3) ── */}
       {!pendingSubmission && latestRejectedSubmission && invoice.balance_due > 0 && (
-        <div className="print:hidden bg-red-500/10 border border-red-500/30 rounded-lg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+        <div className="print:hidden bg-danger/10 border border-danger/30 rounded-lg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-red-500/20 text-red-500 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-full bg-danger/20 text-danger flex items-center justify-center shrink-0">
               <AlertTriangle size={16} />
             </div>
             <div>
-              <span className="font-bold text-red-600 dark:text-red-300 font-mono text-sm block">Previous Payment Proof Rejected</span>
-              <p className="text-muted dark:text-zinc-300 text-[11px] mt-0.5">
+              <span className="font-semibold text-danger tabular-nums text-sm block">Previous Payment Proof Rejected</span>
+              <p className="text-muted text-2xs mt-0.5">
                 Reason: <strong className="text-main">{latestRejectedSubmission.rejection_reason || 'Transaction could not be verified'}</strong>. Please verify your reference or re-upload a valid settlement slip.
               </p>
             </div>
@@ -456,7 +456,7 @@ export default function InvoiceDetail() {
           {isClient && (
             <button
               onClick={() => setIsSubmitProofOpen(true)}
-              className="px-3.5 py-1.5 rounded bg-red-500 hover:bg-red-600 text-white font-semibold text-xs transition-colors shrink-0"
+              className="px-3.5 py-1.5 rounded bg-danger hover:bg-danger/90 text-surface font-semibold text-xs transition-colors shrink-0"
             >
               Re-submit Proof
             </button>
@@ -473,11 +473,11 @@ export default function InvoiceDetail() {
           />
         </div>
         <div className="shrink-0 flex items-center gap-3 pt-3.5 md:pt-0 border-t md:border-t-0 md:border-l border-divider md:pl-6 w-full md:w-auto justify-between md:justify-start">
-          <span className="text-[10px] font-mono text-muted uppercase tracking-wider font-semibold">Status:</span>
+          <span className="text-2xs text-muted font-semibold">Status:</span>
           {pendingSubmission ? (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs tabular-nums font-semibold bg-warning/10 text-warning border border-warning/25">
               <Clock size={11} />
-              <span>UNDER REVIEW</span>
+              <span>Under review</span>
             </span>
           ) : (
             <StatusSignal status={derivedStatus} />
@@ -503,18 +503,18 @@ export default function InvoiceDetail() {
                   crossOrigin="anonymous"
                 />
               ) : (
-                <div className="w-9 h-9 rounded-lg bg-[#FF6B4A]/10 border border-[#FF6B4A]/30 flex items-center justify-center text-[#FF6B4A]">
+                <div className="w-9 h-9 rounded-lg bg-accent/10 border border-accent/30 flex items-center justify-center text-accent">
                   <Building size={18} />
                 </div>
               )}
               <div>
-                <h1 className="font-bold text-main text-base tracking-tight leading-tight">{issuerName}</h1>
+                <h1 className="font-semibold text-main text-base tracking-tight leading-tight">{issuerName}</h1>
                 {issuerWebsite && (
                   <a
                     href={issuerWebsite.startsWith('http') ? issuerWebsite : `https://${issuerWebsite}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-muted text-[11px] hover:underline"
+                    className="text-muted text-2xs hover:underline"
                   >
                     {issuerWebsite}
                   </a>
@@ -522,17 +522,17 @@ export default function InvoiceDetail() {
               </div>
             </div>
             
-            <div className="text-muted text-[11px] leading-relaxed max-w-sm">
+            <div className="text-muted text-2xs leading-relaxed max-w-sm">
               {issuerAddress && <p>{issuerAddress}</p>}
-              {issuerGst && <p className="font-mono text-[10px] text-muted font-medium">GSTIN: {issuerGst}</p>}
+              {issuerGst && <p className="tabular-nums text-2xs text-muted font-medium">GSTIN: {issuerGst}</p>}
               {issuerEmail && <p>{issuerEmail}</p>}
             </div>
           </div>
 
           <div className="text-left sm:text-right space-y-2 shrink-0">
             <div>
-              <span className="text-[10px] font-mono uppercase text-muted tracking-widest block">Tax Invoice</span>
-              <span className="font-mono text-lg font-bold text-main tracking-tight block">{invoice.invoice_number}</span>
+              <span className="text-2xs text-muted block">Tax Invoice</span>
+              <span className="tabular-nums text-lg font-semibold text-main tracking-tight block">{invoice.invoice_number}</span>
             </div>
             <div className="flex sm:justify-end">
               <StatusSignal status={derivedStatus} />
@@ -543,36 +543,36 @@ export default function InvoiceDetail() {
         {/* Client & Billing Info */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 bg-app/60 p-5 rounded-lg border border-divider">
           <div>
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1.5">
+            <span className="text-2xs font-medium text-muted block mb-1.5">
               Billed To
             </span>
-            <span className="text-main font-bold text-sm block">
+            <span className="text-main font-semibold text-sm block">
               {clientObj?.company_name || clientObj?.name || 'Client'}
             </span>
             {clientObj?.company_name && clientObj?.name && (
               <span className="text-muted text-xs block mt-0.5">{clientObj.name}</span>
             )}
-            {clientObj?.email && <span className="text-muted text-[11px] block mt-0.5">{clientObj.email}</span>}
-            {clientObj?.phone && <span className="text-muted text-[11px] block">{clientObj.phone}</span>}
+            {clientObj?.email && <span className="text-muted text-2xs block mt-0.5">{clientObj.email}</span>}
+            {clientObj?.phone && <span className="text-muted text-2xs block">{clientObj.phone}</span>}
             {clientObj?.address && (
-              <span className="text-muted text-[11px] block mt-1 leading-relaxed">{clientObj.address}</span>
+              <span className="text-muted text-2xs block mt-1 leading-relaxed">{clientObj.address}</span>
             )}
             {clientObj?.gst_number && (
-              <span className="text-muted font-mono text-[10px] block mt-1 font-medium">GSTIN: {clientObj.gst_number}</span>
+              <span className="text-muted tabular-nums text-2xs block mt-1 font-medium">GSTIN: {clientObj.gst_number}</span>
             )}
           </div>
 
-          <div className="sm:text-right space-y-1.5 font-mono text-[11px]">
+          <div className="sm:text-right space-y-1.5 tabular-nums text-2xs">
             <div className="flex justify-between sm:justify-end gap-3">
               <span className="text-muted">Issue Date:</span>
               <span className="text-main font-semibold">
-                {invoice.issue_date ? new Date(invoice.issue_date).toLocaleDateString() : '—'}
+                {invoice.issue_date ? fmtDate(invoice.issue_date) : '—'}
               </span>
             </div>
             <div className="flex justify-between sm:justify-end gap-3">
               <span className="text-muted">Due Date:</span>
               <span className="text-main font-semibold">
-                {invoice.due_date ? new Date(invoice.due_date).toLocaleDateString() : 'Immediate'}
+                {invoice.due_date ? fmtDate(invoice.due_date) : 'Immediate'}
               </span>
             </div>
             <div className="flex justify-between sm:justify-end gap-3">
@@ -582,7 +582,7 @@ export default function InvoiceDetail() {
             {invoice.bill_reference_id && (
               <div className="flex justify-between sm:justify-end gap-3">
                 <span className="text-muted">Reference:</span>
-                <span className="text-main font-mono text-[10px] font-semibold">{invoice.bill_reference_id}</span>
+                <span className="text-main tabular-nums text-2xs font-semibold">{invoice.bill_reference_id}</span>
               </div>
             )}
           </div>
@@ -590,7 +590,7 @@ export default function InvoiceDetail() {
 
         {/* Items Table */}
         <div className="border border-divider rounded-lg overflow-hidden">
-          <div className="grid grid-cols-12 gap-2 px-4 py-2.5 border-b border-divider text-[10px] font-mono font-bold text-muted uppercase tracking-wider bg-app">
+          <div className="grid grid-cols-12 gap-2 px-4 py-2.5 border-b border-divider text-2xs font-medium text-muted uppercase tracking-wide bg-app">
             <div className="col-span-6">Item & Description</div>
             <div className="col-span-2 text-right">Qty</div>
             <div className="col-span-2 text-right">Rate</div>
@@ -599,13 +599,13 @@ export default function InvoiceDetail() {
 
           <div className="divide-y divide-divider">
             {(invoice.invoice_items || []).length === 0 ? (
-              <div className="py-6 text-center text-muted font-mono text-xs">No items listed on this invoice.</div>
+              <div className="py-6 text-center text-muted tabular-nums text-xs">No items listed on this invoice.</div>
             ) : (
               (invoice.invoice_items || []).map((it: any) => (
-                <div key={it.id} className="grid grid-cols-12 gap-2 px-4 py-3 items-center font-mono tabular-nums text-xs hover:bg-hover/40 transition-colors">
+                <div key={it.id} className="grid grid-cols-12 gap-2 px-4 py-3 items-center tabular-nums text-xs hover:bg-hover/40 transition-colors">
                   <div className="col-span-6 font-sans">
                     <span className="text-main font-medium block">{it.description || 'Service item'}</span>
-                    {it.hsn_code && <span className="text-[10px] font-mono text-muted">HSN: {it.hsn_code}</span>}
+                    {it.hsn_code && <span className="text-2xs tabular-nums text-muted">HSN: {it.hsn_code}</span>}
                   </div>
                   <div className="col-span-2 text-right text-muted">{it.quantity}</div>
                   <div className="col-span-2 text-right text-muted">{fmt(it.rate, invoice.currency)}</div>
@@ -620,14 +620,14 @@ export default function InvoiceDetail() {
 
         {/* Totals Section */}
         <div className="flex justify-end pt-1">
-          <div className="w-full sm:w-72 space-y-2 font-mono text-xs tabular-nums bg-app/70 p-4 rounded-lg border border-divider">
+          <div className="w-full sm:w-72 space-y-2 tabular-nums text-xs bg-app/70 p-4 rounded-lg border border-divider">
             <div className="flex justify-between text-muted">
               <span>Subtotal:</span>
               <span className="text-main">{fmt(invoice.subtotal, invoice.currency)}</span>
             </div>
 
             {Number(invoice.discount_amount || 0) > 0 && (
-              <div className="flex justify-between text-emerald-400">
+              <div className="flex justify-between text-success">
                 <span>Discount:</span>
                 <span>-{fmt(invoice.discount_amount, invoice.currency)}</span>
               </div>
@@ -635,21 +635,21 @@ export default function InvoiceDetail() {
 
             {Number(invoice.cgst || 0) > 0 && (
               <div className="flex justify-between text-muted">
-                <span>CGST:</span>
+                <span>Cgst:</span>
                 <span className="text-main">{fmt(invoice.cgst, invoice.currency)}</span>
               </div>
             )}
 
             {Number(invoice.sgst || 0) > 0 && (
               <div className="flex justify-between text-muted">
-                <span>SGST:</span>
+                <span>Sgst:</span>
                 <span className="text-main">{fmt(invoice.sgst, invoice.currency)}</span>
               </div>
             )}
 
             {Number(invoice.igst || 0) > 0 && (
               <div className="flex justify-between text-muted">
-                <span>IGST:</span>
+                <span>Igst:</span>
                 <span className="text-main">{fmt(invoice.igst, invoice.currency)}</span>
               </div>
             )}
@@ -661,17 +661,17 @@ export default function InvoiceDetail() {
               </div>
             )}
 
-            <div className="flex justify-between pt-2 border-t border-divider text-sm font-bold text-main">
+            <div className="flex justify-between pt-2 border-t border-divider text-sm font-semibold text-main">
               <span>Total:</span>
               <span>{fmt(invoice.total_amount, invoice.currency)}</span>
             </div>
 
-            <div className="flex justify-between text-xs font-bold text-emerald-400">
+            <div className="flex justify-between text-xs font-semibold text-success">
               <span>Paid to Date:</span>
               <span>{fmt(invoice.paid_amount || 0, invoice.currency)}</span>
             </div>
 
-            <div className="flex justify-between pt-1 border-t border-divider text-xs font-bold text-[#FF6B4A]">
+            <div className="flex justify-between pt-1 border-t border-divider text-xs font-semibold text-accent">
               <span>Balance Due:</span>
               <span>{fmt(authoritativeBalance, invoice.currency)}</span>
             </div>
@@ -681,8 +681,8 @@ export default function InvoiceDetail() {
         {/* ── Saved Payment Instructions (Real Data Only - Zero Placeholders) ── */}
         {hasRemittance && (
           <div className="pt-4 border-t border-divider space-y-4">
-            <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-main flex items-center gap-2">
-              <CreditCard size={14} className="text-[#FF6B4A]" />
+            <h3 className="text-xs font-medium text-main flex items-center gap-2">
+              <CreditCard size={14} className="text-muted" />
               <span>Remittance & Payment Instructions</span>
             </h3>
 
@@ -690,7 +690,7 @@ export default function InvoiceDetail() {
               {/* Bank Details */}
               {hasBank && (
                 <div className="bg-app/50 p-4 rounded-lg border border-divider space-y-2">
-                  <span className="text-[10px] font-mono font-bold uppercase text-muted tracking-wider block">
+                  <span className="text-2xs font-medium text-muted block">
                     Bank Transfer Details
                   </span>
                   {bankName && (
@@ -702,31 +702,31 @@ export default function InvoiceDetail() {
                   {accountNumber && (
                     <div className="flex justify-between items-center text-xs">
                       <span className="text-muted">Account Number:</span>
-                      <div className="flex items-center gap-1.5 font-mono text-main font-semibold">
+                      <div className="flex items-center gap-1.5 tabular-nums text-main font-semibold">
                         <span>{accountNumber}</span>
                         <button
                           type="button"
                           onClick={() => copyToClipboard(accountNumber, 'Account Number')}
-                          className="text-muted hover:text-[#FF6B4A] transition-colors p-0.5"
+                          className="text-muted hover:text-accent transition-colors p-0.5"
                           title="Copy account number"
                         >
-                          {copiedKey === 'Account Number' ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
+                          {copiedKey === 'Account Number' ? <Check size={12} className="text-success" /> : <Copy size={12} />}
                         </button>
                       </div>
                     </div>
                   )}
                   {ifscCode && (
                     <div className="flex justify-between items-center text-xs">
-                      <span className="text-muted">IFSC / SWIFT:</span>
-                      <div className="flex items-center gap-1.5 font-mono text-main font-semibold">
+                      <span className="text-muted">IFSC / swift:</span>
+                      <div className="flex items-center gap-1.5 tabular-nums text-main font-semibold">
                         <span>{ifscCode}</span>
                         <button
                           type="button"
                           onClick={() => copyToClipboard(ifscCode, 'IFSC Code')}
-                          className="text-muted hover:text-[#FF6B4A] transition-colors p-0.5"
+                          className="text-muted hover:text-accent transition-colors p-0.5"
                           title="Copy IFSC"
                         >
-                          {copiedKey === 'IFSC Code' ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
+                          {copiedKey === 'IFSC Code' ? <Check size={12} className="text-success" /> : <Copy size={12} />}
                         </button>
                       </div>
                     </div>
@@ -737,20 +737,20 @@ export default function InvoiceDetail() {
               {/* UPI ID */}
               {hasUpi && (
                 <div className="bg-app/50 p-4 rounded-lg border border-divider space-y-2">
-                  <span className="text-[10px] font-mono font-bold uppercase text-muted tracking-wider block">
+                  <span className="text-2xs font-medium text-muted block">
                     Instant UPI Clearance
                   </span>
                   <div className="flex items-center justify-between gap-2 p-2 rounded bg-card-bg border border-divider">
-                    <span className="font-mono text-xs text-main font-semibold break-all">{upiId}</span>
+                    <span className="tabular-nums text-xs text-main font-semibold break-all">{upiId}</span>
                     <button
                       type="button"
                       onClick={() => copyToClipboard(upiId, 'UPI ID')}
-                      className="flex items-center gap-1 px-2.5 py-1 rounded bg-[#FF6B4A]/10 hover:bg-[#FF6B4A]/20 text-[#FF6B4A] text-[11px] font-mono transition-colors shrink-0"
+                      className="flex items-center gap-1 px-2.5 py-1 rounded bg-accent/10 hover:bg-accent/20 text-accent text-2xs tabular-nums transition-colors shrink-0"
                     >
                       {copiedKey === 'UPI ID' ? (
                         <>
-                          <Check size={11} className="text-emerald-400" />
-                          <span className="text-emerald-400">Copied</span>
+                          <Check size={11} className="text-success" />
+                          <span className="text-success">Copied</span>
                         </>
                       ) : (
                         <>
@@ -760,23 +760,23 @@ export default function InvoiceDetail() {
                       )}
                     </button>
                   </div>
-                  <p className="text-[10px] text-muted">Use any UPI app (GPay, PhonePe, Paytm, BHIM) to settle.</p>
+                  <p className="text-2xs text-muted">Use any UPI app (GPay, PhonePe, Paytm, BHIM) to settle.</p>
                 </div>
               )}
             </div>
 
             {/* Notes & Payment Terms */}
             {(paymentTerms || customNotes) && (
-              <div className="bg-app/30 p-3.5 rounded-lg border border-divider space-y-2 text-[11px]">
+              <div className="bg-app/30 p-3.5 rounded-lg border border-divider space-y-2 text-2xs">
                 {paymentTerms && (
                   <div>
-                    <span className="font-mono font-bold text-[10px] uppercase text-muted block">Payment Terms</span>
+                    <span className="font-medium text-2xs text-muted block">Payment Terms</span>
                     <p className="text-main leading-relaxed mt-0.5">{paymentTerms}</p>
                   </div>
                 )}
                 {customNotes && (
                   <div>
-                    <span className="font-mono font-bold text-[10px] uppercase text-muted block">Notes</span>
+                    <span className="font-medium text-2xs text-muted block">Notes</span>
                     <p className="text-muted leading-relaxed mt-0.5">{customNotes}</p>
                   </div>
                 )}
@@ -790,25 +790,25 @@ export default function InvoiceDetail() {
       {/* ── Payment History Ledger (Read-Only Table) ── */}
       <div className="max-w-4xl mx-auto space-y-3 print:hidden">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-main flex items-center gap-2">
-            <CheckCircle2 size={14} className="text-emerald-500" />
-            <span>Payment History & Settlement Ledger</span>
+          <h2 className="text-xs font-medium text-main flex items-center gap-2">
+            <CheckCircle2 size={14} className="text-muted" />
+            <span>Payment history</span>
           </h2>
-          <span className="text-[10px] font-mono text-muted">
+          <span className="text-2xs tabular-nums text-muted">
             {paymentsList.length} {paymentsList.length === 1 ? 'record' : 'records'}
           </span>
         </div>
 
         <div className="bg-card-bg border border-divider rounded-lg overflow-hidden">
           {paymentsList.length === 0 ? (
-            <div className="py-8 text-center text-muted font-mono text-xs">
+            <div className="py-8 text-center text-muted tabular-nums text-xs">
               No payments have been recorded for this invoice yet.
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left font-mono text-xs">
+              <table className="w-full text-left tabular-nums text-xs">
                 <thead>
-                  <tr className="border-b border-divider text-[10px] font-bold text-muted uppercase tracking-wider bg-app">
+                  <tr className="border-b border-divider text-2xs font-medium text-muted uppercase tracking-wide bg-app">
                     <th className="px-4 py-2.5">Date</th>
                     <th className="px-4 py-2.5">Method</th>
                     <th className="px-4 py-2.5">Reference ID</th>
@@ -822,7 +822,7 @@ export default function InvoiceDetail() {
                     <tr key={pmt.id} className="hover:bg-hover transition-colors">
                       <td className="px-4 py-3 text-muted">
                         {pmt.payment_date || pmt.created_at
-                          ? new Date(pmt.payment_date || pmt.created_at).toLocaleDateString()
+                          ? fmtDate(pmt.payment_date || pmt.created_at)
                           : '—'}
                       </td>
                       <td className="px-4 py-3 text-main capitalize font-sans">
@@ -830,21 +830,21 @@ export default function InvoiceDetail() {
                       </td>
                       <td className="px-4 py-3 text-muted">
                         {pmt.transaction_reference ? (
-                          <span className="bg-app px-2 py-0.5 rounded border border-divider text-[11px] text-main">
+                          <span className="bg-app px-2 py-0.5 rounded border border-divider text-2xs text-main">
                             {pmt.transaction_reference}
                           </span>
                         ) : (
                           '—'
                         )}
                       </td>
-                      <td className="px-4 py-3 text-muted font-sans text-[11px] max-w-xs truncate">
+                      <td className="px-4 py-3 text-muted font-sans text-2xs max-w-xs truncate">
                         {pmt.notes || '—'}
                       </td>
-                      <td className="px-4 py-3 text-right text-emerald-600 dark:text-emerald-400 font-bold tabular-nums">
+                      <td className="px-4 py-3 text-right text-success font-semibold tabular-nums">
                         {fmt(pmt.amount, pmt.currency || invoice.currency)}
                       </td>
                       <td className="px-4 py-3 text-center">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-sans font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-sans font-medium bg-success/10 text-success border border-success/20">
                           <Check size={10} />
                           <span>Cleared</span>
                         </span>
@@ -860,38 +860,38 @@ export default function InvoiceDetail() {
 
       {/* Payment Modal (Staff Only) */}
       {!isClient && isPayModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-scrim/75 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-md bg-card-bg border border-divider rounded-xl p-5 sm:p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-divider">
-              <h2 className="text-sm font-bold text-main uppercase tracking-wider font-mono flex items-center gap-2">
-                <DollarSign size={15} className="text-[#FF6B4A]" />
+              <h2 className="text-sm font-semibold text-main uppercase tracking-wider flex items-center gap-2">
+                <Banknote size={15} className="text-muted" />
                 <span>Record Client Payment</span>
               </h2>
-              <button onClick={() => setIsPayModalOpen(false)} className="text-muted hover:text-main">
-                ✕
+              <button aria-label="Close" onClick={() => setIsPayModalOpen(false)} className="text-muted hover:text-main">
+                <span aria-hidden>✕</span>
               </button>
             </div>
 
             <form onSubmit={handleRecordPayment} className="space-y-3">
               <div>
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
-                  Settlement Amount ({invoice.currency}) <span className="text-[#FF6B4A]">*</span>
+                <label htmlFor="invoicedetail-settlement-amount" className="text-2xs font-medium text-muted block mb-1">
+                  Settlement Amount ({invoice.currency}) <span className="text-accent">*</span>
                 </label>
-                <input
+                <input id="invoicedetail-settlement-amount"
                   type="number"
                   step="0.01"
                   required
                   value={payAmount}
                   onChange={e => setPayAmount(e.target.value)}
-                  className="w-full bg-app border border-divider focus:border-[#FF6B4A]/50 rounded px-3 py-1.5 text-xs text-main font-mono focus:outline-none"
+                  className="w-full bg-app border border-divider focus:border-accent/50 rounded px-3 py-1.5 text-xs text-main tabular-nums focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
+                <label htmlFor="invoicedetail-payment-method" className="text-2xs font-medium text-muted block mb-1">
                   Payment Method
                 </label>
-                <select
+                <select id="invoicedetail-payment-method"
                   value={payMethod}
                   onChange={e => setPayMethod(e.target.value)}
                   className="w-full bg-app border border-divider rounded px-2.5 py-1.5 text-xs text-main focus:outline-none"
@@ -906,28 +906,28 @@ export default function InvoiceDetail() {
               </div>
 
               <div>
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
+                <label htmlFor="invoicedetail-transaction-reference-id" className="text-2xs font-medium text-muted block mb-1">
                   Transaction / Reference ID
                 </label>
-                <input
+                <input id="invoicedetail-transaction-reference-id"
                   type="text"
                   placeholder="e.g. TXN-9982310"
                   value={txRef}
                   onChange={e => setTxRef(e.target.value)}
-                  className="w-full bg-app border border-divider focus:border-[#FF6B4A]/50 rounded px-3 py-1.5 text-xs text-main placeholder-zinc-500 font-mono focus:outline-none"
+                  className="w-full bg-app border border-divider focus:border-accent/50 rounded px-3 py-1.5 text-xs text-main placeholder-muted tabular-nums focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
+                <label htmlFor="invoicedetail-notes" className="text-2xs font-medium text-muted block mb-1">
                   Notes
                 </label>
-                <input
+                <input id="invoicedetail-notes"
                   type="text"
                   placeholder="Optional internal notes"
                   value={payNotes}
                   onChange={e => setPayNotes(e.target.value)}
-                  className="w-full bg-app border border-divider focus:border-[#FF6B4A]/50 rounded px-3 py-1.5 text-xs text-main placeholder-zinc-500 focus:outline-none"
+                  className="w-full bg-app border border-divider focus:border-accent/50 rounded px-3 py-1.5 text-xs text-main placeholder-muted focus:outline-none"
                 />
               </div>
 
@@ -942,7 +942,7 @@ export default function InvoiceDetail() {
                 <button
                   type="submit"
                   disabled={recording || !payAmount}
-                  className="px-4 py-1.5 bg-[#FF6B4A] hover:bg-[#FF552B] disabled:opacity-40 text-main font-semibold text-xs rounded transition-colors shadow-sm"
+                  className="btn btn-primary btn-sm"
                 >
                   {recording ? 'Recording...' : 'Confirm Settlement'}
                 </button>

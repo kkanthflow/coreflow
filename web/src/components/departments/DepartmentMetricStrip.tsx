@@ -31,7 +31,7 @@ export function DepartmentMetricStrip({ metrics }: DepartmentMetricStripProps) {
           transition={{ duration: 0.28, delay: idx * 0.04, ease: [0.16, 1, 0.3, 1] }}
           className="p-3.5 sm:p-4 flex flex-col justify-between hover:bg-hover/40 transition-colors"
         >
-          <span className="text-[10px] font-mono font-semibold tracking-wider text-muted uppercase">
+          <span className="text-2xs font-semibold text-muted">
             {m.label}
           </span>
           <div className="mt-2">
@@ -40,19 +40,19 @@ export function DepartmentMetricStrip({ metrics }: DepartmentMetricStripProps) {
               initial={{ opacity: 0.8, y: 2 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2 }}
-              className={`text-xl sm:text-2xl font-bold tracking-tight tabular-nums ${
-                m.isOrange ? 'text-accent' : 'text-main'
+              className={`text-xl sm:text-2xl font-semibold tracking-tight tabular-nums ${
+ m.isOrange ? 'text-accent' : 'text-main'
               }`}
             >
               {m.value}
             </motion.div>
             {m.indicator && (
-              <span className="text-[9px] font-mono text-emerald-600 dark:text-emerald-400 mt-0.5 block font-semibold">
+              <span className="text-2xs tabular-nums text-success mt-0.5 block font-semibold">
                 {m.indicator}
               </span>
             )}
             {m.trend && (
-              <span className="text-[9px] font-mono text-muted mt-0.5 block font-medium">
+              <span className="text-2xs tabular-nums text-muted mt-0.5 block font-medium">
                 {m.trend}
               </span>
             )}

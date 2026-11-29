@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import {
-  Shield,
   ShieldCheck,
   Users,
   Search,
@@ -27,6 +26,7 @@ import {
 } from '../lib/jobTitles';
 import { JobTitleSelect } from '../components/ui/JobTitleSelect';
 import { hasPermission, type AppPermission } from '../lib/permissions';
+import { fmtDate } from '../lib/dates';
 
 interface MemberRecord {
   id: string;
@@ -44,51 +44,51 @@ interface MemberRecord {
 const ROLE_METADATA: Record<string, { level: number; color: string; badgeBg: string; border: string; desc: string }> = {
   owner: {
     level: 10,
-    color: '#F59E0B',
-    badgeBg: 'rgba(245, 158, 11, 0.12)',
-    border: 'rgba(245, 158, 11, 0.3)',
-    desc: 'Full system sovereignty, billing governance, and root organization ownership.',
+    color: '#5D866C',
+    badgeBg: 'rgba(93, 134, 108, 0.12)',
+    border: 'rgba(93, 134, 108, 0.3)',
+    desc: 'Full control of the organisation, its billing and its members.',
   },
   administrator: {
     level: 9,
-    color: '#8B5CF6',
-    badgeBg: 'rgba(139, 92, 246, 0.12)',
-    border: 'rgba(139, 92, 246, 0.3)',
+    color: '#7D5F45',
+    badgeBg: 'rgba(125, 95, 69, 0.12)',
+    border: 'rgba(125, 95, 69, 0.3)',
     desc: 'Comprehensive workforce management, workspace administration, and security oversight.',
   },
   manager: {
     level: 7,
-    color: '#10B981',
-    badgeBg: 'rgba(16, 185, 129, 0.12)',
-    border: 'rgba(16, 185, 129, 0.3)',
+    color: '#2C4E3C',
+    badgeBg: 'rgba(44, 78, 60, 0.12)',
+    border: 'rgba(44, 78, 60, 0.3)',
     desc: 'Operational delivery, client management, workflow execution, and invoice settlement verification.',
   },
   team_lead: {
     level: 6,
-    color: '#3B82F6',
-    badgeBg: 'rgba(59, 130, 246, 0.12)',
-    border: 'rgba(59, 130, 246, 0.3)',
+    color: '#527C88',
+    badgeBg: 'rgba(82, 124, 136, 0.12)',
+    border: 'rgba(82, 124, 136, 0.3)',
     desc: 'Technical leadership, deliverable coordination, and team task assignment.',
   },
   team_member: {
     level: 5,
-    color: '#06B6D4',
-    badgeBg: 'rgba(6, 182, 212, 0.12)',
-    border: 'rgba(6, 182, 212, 0.3)',
+    color: '#A08266',
+    badgeBg: 'rgba(160, 130, 102, 0.12)',
+    border: 'rgba(160, 130, 102, 0.3)',
     desc: 'Hands-on project execution, deliverables, shared files, chat channels, and meetings.',
   },
   guest: {
     level: 2,
-    color: '#64748B',
-    badgeBg: 'rgba(100, 116, 139, 0.12)',
-    border: 'rgba(100, 116, 139, 0.3)',
+    color: '#6B716C',
+    badgeBg: 'rgba(107, 113, 108, 0.12)',
+    border: 'rgba(107, 113, 108, 0.3)',
     desc: 'Restricted external collaborator access limited strictly to assigned tasks and discussions.',
   },
   client: {
     level: 1,
-    color: '#EC4899',
-    badgeBg: 'rgba(236, 72, 153, 0.12)',
-    border: 'rgba(236, 72, 153, 0.3)',
+    color: '#B4876A',
+    badgeBg: 'rgba(180, 135, 106, 0.12)',
+    border: 'rgba(180, 135, 106, 0.3)',
     desc: 'Client portal guest to inspect project progress, approve deliverables, and settle invoices.',
   },
 };
@@ -353,20 +353,17 @@ export default function RolesPermissions() {
   }, [members]);
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-20 font-sans">
+    <div className="space-y-6 pb-20">
       {/* ── Top Header ── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-5">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-accent-soft border border-accent/20 flex items-center justify-center text-accent shadow-xs">
-              <Shield size={20} />
-            </div>
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-text tracking-tight flex items-center gap-2">
-                Roles & RBAC Governance
+              <h1 className="text-xl sm:text-2xl font-semibold text-main tracking-tight">
+                Roles & permissions
               </h1>
-              <p className="text-xs text-muted mt-0.5">
-                Workspace access roles, authority levels, and fine-grained system permission policies.
+              <p className="text-sm text-muted mt-1">
+                Who can see and change what, by role and member.
               </p>
             </div>
           </div>
@@ -378,7 +375,7 @@ export default function RolesPermissions() {
             type="button"
             onClick={() => handleTabChange('assignments')}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-              activeTab === 'assignments'
+ activeTab === 'assignments'
                 ? 'bg-surface text-text shadow-xs border border-line'
                 : 'text-muted hover:text-text'
             }`}
@@ -390,7 +387,7 @@ export default function RolesPermissions() {
             type="button"
             onClick={() => handleTabChange('matrix')}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-              activeTab === 'matrix'
+ activeTab === 'matrix'
                 ? 'bg-surface text-text shadow-xs border border-line'
                 : 'text-muted hover:text-text'
             }`}
@@ -402,7 +399,7 @@ export default function RolesPermissions() {
             type="button"
             onClick={() => handleTabChange('roles')}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-              activeTab === 'roles'
+ activeTab === 'roles'
                 ? 'bg-surface text-text shadow-xs border border-line'
                 : 'text-muted hover:text-text'
             }`}
@@ -420,7 +417,7 @@ export default function RolesPermissions() {
           <div className="lg:col-span-5 space-y-3">
             <div className="relative">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-              <input
+              <input aria-label="Search member by name, email, or role"
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
@@ -430,7 +427,7 @@ export default function RolesPermissions() {
             </div>
 
             <div className="bg-surface border border-line rounded-2xl overflow-hidden divide-y divide-line/70">
-              <div className="p-3 bg-surface-2/40 flex items-center justify-between text-[11px] font-mono text-muted uppercase tracking-wider">
+              <div className="p-3 bg-surface-2/40 flex items-center justify-between text-2xs text-muted uppercase tracking-wide">
                 <span>Team Members ({filteredMembers.length})</span>
                 <span>Active Role</span>
               </div>
@@ -456,7 +453,7 @@ export default function RolesPermissions() {
                         key={m.userId}
                         onClick={() => handleSelectMember(m)}
                         className={`p-3.5 flex items-center justify-between cursor-pointer transition-all ${
-                          isSelected
+ isSelected
                             ? 'bg-accent/10 border-l-4 border-l-accent'
                             : 'hover:bg-surface-2/60'
                         }`}
@@ -469,7 +466,7 @@ export default function RolesPermissions() {
                               className="w-9 h-9 rounded-xl object-cover shrink-0 border border-line"
                             />
                           ) : (
-                            <div className="w-9 h-9 rounded-xl bg-surface-2 border border-line flex items-center justify-center font-bold text-xs text-text shrink-0">
+                            <div className="w-9 h-9 rounded-xl bg-surface-2 border border-line flex items-center justify-center font-semibold text-xs text-text shrink-0">
                               {m.fullName.charAt(0).toUpperCase()}
                             </div>
                           )}
@@ -479,26 +476,20 @@ export default function RolesPermissions() {
                                 {m.fullName}
                               </span>
                               {isSelf && (
-                                <span className="px-1.5 py-0.2 text-[9px] font-bold rounded bg-accent/20 text-accent uppercase">
+                                <span className="px-1.5 py-0.5 text-2xs font-medium rounded bg-surface border border-line text-main">
                                   You
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] text-muted truncate">
+                            <div className="text-2xs text-muted truncate">
                               {m.jobTitle || 'Team Member'}
                             </div>
                           </div>
                         </div>
 
                         <div className="shrink-0 text-right">
-                          <span
-                            className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold border"
-                            style={{
-                              backgroundColor: meta.badgeBg,
-                              color: meta.color,
-                              borderColor: meta.border,
-                            }}
-                          >
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-2xs font-medium border border-line bg-surface-2 text-main">
+                            <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: meta.color }} aria-hidden />
                             {formatAccessRole(m.role)}
                           </span>
                         </div>
@@ -524,28 +515,28 @@ export default function RolesPermissions() {
                         className="w-14 h-14 rounded-2xl object-cover border border-line shadow-xs"
                       />
                     ) : (
-                      <div className="w-14 h-14 rounded-2xl bg-surface-2 border border-line flex items-center justify-center text-xl font-bold text-text shadow-xs">
+                      <div className="w-14 h-14 rounded-2xl bg-surface-2 border border-line flex items-center justify-center text-xl font-semibold text-text shadow-xs">
                         {selectedMember.fullName.charAt(0).toUpperCase()}
                       </div>
                     )}
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <h2 className="text-base font-bold text-text truncate">
+                        <h2 className="text-base font-semibold text-text truncate">
                           {selectedMember.fullName}
                         </h2>
                         {selectedMember.userId === user?.id && (
-                          <span className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-accent/20 text-accent uppercase">
+                          <span className="px-2 py-0.5 text-2xs font-medium rounded-md bg-accent/10 text-accent">
                             Your Profile
                           </span>
                         )}
                       </div>
                       <div className="text-xs text-muted mt-0.5">{selectedMember.email}</div>
                       <div className="flex items-center gap-2 mt-2">
-                        <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-2 border border-line text-muted">
+                        <span className="text-2xs tabular-nums px-2 py-0.5 rounded bg-surface-2 border border-line text-muted">
                           Seniority: {selectedMember.careerLevel || 'L3'}
                         </span>
-                        <span className="text-[11px] text-muted">
-                          Joined {new Date(selectedMember.createdAt).toLocaleDateString()}
+                        <span className="text-2xs text-muted">
+                          Joined {fmtDate(selectedMember.createdAt)}
                         </span>
                       </div>
                     </div>
@@ -563,22 +554,22 @@ export default function RolesPermissions() {
 
                 {/* Self-modification security notice */}
                 {selectedMember.userId === user?.id && (
-                  <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-2.5 text-xs text-amber-200">
-                    <AlertCircle size={16} className="text-amber-400 shrink-0 mt-0.5" />
+                  <div className="p-3.5 rounded-xl bg-warning/10 border border-warning/30 flex items-start gap-2.5 text-xs text-warning">
+                    <AlertCircle size={16} className="text-warning shrink-0 mt-0.5" />
                     <div>
-                      <span className="font-semibold text-amber-300">Self-Protection Safeguard: </span>
-                      You cannot alter your own workspace access role to prevent accidental lockout from administrative capabilities.
+                      <span className="font-semibold text-warning">You can’t change your own role. </span>
+                      This stops you locking yourself out — ask another owner or administrator.
                     </div>
                   </div>
                 )}
 
                 {/* Owner protection notice */}
                 {selectedMember.role === 'owner' && (
-                  <div className="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-start gap-2.5 text-xs text-blue-200">
-                    <Lock size={16} className="text-blue-400 shrink-0 mt-0.5" />
+                  <div className="p-3.5 rounded-xl bg-info/10 border border-info/30 flex items-start gap-2.5 text-xs text-info">
+                    <Lock size={16} className="text-info shrink-0 mt-0.5" />
                     <div>
-                      <span className="font-semibold text-blue-300">Primary Organization Owner: </span>
-                      Root workspace sovereignty resides with the organization creator and cannot be downgraded here.
+                      <span className="font-semibold text-info">Owner role. </span>
+                      The person who created the organisation stays an owner and can’t be downgraded here.
                     </div>
                   </div>
                 )}
@@ -586,7 +577,7 @@ export default function RolesPermissions() {
                 {/* Role Configuration */}
                 <div className="space-y-4">
                   <div>
-                    <label className="text-xs font-mono uppercase tracking-wider text-muted font-bold block mb-1.5">
+                    <label className="text-xs text-muted font-medium block mb-1.5">
                       Assign Application Access Role (RBAC)
                     </label>
                     <p className="text-xs text-muted mb-3">
@@ -608,7 +599,7 @@ export default function RolesPermissions() {
                               if (!disabled) setEditingRole(r.value);
                             }}
                             className={`p-3.5 rounded-xl border transition-all flex items-start justify-between gap-3 ${
-                              disabled
+ disabled
                                 ? 'opacity-60 cursor-not-allowed bg-surface-2/20 border-line'
                                 : isCurrent
                                 ? 'bg-surface-2 border-accent shadow-xs cursor-pointer'
@@ -617,14 +608,8 @@ export default function RolesPermissions() {
                           >
                             <div className="space-y-1">
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-bold text-text">{r.label}</span>
-                                <span
-                                  className="px-1.5 py-0.2 rounded text-[10px] font-mono font-bold"
-                                  style={{
-                                    backgroundColor: meta.badgeBg,
-                                    color: meta.color,
-                                  }}
-                                >
+                                <span className="text-xs font-semibold text-text">{r.label}</span>
+                                <span className="px-1.5 py-0.5 rounded text-2xs font-medium tabular-nums bg-surface-2 text-muted border border-line">
                                   Level {meta.level}
                                 </span>
                               </div>
@@ -633,7 +618,7 @@ export default function RolesPermissions() {
 
                             <div className="shrink-0 pt-0.5">
                               {isCurrent ? (
-                                <div className="w-5 h-5 rounded-full bg-accent flex items-center justify-center text-white shadow-xs">
+                                <div className="w-5 h-5 rounded-full bg-accent flex items-center justify-center text-accent-fg shadow-xs">
                                   <Check size={12} strokeWidth={3} />
                                 </div>
                               ) : (
@@ -648,7 +633,7 @@ export default function RolesPermissions() {
 
                   {/* Professional Job Title Assignment */}
                   <div className="pt-4 border-t border-line space-y-2">
-                    <label className="text-xs font-mono uppercase tracking-wider text-muted font-bold block">
+                    <label className="text-xs text-muted font-medium block">
                       Professional Job Title (Catalogue)
                     </label>
                     <p className="text-xs text-muted mb-2">
@@ -666,7 +651,7 @@ export default function RolesPermissions() {
                 <div className="pt-4 border-t border-line flex items-center justify-between">
                   <div className="text-xs text-muted">
                     {savedSuccess ? (
-                      <span className="text-emerald-400 font-medium flex items-center gap-1.5">
+                      <span className="text-success font-medium flex items-center gap-1.5">
                         <CheckCircle2 size={14} /> Changes saved successfully!
                       </span>
                     ) : (
@@ -684,7 +669,7 @@ export default function RolesPermissions() {
                       selectedMember.userId === user?.id ||
                       (editingRole === selectedMember.role && editingJobTitle === (selectedMember.jobTitle || ''))
                     }
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-accent hover:bg-accent/90 disabled:opacity-40 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
+                    className="btn btn-primary"
                   >
                     <Save size={14} />
                     <span>{saving ? 'Updating Member Access...' : 'Save Member Access'}</span>
@@ -705,18 +690,18 @@ export default function RolesPermissions() {
         <div className="space-y-6 animate-fade-in">
           <div className="bg-surface border border-line rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <h3 className="text-sm font-bold text-text">Enterprise Policy-Based Access Control (PBAC)</h3>
+              <h3 className="text-sm font-semibold text-text">Enterprise Policy-Based Access Control (PBAC)</h3>
               <p className="text-xs text-muted mt-0.5">
                 Comprehensive matrix comparing operational permissions across built-in workspace roles.
               </p>
             </div>
-            <div className="flex items-center gap-4 text-xs font-mono text-muted">
+            <div className="flex items-center gap-4 text-xs tabular-nums text-muted">
               <span className="flex items-center gap-1.5">
-                <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-[10px]">✓</span>
+                <span className="w-4 h-4 rounded-full bg-success/20 text-success flex items-center justify-center font-semibold text-2xs">✓</span>
                 Permitted
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-4 h-4 rounded-full bg-surface-2 text-muted/60 flex items-center justify-center font-bold text-[10px]">—</span>
+                <span className="w-4 h-4 rounded-full bg-surface-2 text-faint flex items-center justify-center font-semibold text-2xs">—</span>
                 Denied
               </span>
             </div>
@@ -727,23 +712,23 @@ export default function RolesPermissions() {
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="bg-surface-2/80 border-b border-line">
-                    <th className="py-3 px-4 font-mono font-bold text-muted uppercase tracking-wider text-[11px] w-[300px]">
+                    <th className="py-3 px-4 font-medium text-muted text-2xs w-[300px]">
                       Operational Capability
                     </th>
-                    <th className="py-3 px-3 font-bold text-amber-400 text-center">Owner (L10)</th>
-                    <th className="py-3 px-3 font-bold text-purple-400 text-center">Admin (L9)</th>
-                    <th className="py-3 px-3 font-bold text-emerald-400 text-center">Manager (L7)</th>
-                    <th className="py-3 px-3 font-bold text-blue-400 text-center">Team Lead (L6)</th>
-                    <th className="py-3 px-3 font-bold text-cyan-400 text-center">Member (L5)</th>
-                    <th className="py-3 px-3 font-bold text-slate-400 text-center">Guest (L2)</th>
-                    <th className="py-3 px-3 font-bold text-pink-400 text-center">Client (L1)</th>
+                    <th className="py-3 px-3 font-semibold text-warning text-center">Owner (L10)</th>
+                    <th className="py-3 px-3 font-semibold text-ledger text-center">Admin (L9)</th>
+                    <th className="py-3 px-3 font-semibold text-success text-center">Manager (L7)</th>
+                    <th className="py-3 px-3 font-semibold text-info text-center">Team Lead (L6)</th>
+                    <th className="py-3 px-3 font-semibold text-info text-center">Member (L5)</th>
+                    <th className="py-3 px-3 font-semibold text-muted text-center">Guest (L2)</th>
+                    <th className="py-3 px-3 font-semibold text-ledger text-center">Client (L1)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line/60">
                   {MATRIX_GROUPS.map(cat => (
                     <tr key={cat.group} className="contents">
                       <tr className="bg-surface-2/30">
-                        <td colSpan={8} className="py-2.5 px-4 font-mono font-bold text-[11px] text-accent uppercase tracking-wider">
+                        <td colSpan={8} className="py-2.5 px-4 font-medium text-2xs text-accent">
                           {cat.group}
                         </td>
                       </tr>
@@ -757,11 +742,11 @@ export default function RolesPermissions() {
                             return (
                               <td key={rKey} className="py-2.5 px-3 text-center">
                                 {allowed ? (
-                                  <span className="inline-flex w-5 h-5 rounded-md bg-emerald-500/15 text-emerald-400 items-center justify-center font-bold text-xs">
+                                  <span className="inline-flex w-5 h-5 rounded-md bg-success/15 text-success items-center justify-center font-semibold text-xs">
                                     ✓
                                   </span>
                                 ) : (
-                                  <span className="inline-flex w-5 h-5 rounded-md text-muted/30 items-center justify-center font-bold text-xs">
+                                  <span className="inline-flex w-5 h-5 rounded-md text-muted/30 items-center justify-center font-semibold text-xs">
                                     —
                                   </span>
                                 )}
@@ -794,17 +779,11 @@ export default function RolesPermissions() {
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span
-                        className="px-2.5 py-1 rounded-lg text-xs font-bold border"
-                        style={{
-                          backgroundColor: meta.badgeBg,
-                          color: meta.color,
-                          borderColor: meta.border,
-                        }}
-                      >
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium border border-line bg-surface-2 text-main">
+                        <span className="w-2 h-2 rounded-full" style={{ backgroundColor: meta.color }} aria-hidden />
                         {r.label}
                       </span>
-                      <span className="text-[11px] font-mono text-muted bg-surface-2 px-2 py-0.5 rounded-md border border-line">
+                      <span className="text-2xs tabular-nums text-muted bg-surface-2 px-2 py-0.5 rounded-md border border-line">
                         Level {meta.level}
                       </span>
                     </div>
@@ -816,7 +795,7 @@ export default function RolesPermissions() {
 
                   <div className="pt-3 border-t border-line flex items-center justify-between text-xs">
                     <span className="text-muted">Active in Workspace:</span>
-                    <span className="font-bold text-text bg-surface-2 px-2 py-0.5 rounded-md border border-line">
+                    <span className="font-semibold text-text bg-surface-2 px-2 py-0.5 rounded-md border border-line">
                       {count} {count === 1 ? 'member' : 'members'}
                     </span>
                   </div>
@@ -829,7 +808,7 @@ export default function RolesPermissions() {
           <div className="bg-surface border border-line rounded-2xl p-6 space-y-3">
             <div className="flex items-center gap-2 text-accent">
               <Sparkles size={16} />
-              <h3 className="text-sm font-bold text-text">Decoupled Architecture: Job Titles vs RBAC Roles</h3>
+              <h3 className="text-sm font-semibold text-text">Decoupled Architecture: Job Titles vs RBAC Roles</h3>
             </div>
             <p className="text-xs text-muted leading-relaxed">
               Auvryn adheres to enterprise security standards by completely separating <strong>Professional Job Titles</strong> (Founder, CEO, CTO, Software Engineer) from <strong>Application Access Roles</strong> (Owner, Administrator, Manager, Team Member). Job titles describe occupational standing across organization directories and client invoices, while RBAC roles enforce cryptographically secure Row-Level Security policies in PostgreSQL.

@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { RefreshCw } from 'lucide-react';
 
+const sentenceCase = (v: string) => (v === v.toUpperCase() ? v.charAt(0) + v.slice(1).toLowerCase() : v);
+
 export interface DepartmentHeaderProps {
   departmentName?: string;
   name?: string;
@@ -67,34 +69,34 @@ export function DepartmentHeader({
     >
       <div className="min-w-0">
         {/* Breadcrumbs matching Projects standard */}
-        <div className="flex items-center gap-1.5 text-[10px] font-mono text-muted uppercase tracking-wider mb-1 animate-fade-in">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-muted mb-1.5">
           <Link
             to="/departments"
-            className="hover:text-main transition-colors text-muted/70"
+            className="hover:text-main transition-colors"
           >
-            DEPARTMENTS
+            Departments
           </Link>
-          <span className="text-muted/40">/</span>
-          <span className="text-muted font-semibold truncate max-w-[200px] sm:max-w-xs">
-            {displayName.toUpperCase()}
+          <span className="text-faint">/</span>
+          <span className="text-main truncate max-w-[200px] sm:max-w-xs" aria-current="page">
+            {displayName}
           </span>
-        </div>
+        </nav>
 
         {/* Title + Single Status Badge */}
         <div className="flex items-center gap-2.5 flex-wrap">
-          <h1 className="text-xl sm:text-2xl font-bold text-main tracking-tight animate-fade-up">
+          <h1 className="text-xl sm:text-2xl font-semibold text-main tracking-tight">
             {displayName}
           </h1>
           {displayBadge && (
-            <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md bg-surface-2 border border-divider text-muted animate-scale-in">
-              {displayBadge}
+            <span className="text-2xs font-medium px-1.5 py-0.5 rounded bg-surface-2 border border-line text-muted">
+              {sentenceCase(displayBadge)}
             </span>
           )}
         </div>
 
         {/* One-line clamped description */}
         {displayDescription && (
-          <p className="text-xs text-muted mt-0.5 font-normal truncate max-w-2xl animate-fade-in stagger-1">
+          <p className="text-sm text-muted mt-1 truncate max-w-2xl">
             {displayDescription}
           </p>
         )}
@@ -127,7 +129,7 @@ export function DepartmentHeader({
         {primaryAction && (
           <button
             onClick={primaryAction.onClick}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent/90 text-white text-xs font-semibold transition-all shadow-sm shadow-accent/20 cursor-pointer"
+            className="btn btn-primary btn-sm"
           >
             {primaryAction.icon && <primaryAction.icon size={14} />}
             <span>{primaryAction.label}</span>

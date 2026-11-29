@@ -1,4 +1,26 @@
 User-agent: *
 Allow: /
+# Signed-in areas of the app: nothing useful for search, and they require an account.
+Disallow: /dashboard
+Disallow: /projects
+Disallow: /project-oversight
+Disallow: /tasks
+Disallow: /calendar
+Disallow: /meetings
+Disallow: /chat
+Disallow: /employees
+Disallow: /leadership
+Disallow: /departments
+Disallow: /clients
+Disallow: /roles-permissions
+Disallow: /invoices
+Disallow: /payments
+Disallow: /analytics
+Disallow: /settings
+Disallow: /audit-logs
+Disallow: /notifications
+Disallow: /workflows
+Disallow: /onboarding
+Disallow: /accept-invite
 
-Sitemap: https://auvrynplatform.vercel.app/sitemap.xml
+Sitemap: https://www.auvryn.in/sitemap.xml

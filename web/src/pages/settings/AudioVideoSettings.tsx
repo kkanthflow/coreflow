@@ -223,7 +223,7 @@ export default function AudioVideoSettings() {
     <div className="space-y-6">
       {/* ── Permission Denied Alert ── */}
       {permissionDenied && (
-        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-3 text-amber-500">
+        <div className="p-4 rounded-2xl bg-warning/10 border border-warning/30 flex items-start gap-3 text-warning">
           <AlertTriangle size={18} className="shrink-0 mt-0.5" />
           <div className="text-xs space-y-1">
             <div className="font-semibold text-text">Camera & Microphone Access Blocked</div>
@@ -323,7 +323,7 @@ export default function AudioVideoSettings() {
               <button
                 type="button"
                 onClick={toggleCameraPreview}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface hover:bg-surface-2 text-muted hover:text-text text-[11px] font-mono border border-line transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface hover:bg-surface-2 text-muted hover:text-text text-2xs tabular-nums border border-line transition-colors cursor-pointer"
               >
                 {cameraPreviewActive ? <VideoOff size={12} /> : <Video size={12} />}
                 <span>{cameraPreviewActive ? 'Stop Preview' : 'Test Camera'}</span>
@@ -337,7 +337,7 @@ export default function AudioVideoSettings() {
                 playsInline
                 muted
                 className={`w-full h-full object-cover transform -scale-x-100 ${
-                  cameraPreviewActive ? 'block' : 'hidden'
+ cameraPreviewActive ? 'block' : 'hidden'
                 }`}
               />
               {!cameraPreviewActive && (
@@ -363,7 +363,7 @@ export default function AudioVideoSettings() {
               <button
                 type="button"
                 onClick={toggleMicTest}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface hover:bg-surface-2 text-muted hover:text-text text-[11px] font-mono border border-line transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface hover:bg-surface-2 text-muted hover:text-text text-2xs tabular-nums border border-line transition-colors cursor-pointer"
               >
                 {micTestActive ? <MicOff size={12} /> : <Mic size={12} />}
                 <span>{micTestActive ? 'Stop Test' : 'Test Microphone'}</span>
@@ -373,11 +373,11 @@ export default function AudioVideoSettings() {
             <div className="space-y-1.5">
               <div className="h-3 w-full bg-surface-2 rounded-full overflow-hidden border border-line p-0.5">
                 <div
-                  className="h-full rounded-full bg-emerald-500 transition-all duration-75"
+                  className="h-full rounded-full bg-success transition-all duration-75"
                   style={{ width: `${audioLevel}%` }}
                 />
               </div>
-              <div className="flex justify-between text-[10px] font-mono text-muted">
+              <div className="flex justify-between text-2xs tabular-nums text-muted">
                 <span>0 dB</span>
                 <span>{micTestActive ? `${audioLevel}% Level` : 'Click Test to speak'}</span>
                 <span>Max Peak</span>

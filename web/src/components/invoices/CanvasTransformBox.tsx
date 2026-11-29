@@ -23,13 +23,13 @@ export function CanvasTransformBox({
 
   return (
     <div
-      className="absolute inset-0 pointer-events-none border-2 border-[#FF6B4A] rounded-[2px]"
+      className="absolute inset-0 pointer-events-none border-2 border-accent rounded-[2px]"
       style={{
         zIndex: 9999,
       }}
     >
       {element.isLocked ? (
-        <div className="absolute top-1 right-1 p-1 rounded bg-[#FF6B4A] text-white shadow pointer-events-auto">
+        <div className="absolute top-1 right-1 p-1 rounded bg-accent text-accent-fg shadow pointer-events-auto">
           <Lock size={12} />
         </div>
       ) : (
@@ -41,60 +41,60 @@ export function CanvasTransformBox({
             title="Drag to rotate element"
           >
             <div
-              className="rounded-full bg-white border-2 border-[#FF6B4A] shadow flex items-center justify-center text-[#FF6B4A] hover:bg-[#FF6B4A] hover:text-white transition-colors"
+              className="rounded-full bg-white border-2 border-accent shadow flex items-center justify-center text-accent hover:bg-accent hover:text-accent-fg transition-colors"
               style={{ width: `${handleSize + 6}px`, height: `${handleSize + 6}px` }}
             >
               <RotateCw size={handleSize} />
             </div>
-            <div className="w-[1.5px] h-3 bg-[#FF6B4A]" />
+            <div className="w-[1.5px] h-3 bg-accent" />
           </div>
 
           {/* ── 8 RESIZE HANDLES ── */}
           {/* NW */}
           <div
-            className="absolute -top-1.5 -left-1.5 bg-white border-2 border-[#FF6B4A] rounded-sm pointer-events-auto cursor-nwse-resize shadow"
+            className="absolute -top-1.5 -left-1.5 bg-white border-2 border-accent rounded-sm pointer-events-auto cursor-nwse-resize shadow"
             style={{ width: `${handleSize}px`, height: `${handleSize}px` }}
             onPointerDown={(e) => onStartResize(e, 'nw')}
           />
           {/* N */}
           <div
-            className="absolute -top-1.5 left-1/2 -translate-x-1/2 bg-white border-2 border-[#FF6B4A] rounded-sm pointer-events-auto cursor-ns-resize shadow"
+            className="absolute -top-1.5 left-1/2 -translate-x-1/2 bg-white border-2 border-accent rounded-sm pointer-events-auto cursor-ns-resize shadow"
             style={{ width: `${handleSize}px`, height: `${handleSize}px` }}
             onPointerDown={(e) => onStartResize(e, 'n')}
           />
           {/* NE */}
           <div
-            className="absolute -top-1.5 -right-1.5 bg-white border-2 border-[#FF6B4A] rounded-sm pointer-events-auto cursor-nesw-resize shadow"
+            className="absolute -top-1.5 -right-1.5 bg-white border-2 border-accent rounded-sm pointer-events-auto cursor-nesw-resize shadow"
             style={{ width: `${handleSize}px`, height: `${handleSize}px` }}
             onPointerDown={(e) => onStartResize(e, 'ne')}
           />
           {/* E */}
           <div
-            className="absolute top-1/2 -right-1.5 -translate-y-1/2 bg-white border-2 border-[#FF6B4A] rounded-sm pointer-events-auto cursor-ew-resize shadow"
+            className="absolute top-1/2 -right-1.5 -translate-y-1/2 bg-white border-2 border-accent rounded-sm pointer-events-auto cursor-ew-resize shadow"
             style={{ width: `${handleSize}px`, height: `${handleSize}px` }}
             onPointerDown={(e) => onStartResize(e, 'e')}
           />
           {/* SE */}
           <div
-            className="absolute -bottom-1.5 -right-1.5 bg-white border-2 border-[#FF6B4A] rounded-sm pointer-events-auto cursor-nwse-resize shadow"
+            className="absolute -bottom-1.5 -right-1.5 bg-white border-2 border-accent rounded-sm pointer-events-auto cursor-nwse-resize shadow"
             style={{ width: `${handleSize}px`, height: `${handleSize}px` }}
             onPointerDown={(e) => onStartResize(e, 'se')}
           />
           {/* S */}
           <div
-            className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 bg-white border-2 border-[#FF6B4A] rounded-sm pointer-events-auto cursor-ns-resize shadow"
+            className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 bg-white border-2 border-accent rounded-sm pointer-events-auto cursor-ns-resize shadow"
             style={{ width: `${handleSize}px`, height: `${handleSize}px` }}
             onPointerDown={(e) => onStartResize(e, 's')}
           />
           {/* SW */}
           <div
-            className="absolute -bottom-1.5 -left-1.5 bg-white border-2 border-[#FF6B4A] rounded-sm pointer-events-auto cursor-nesw-resize shadow"
+            className="absolute -bottom-1.5 -left-1.5 bg-white border-2 border-accent rounded-sm pointer-events-auto cursor-nesw-resize shadow"
             style={{ width: `${handleSize}px`, height: `${handleSize}px` }}
             onPointerDown={(e) => onStartResize(e, 'sw')}
           />
           {/* W */}
           <div
-            className="absolute top-1/2 -left-1.5 -translate-y-1/2 bg-white border-2 border-[#FF6B4A] rounded-sm pointer-events-auto cursor-ew-resize shadow"
+            className="absolute top-1/2 -left-1.5 -translate-y-1/2 bg-white border-2 border-accent rounded-sm pointer-events-auto cursor-ew-resize shadow"
             style={{ width: `${handleSize}px`, height: `${handleSize}px` }}
             onPointerDown={(e) => onStartResize(e, 'w')}
           />

@@ -14,6 +14,7 @@ import {
 } from '../components/ui/ObsidianPrimitives';
 import { toast } from '../components/ui/Toast';
 import { paymentSubmissionApi, type PaymentSubmission } from '../lib/paymentSubmissionApi';
+import { fmtDate } from '../lib/dates';
 
 export default function Payments() {
   const { user, role } = useAuth();
@@ -218,10 +219,9 @@ export default function Payments() {
   });
 
   const metrics: MetricItem[] = useMemo(() => [
-    { label: 'PENDING VERIFICATION', value: pendingCount < 10 ? `0${pendingCount}` : String(pendingCount), isOrange: pendingCount > 0 },
-    { label: 'SETTLED REVENUE', value: formatCurrency(totalCollected, defaultCurrency) },
-    { label: 'SETTLEMENT TRANSACTIONS', value: payments.length < 10 ? `0${payments.length}` : payments.length },
-    { label: 'RECONCILIATION', value: '100% Immutable Ledger', indicator: 'Audited' },
+    { label: 'Awaiting review', value: pendingCount, isOrange: pendingCount > 0 },
+    { label: 'Collected', value: formatCurrency(totalCollected, defaultCurrency) },
+    { label: 'Recorded payments', value: payments.length },
   ], [pendingCount, totalCollected, payments, defaultCurrency]);
 
   return (
@@ -229,8 +229,8 @@ export default function Payments() {
       
       {/* ── Page Header Standard ── */}
       <PageHeader
-        title="Settlements & Financial Transactions"
-        description="Payment verification queue, client remittance reviews, and immutable reconciliation ledger."
+        title="Payments"
+        description="Review payments clients have submitted and see every recorded payment."
         actions={
           <div className="flex items-center gap-3">
             <button
@@ -256,15 +256,15 @@ export default function Payments() {
           <button
             onClick={() => setActiveTab('verification')}
             className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-colors ${
-              activeTab === 'verification'
-                ? 'border-[#FF6B4A] text-main'
-                : 'border-transparent text-muted hover:text-zinc-200'
+ activeTab === 'verification'
+                ? 'border-accent text-main'
+                : 'border-transparent text-muted hover:text-main'
             }`}
           >
-            <Clock size={13} className={pendingCount > 0 ? 'text-[#FF6B4A]' : ''} />
-            <span>Verification Queue</span>
+            <Clock size={13} className={pendingCount > 0 ? 'text-accent' : ''} />
+            <span>To review</span>
             {pendingCount > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#FF6B4A]/20 text-[#FF6B4A] border border-[#FF6B4A]/30">
+              <span className="px-1.5 py-0.5 rounded-full text-2xs tabular-nums font-semibold bg-accent/20 text-accent border border-accent/30">
                 {pendingCount}
               </span>
             )}
@@ -273,14 +273,14 @@ export default function Payments() {
           <button
             onClick={() => setActiveTab('ledger')}
             className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-colors ${
-              activeTab === 'ledger'
-                ? 'border-[#FF6B4A] text-main'
-                : 'border-transparent text-muted hover:text-zinc-200'
+ activeTab === 'ledger'
+                ? 'border-accent text-main'
+                : 'border-transparent text-muted hover:text-main'
             }`}
           >
-            <CheckCircle2 size={13} className="text-emerald-400" />
-            <span>Settlement Ledger</span>
-            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-app text-muted border border-divider">
+            <CheckCircle2 size={13} className="text-success" />
+            <span>Recorded payments</span>
+            <span className="px-1.5 py-0.5 rounded-full text-2xs tabular-nums bg-app text-muted border border-divider">
               {payments.length}
             </span>
           </button>
@@ -298,12 +298,12 @@ export default function Payments() {
             <div className="flex items-center gap-3 flex-1 min-w-[240px] max-w-sm">
               <div className="relative w-full">
                 <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-                <input
+                <input aria-label="Search invoice #, client, reference, or notes"
                   type="text"
                   placeholder="Search invoice #, client, reference, or notes..."
                   value={submissionSearch}
                   onChange={e => setSubmissionSearch(e.target.value)}
-                  className="w-full pl-8 pr-7 py-1.5 bg-app border border-divider focus:border-[#FF6B4A]/40 rounded text-xs text-main placeholder-zinc-500 focus:outline-none transition-colors"
+                  className="w-full pl-8 pr-7 py-1.5 bg-app border border-divider focus:border-accent/40 rounded text-xs text-main placeholder-muted focus:outline-none transition-colors"
                 />
                 {submissionSearch && (
                   <button onClick={() => setSubmissionSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-main">
@@ -315,23 +315,23 @@ export default function Payments() {
 
             <div className="flex bg-app border border-divider rounded p-0.5">
               {[
-                { key: 'pending', label: 'Pending Review', count: pendingCount },
+                { key: 'pending', label: 'Pending', count: pendingCount },
                 { key: 'confirmed', label: 'Confirmed' },
                 { key: 'rejected', label: 'Rejected' },
-                { key: 'all', label: 'All Submissions' }
+                { key: 'all', label: 'All' }
               ].map(f => (
                 <button
                   key={f.key}
                   onClick={() => setSubmissionFilter(f.key as any)}
-                  className={`flex items-center gap-1.5 px-3 py-1 rounded text-[11px] font-medium transition-colors ${
-                    submissionFilter === f.key
+                  className={`flex items-center gap-1.5 px-3 py-1 rounded text-2xs font-medium transition-colors ${
+ submissionFilter === f.key
                       ? 'bg-hover text-main font-semibold'
-                      : 'text-muted hover:text-zinc-200'
+                      : 'text-muted hover:text-main'
                   }`}
                 >
                   <span>{f.label}</span>
                   {f.count !== undefined && f.count > 0 && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B4A]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent" />
                   )}
                 </button>
               ))}
@@ -344,7 +344,7 @@ export default function Payments() {
           ) : filteredSubmissions.length === 0 ? (
             <EmptyState
               icon={CheckCircle2}
-              title={submissionFilter === 'pending' ? 'Verification Queue is Clear' : 'No submissions found'}
+              title={submissionFilter === 'pending' ? 'Nothing to review' : 'No submissions found'}
               description={
                 submissionSearch
                   ? 'No submissions match your search query.'
@@ -364,16 +364,16 @@ export default function Payments() {
                 return (
                   <div
                     key={sub.id}
-                    className={`bg-card-bg border border-divider rounded-xl p-4 sm:p-5 space-y-4 hover:border-white/10 transition-colors animate-fade-up stagger-${Math.min(idx + 1, 8)}`}
+                    className={`bg-card-bg border border-divider rounded-xl p-4 sm:p-5 space-y-4 hover:border-line transition-colors animate-fade-up stagger-${Math.min(idx + 1, 8)}`}
                   >
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-divider">
                       <div className="flex items-center gap-3">
                         <span className={`w-2 h-2 rounded-full ${
-                          isPending ? 'bg-amber-400 animate-pulse' : isConfirmed ? 'bg-emerald-400' : 'bg-red-400'
+ isPending ? 'bg-warning animate-pulse' : isConfirmed ? 'bg-success' : 'bg-danger'
                         }`} />
                         <Link
                           to={`/invoices/${sub.invoice_id}`}
-                          className="font-mono font-bold text-main hover:text-[#FF6B4A] transition-colors flex items-center gap-1 text-sm"
+                          className="tabular-nums font-semibold text-main hover:text-accent transition-colors flex items-center gap-1 text-sm"
                         >
                           <span>{sub.invoices?.invoice_number || 'Invoice'}</span>
                           <ArrowUpRight size={13} className="text-muted" />
@@ -385,47 +385,47 @@ export default function Payments() {
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold uppercase ${
-                          isPending
-                            ? 'bg-amber-500/10 text-amber-400 border border-amber-500/25'
+                        <span className={`px-2.5 py-0.5 rounded-full text-2xs font-mono font-semibold uppercase ${
+ isPending
+                            ? 'bg-warning/10 text-warning border border-warning/25'
                             : isConfirmed
-                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/25'
-                            : 'bg-red-500/10 text-red-400 border border-red-500/25'
+                            ? 'bg-success/10 text-success border border-success/25'
+                            : 'bg-danger/10 text-danger border border-danger/25'
                         }`}>
                           {sub.status}
                         </span>
-                        <span className="text-[11px] font-mono text-muted">
-                          Submitted {new Date(sub.created_at).toLocaleDateString()}
+                        <span className="text-2xs tabular-nums text-muted">
+                          Submitted {fmtDate(sub.created_at)}
                         </span>
                       </div>
                     </div>
 
                     {/* Submission Metadata Grid */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-mono bg-app/50 p-3.5 rounded-lg border border-divider">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs tabular-nums bg-app/50 p-3.5 rounded-lg border border-divider">
                       <div>
-                        <span className="text-[10px] text-muted block uppercase">Claimed Amount</span>
-                        <span className="text-sm font-bold text-main text-emerald-400 tabular-nums">
+                        <span className="text-2xs text-muted block">Claimed Amount</span>
+                        <span className="text-sm font-semibold text-main text-success tabular-nums">
                           {formatCurrency(sub.amount, sub.currency || defaultCurrency)}
                         </span>
                       </div>
 
                       <div>
-                        <span className="text-[10px] text-muted block uppercase">Channel</span>
+                        <span className="text-2xs text-muted block">Channel</span>
                         <span className="text-main font-medium capitalize font-sans">
                           {sub.payment_method?.replace(/_/g, ' ') || 'Direct'}
                         </span>
                       </div>
 
                       <div>
-                        <span className="text-[10px] text-muted block uppercase">Payment Date</span>
+                        <span className="text-2xs text-muted block">Payment Date</span>
                         <span className="text-main font-medium">
-                          {new Date(sub.payment_date).toLocaleDateString()}
+                          {fmtDate(sub.payment_date)}
                         </span>
                       </div>
 
                       <div>
-                        <span className="text-[10px] text-muted block uppercase">Reference / UTR</span>
-                        <span className="text-main font-bold truncate block">
+                        <span className="text-2xs text-muted block">Reference / UTR</span>
+                        <span className="text-main font-semibold truncate block">
                           {sub.transaction_reference || '—'}
                         </span>
                       </div>
@@ -434,14 +434,14 @@ export default function Payments() {
                     {/* Remarks & Rejection Reason */}
                     {sub.notes && (
                       <div className="text-xs text-muted font-sans bg-app/30 p-2.5 rounded border border-divider">
-                        <span className="font-mono text-[10px] text-zinc-400 uppercase font-bold block mb-0.5">Submitter Remarks:</span>
-                        <p className="text-zinc-300">{sub.notes}</p>
+                        <span className="text-2xs text-muted font-medium block mb-0.5">Submitter Remarks:</span>
+                        <p className="text-main">{sub.notes}</p>
                       </div>
                     )}
 
                     {isRejected && sub.rejection_reason && (
-                      <div className="text-xs bg-red-500/10 border border-red-500/30 rounded p-2.5 text-red-300 space-y-1">
-                        <div className="flex items-center gap-1.5 font-bold font-mono text-[11px]">
+                      <div className="text-xs bg-danger/10 border border-danger/30 rounded p-2.5 text-danger space-y-1">
+                        <div className="flex items-center gap-1.5 font-semibold tabular-nums text-2xs">
                           <AlertTriangle size={13} />
                           <span>Rejection Reason Given:</span>
                         </div>
@@ -455,9 +455,9 @@ export default function Payments() {
                         type="button"
                         onClick={() => handleViewReceipt(sub)}
                         disabled={previewLoading}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-hover hover:bg-hover text-zinc-200 border border-divider text-xs font-medium transition-colors"
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-hover hover:bg-hover text-main border border-divider text-xs font-medium transition-colors"
                       >
-                        <Eye size={13} className="text-[#FF6B4A]" />
+                        <Eye size={13} className="text-accent" />
                         <span>View Settlement Receipt</span>
                       </button>
 
@@ -467,7 +467,7 @@ export default function Payments() {
                             type="button"
                             disabled={isProcessing}
                             onClick={() => openRejectModal(sub.id)}
-                            className="px-3 py-1.5 rounded bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 text-xs font-medium transition-colors"
+                            className="px-3 py-1.5 rounded bg-danger/10 hover:bg-danger/20 text-danger border border-danger/20 text-xs font-medium transition-colors"
                           >
                             Reject Proof
                           </button>
@@ -475,7 +475,7 @@ export default function Payments() {
                             type="button"
                             disabled={isProcessing}
                             onClick={() => handleConfirm(sub)}
-                            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors shadow-sm disabled:opacity-40"
+                            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-success hover:bg-success/90 text-surface text-xs font-semibold transition-colors shadow-sm disabled:opacity-40"
                           >
                             {isProcessing ? (
                               <>
@@ -493,7 +493,7 @@ export default function Payments() {
                       )}
 
                       {isConfirmed && sub.verified_at && (
-                        <span className="text-[11px] font-mono text-emerald-400 flex items-center gap-1">
+                        <span className="text-2xs tabular-nums text-success flex items-center gap-1">
                           <CheckCircle2 size={12} />
                           <span>Reconciled into immutable ledger</span>
                         </span>
@@ -517,17 +517,17 @@ export default function Payments() {
           {/* Signature Animation: Settlement Rail Telemetry */}
           <div className="bg-card-bg border border-divider rounded-lg p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-3">
-              <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-[11px] font-mono text-muted font-semibold uppercase tracking-wider">
+              <div className="w-2 h-2 rounded-full bg-success animate-pulse" />
+              <span className="text-2xs text-muted font-semibold">
                 Settlement Rail: Automated Clearing House (ACH) / Direct Wire / UPI Ledger
               </span>
             </div>
-            <div className="flex items-center gap-4 text-[10px] font-mono text-muted">
-              <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> Authorized</span>
-              <span className="text-zinc-600">&rarr;</span>
-              <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> Cleared</span>
-              <span className="text-zinc-600">&rarr;</span>
-              <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> Reconciled</span>
+            <div className="flex items-center gap-4 text-2xs tabular-nums text-muted">
+              <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-success" /> Authorized</span>
+              <span className="text-muted">&rarr;</span>
+              <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-success" /> Cleared</span>
+              <span className="text-muted">&rarr;</span>
+              <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-success" /> Reconciled</span>
             </div>
           </div>
 
@@ -535,12 +535,12 @@ export default function Payments() {
           <div className="flex items-center justify-between gap-3 bg-card-bg border border-divider rounded-lg p-2.5 max-w-md">
             <div className="relative w-full">
               <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-              <input
+              <input aria-label="Search invoice number, client, or reference ID"
                 type="text"
                 placeholder="Search invoice number, client, or reference ID..."
                 value={ledgerSearch}
                 onChange={e => setLedgerSearch(e.target.value)}
-                className="w-full pl-8 pr-7 py-1.5 bg-app border border-divider focus:border-[#FF6B4A]/40 rounded text-xs text-main placeholder-zinc-500 focus:outline-none transition-colors"
+                className="w-full pl-8 pr-7 py-1.5 bg-app border border-divider focus:border-accent/40 rounded text-xs text-main placeholder-muted focus:outline-none transition-colors"
               />
               {ledgerSearch && (
                 <button onClick={() => setLedgerSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-main">
@@ -561,7 +561,7 @@ export default function Payments() {
             />
           ) : (
             <div className="bg-card-bg border border-divider rounded-lg overflow-hidden">
-              <div className="grid grid-cols-12 gap-4 px-4 py-2.5 border-b border-divider text-[10px] font-mono font-bold text-muted uppercase tracking-wider bg-app">
+              <div className="grid grid-cols-12 gap-4 px-4 py-2.5 border-b border-divider text-2xs font-medium text-muted uppercase tracking-wide bg-app">
                 <div className="col-span-4">Invoice / Client</div>
                 <div className="col-span-2">Payment Method</div>
                 <div className="col-span-3">Transaction Reference</div>
@@ -569,29 +569,29 @@ export default function Payments() {
                 <div className="col-span-2 text-right">Cleared Amount</div>
               </div>
 
-              <div className="divide-y divide-white/[0.03]">
+              <div className="divide-y divide-ink/[0.03]">
                 {filteredPayments.map((p, idx) => (
-                  <div key={p.id} className={`grid grid-cols-12 gap-4 px-4 py-3 hover:bg-white/[0.02] transition-colors items-center text-xs font-mono animate-fade-up stagger-${Math.min(idx + 1, 8)}`}>
+                  <div key={p.id} className={`grid grid-cols-12 gap-4 px-4 py-3 hover:bg-ink/[0.02] transition-colors items-center text-xs tabular-nums animate-fade-up stagger-${Math.min(idx + 1, 8)}`}>
                     <div className="col-span-4 min-w-0 pr-2">
                       <Link
                         to={`/invoices/${p.invoices?.id}`}
-                        className="font-mono font-bold text-main hover:text-[#FF6B4A] transition-colors flex items-center gap-1.5"
+                        className="tabular-nums font-semibold text-main hover:text-accent transition-colors flex items-center gap-1.5"
                       >
                         <span>{p.invoices?.invoice_number || 'Unknown Invoice'}</span>
                         <ArrowUpRight size={12} className="text-muted" />
                       </Link>
-                      <div className="text-[11px] text-muted truncate mt-0.5 font-sans">
+                      <div className="text-2xs text-muted truncate mt-0.5 font-sans">
                         {p.invoices?.clients?.company_name || p.invoices?.clients?.name || 'General Client'}
                       </div>
                     </div>
 
-                    <div className="col-span-2 text-muted capitalize text-[11px] font-sans">
+                    <div className="col-span-2 text-muted capitalize text-2xs font-sans">
                       {p.payment_method?.replace(/_/g, ' ') || 'Direct Transfer'}
                     </div>
 
-                    <div className="col-span-3 font-mono text-[11px] text-muted truncate">
+                    <div className="col-span-3 tabular-nums text-2xs text-muted truncate">
                       {p.transaction_reference ? (
-                        <span className="bg-app px-2 py-0.5 rounded border border-divider text-[11px]">
+                        <span className="bg-app px-2 py-0.5 rounded border border-divider text-2xs">
                           {p.transaction_reference}
                         </span>
                       ) : (
@@ -599,11 +599,11 @@ export default function Payments() {
                       )}
                     </div>
 
-                    <div className="col-span-1 text-[11px] font-mono text-muted">
+                    <div className="col-span-1 text-2xs tabular-nums text-muted">
                       {new Date(p.payment_date || p.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                     </div>
 
-                    <div className="col-span-2 text-right font-mono text-xs font-bold text-emerald-400 tabular-nums">
+                    <div className="col-span-2 text-right tabular-nums text-xs font-semibold text-success ">
                       +{formatCurrency(p.amount, p.currency || p.invoices?.currency || defaultCurrency)}
                     </div>
                   </div>
@@ -617,11 +617,11 @@ export default function Payments() {
 
       {/* ── Receipt Preview Modal ── */}
       {previewReceiptUrl && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-scrim/80 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-2xl bg-card-bg border border-divider rounded-xl p-5 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between pb-3 border-b border-divider">
-              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-main flex items-center gap-2">
-                <FileText size={14} className="text-[#FF6B4A]" />
+              <h3 className="text-xs font-medium text-main flex items-center gap-2">
+                <FileText size={14} className="text-muted" />
                 <span>{previewFileName}</span>
               </h3>
               <div className="flex items-center gap-2">
@@ -674,10 +674,10 @@ export default function Payments() {
 
       {/* ── Rejection Modal ── */}
       {isRejectModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-scrim/80 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-md bg-card-bg border border-divider rounded-xl p-5 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-divider">
-              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-red-400 flex items-center gap-2">
+              <h3 className="text-xs font-medium text-danger flex items-center gap-2">
                 <AlertTriangle size={15} />
                 <span>Reject Payment Proof</span>
               </h3>
@@ -688,18 +688,18 @@ export default function Payments() {
 
             <form onSubmit={handleRejectConfirm} className="space-y-4">
               <div>
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
-                  Reason for Rejection <span className="text-red-400">*</span>
+                <label htmlFor="payments-reason-for-rejection" className="text-2xs font-medium text-muted block mb-1">
+                  Reason for Rejection <span className="text-danger">*</span>
                 </label>
-                <textarea
+                <textarea id="payments-reason-for-rejection"
                   required
                   rows={3}
                   placeholder="e.g. Transaction ID was not found in our bank statement, or receipt is unreadable."
                   value={rejectReason}
                   onChange={e => setRejectReason(e.target.value)}
-                  className="w-full bg-app border border-divider focus:border-red-500/50 rounded p-2.5 text-xs text-main placeholder-zinc-500 focus:outline-none"
+                  className="w-full bg-app border border-divider focus:border-danger/50 rounded p-2.5 text-xs text-main placeholder-muted focus:outline-none"
                 />
-                <span className="text-[10px] text-muted block mt-1">
+                <span className="text-2xs text-muted block mt-1">
                   This note will be displayed directly to the client on their invoice screen.
                 </span>
               </div>
@@ -715,7 +715,7 @@ export default function Payments() {
                 <button
                   type="submit"
                   disabled={!rejectReason.trim()}
-                  className="px-4 py-1.5 bg-red-600 hover:bg-red-500 text-white font-semibold text-xs rounded transition-colors disabled:opacity-40"
+                  className="px-4 py-1.5 bg-danger hover:bg-danger/90 text-surface font-semibold text-xs rounded transition-colors disabled:opacity-40"
                 >
                   Confirm Rejection
                 </button>

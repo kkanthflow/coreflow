@@ -5,6 +5,7 @@ import type {
 } from '../../types/invoiceStudio';
 import { formatCurrency } from '../../lib/currency';
 import { getPlaceOfSupplyDisplay, numberToWords } from './gstStateCodes';
+import { fmtDate } from '../../lib/dates';
 
 interface CanvasElementRendererProps {
   element: CanvasElement;
@@ -55,7 +56,7 @@ export function CanvasElementRenderer({
 
   const fontClass = (fontFamily?: 'sans' | 'serif' | 'mono') => {
     const f = fontFamily || properties.fontFamily;
-    return f === 'mono' ? 'font-mono' : f === 'serif' ? 'font-serif' : 'font-sans';
+    return f === 'mono' ? 'font-code' : f === 'serif' ? 'font-serif' : 'font-sans';
   };
 
   const borderClass = isDark ? 'border-zinc-800' : 'border-zinc-200';
@@ -186,7 +187,7 @@ export function CanvasElementRenderer({
           ) : null}
 
           <div>
-            <h1 className={`text-2xl font-black tracking-tight ${isExecutive ? 'text-white' : textMainClass}`}>
+            <h1 className={`text-2xl font-bold tracking-tight ${isExecutive ? 'text-white' : textMainClass}`}>
               {seller.name || 'Skavelon Technologies'}
             </h1>
             <p className={`text-xs mt-0.5 ${isExecutive ? 'text-white/80' : textMutedClass}`}>
@@ -212,7 +213,7 @@ export function CanvasElementRenderer({
 
         <div className="text-right shrink-0">
           <span
-            className="text-xs font-mono uppercase tracking-widest font-bold px-2.5 py-1 rounded shadow-xs inline-block"
+            className="text-xs uppercase tracking-wide font-medium px-2.5 py-1 rounded shadow-xs inline-block"
             style={{
               backgroundColor: isExecutive ? 'rgba(255,255,255,0.2)' : `${accent}20`,
               color: isExecutive ? '#ffffff' : accent,
@@ -220,7 +221,7 @@ export function CanvasElementRenderer({
           >
             {docTitle}
           </span>
-          <span className={`text-base font-extrabold font-mono block mt-1.5 ${isExecutive ? 'text-white' : textMainClass}`}>
+          <span className={`text-base font-bold font-mono block mt-1.5 ${isExecutive ? 'text-white' : textMainClass}`}>
             {invoiceNumber}
           </span>
         </div>
@@ -244,7 +245,7 @@ export function CanvasElementRenderer({
         style={{ borderRadius: `${element.customBorderRadius || 8}px` }}
       >
         <div>
-          <span className="text-xs font-mono uppercase font-bold tracking-wider text-muted block mb-1.5">
+          <span className="text-xs font-medium text-muted block mb-1.5">
             BILLED TO
           </span>
           {/* Real case for client name/company/email/address - NO UPPERCASE TRANSFORM */}
@@ -282,13 +283,13 @@ export function CanvasElementRenderer({
         <div className="flex justify-between items-center">
           <span className={`text-xs font-medium ${textMutedClass}`}>Issue Date:</span>
           <span className={`font-semibold text-xs ${textMainClass}`}>
-            {new Date(issueDate).toLocaleDateString()}
+            {fmtDate(issueDate)}
           </span>
         </div>
         <div className="flex justify-between items-center">
           <span className={`text-xs font-medium ${textMutedClass}`}>{dateDueLabel}</span>
           <span className={`font-semibold text-xs ${textMainClass}`}>
-            {new Date(dueDate).toLocaleDateString()}
+            {fmtDate(dueDate)}
           </span>
         </div>
         <div className="flex justify-between items-center">
@@ -318,7 +319,7 @@ export function CanvasElementRenderer({
         )}`}
       >
         <div
-          className={`grid grid-cols-12 gap-2 px-4 py-2.5 text-xs font-mono uppercase font-bold tracking-wider border-b ${cardBgClass} ${borderClass}`}
+          className={`grid grid-cols-12 gap-2 px-4 py-2.5 text-xs font-medium border-b ${cardBgClass} ${borderClass}`}
         >
           <div className={isGstInvoice ? 'col-span-5' : 'col-span-6'}>
             DELIVERABLE / DESCRIPTION
@@ -342,7 +343,7 @@ export function CanvasElementRenderer({
                     {it.description || 'Deliverable Service'}
                   </span>
                   {!isGstInvoice && it.hsn_code && (
-                    <span className="text-[11px] text-muted font-mono block">HSN: {it.hsn_code}</span>
+                    <span className="text-2xs text-muted font-mono block">HSN: {it.hsn_code}</span>
                   )}
                 </div>
                 {isGstInvoice && (
@@ -388,7 +389,7 @@ export function CanvasElementRenderer({
           </div>
 
           {totalDiscount > 0 && (
-            <div className="flex justify-between text-emerald-500 text-xs">
+            <div className="flex justify-between text-success text-xs">
               <span>Discount:</span>
               <span>-{formatCurrency(totalDiscount, currency)}</span>
             </div>
@@ -424,7 +425,7 @@ export function CanvasElementRenderer({
 
           {/* Amount in words for compliance tax invoices */}
           {isGstInvoice && (
-            <div className="pt-1.5 text-[11px] text-muted italic font-sans leading-tight">
+            <div className="pt-1.5 text-2xs text-muted italic font-sans leading-tight">
               <strong>In Words:</strong> {numberToWords(totalAmount, currency)}
             </div>
           )}
@@ -448,7 +449,7 @@ export function CanvasElementRenderer({
         style={{ borderRadius: `${element.customBorderRadius || 8}px` }}
       >
         <div>
-          <span className="text-xs uppercase font-bold tracking-wider text-muted block mb-2">
+          <span className="text-xs font-medium text-muted block mb-2">
             SETTLEMENT & REMITTANCE
           </span>
 
@@ -500,7 +501,7 @@ export function CanvasElementRenderer({
           element.customFontFamily
         )}`}
       >
-        <span className="font-bold text-muted uppercase font-mono text-xs">
+        <span className="font-medium text-muted text-xs">
           NOTES & PAYMENT TERMS
         </span>
         <p className={`line-clamp-2 text-xs ${textMutedClass}`}>
@@ -525,7 +526,7 @@ export function CanvasElementRenderer({
         )}`}
       >
         <div className={`w-44 border-b ${borderClass} mb-1.5`} />
-        <span className="text-xs font-mono uppercase tracking-wider text-muted font-bold">
+        <span className="text-xs text-muted font-medium">
           Authorized Signatory
         </span>
       </div>
@@ -538,7 +539,7 @@ export function CanvasElementRenderer({
 
     return (
       <div
-        className="w-full h-full rounded-full flex items-center justify-center px-3 py-1 text-xs font-mono font-bold uppercase tracking-wider shadow-xs select-none"
+        className="w-full h-full rounded-full flex items-center justify-center px-3 py-1 text-xs font-medium uppercase tracking-wide shadow-xs select-none"
         style={{
           backgroundColor: `${accent}15`,
           color: accent,

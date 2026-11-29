@@ -64,7 +64,7 @@ export const ParticipantTile = memo(function ParticipantTile({
   return (
     <div
       className={`relative ${heightClass} rounded-xl overflow-hidden bg-hover border ${
-        isSpeaking ? 'border-[#FF6B4A] ring-2 ring-[#FF6B4A]/50' : 'border-divider'
+ isSpeaking ? 'border-accent ring-2 ring-accent/50' : 'border-divider'
       } flex-shrink-0 transition-all duration-300 shadow-md group`}
     >
       {/* Video Feed or Avatar */}
@@ -76,7 +76,7 @@ export const ParticipantTile = memo(function ParticipantTile({
       ) : (
         <div className="w-full h-full flex flex-col items-center justify-center bg-hover">
           <div className="w-12 h-12 rounded-full bg-hover flex items-center justify-center border border-divider shadow-inner">
-            <span className="text-main font-bold text-lg select-none">
+            <span className="text-main font-semibold text-lg select-none">
               {(participant.name || participant.identity || '?')[0].toUpperCase()}
             </span>
           </div>
@@ -86,13 +86,13 @@ export const ParticipantTile = memo(function ParticipantTile({
       {/* Mic Status Indicator (Top Right) */}
       <div className="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 backdrop-blur-md border border-divider text-main shadow">
         {isMicMuted ? (
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-danger" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <line x1="1" y1="1" x2="23" y2="23" />
             <path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6" />
             <path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23" />
           </svg>
         ) : (
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-success" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
             <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
             <line x1="12" y1="19" x2="12" y2="23" />

@@ -32,6 +32,7 @@ import { SUPPORTED_CURRENCIES } from '../lib/currency';
 import { PageHeader, EmptyState } from '../components/ui/ObsidianPrimitives';
 import SettingsRow from '../components/settings/SettingsRow';
 import Toggle from '../components/settings/Toggle';
+import { fmtDate } from '../lib/dates';
 
 export default function Settings() {
   const navigate = useNavigate();
@@ -603,11 +604,11 @@ export default function Settings() {
   const getViewTitle = () => {
     switch (currentView) {
       case 'privacy': return 'Privacy Controls';
-      case 'notifications': return 'Notification Preferences';
+      case 'notifications': return 'Notifications';
       case 'freelancer': return 'Freelancer Workspace Scope';
-      case 'media': return 'Audio & Video Routing';
+      case 'media': return 'Audio and video devices';
       case 'security': return 'Change Password & Security';
-      case 'billing': return 'Subscription & Plans';
+      case 'billing': return 'Plan & billing';
       default: return 'Settings';
     }
   };
@@ -619,7 +620,7 @@ export default function Settings() {
       case 'freelancer': return 'Select your active engagement mode, rate scoping, and client project assignments.';
       case 'media': return 'Configure hardware microphones, capture camera devices, and E2EE parameters.';
       case 'security': return 'Update master password credentials and inspect active session tokens.';
-      case 'billing': return 'Customer account plan, live quota entitlements, verified payer attribution, and transaction ledger.';
+      case 'billing': return 'Your current plan, what it includes, and past payments.';
       default: return 'Configure theme display, notification preferences, organization currency, and security credentials.';
     }
   };
@@ -655,13 +656,13 @@ export default function Settings() {
 
           {/* 1. Display */}
           <div className="animate-fade-up stagger-1">
-            <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.08em] text-muted uppercase block px-1 mb-2">
-              DISPLAY
+            <span className="text-2xs sm:text-2xs font-medium text-muted block px-1 mb-2">
+              Display
             </span>
             <div className="bg-surface rounded-xl border border-line divide-y divide-line overflow-visible">
               <SettingsRow
                 icon={Moon}
-                title="Dark Mode"
+                title="Dark mode"
                 description="Use dark theme across the app"
               >
                 <Toggle
@@ -679,13 +680,13 @@ export default function Settings() {
 
           {/* 2. Preferences */}
           <div className="animate-fade-up stagger-2">
-            <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.08em] text-muted uppercase block px-1 mb-2">
-              PREFERENCES
+            <span className="text-2xs sm:text-2xs font-medium text-muted block px-1 mb-2">
+              Preferences
             </span>
             <div className="bg-surface rounded-xl border border-line divide-y divide-line overflow-visible">
               <SettingsRow
                 icon={Smartphone}
-                title="Haptic & Audio Feedback"
+                title="Sound and haptic feedback"
                 description="Feedback sound on interaction toggles and room alerts"
               >
                 <Toggle
@@ -704,7 +705,7 @@ export default function Settings() {
               >
                 <SettingsRow
                   icon={Bell}
-                  title="Notification Preferences"
+                  title="Notifications"
                   description="Push alerts, 15m meeting reminders & email digests"
                 >
                   <ChevronRight size={15} className="text-muted shrink-0" />
@@ -717,7 +718,7 @@ export default function Settings() {
               >
                 <SettingsRow
                   icon={Video}
-                  title="Audio & Video Routing"
+                  title="Audio and video devices"
                   description="Default microphone, camera capture & WebRTC E2EE"
                 >
                   <ChevronRight size={15} className="text-muted shrink-0" />
@@ -728,8 +729,8 @@ export default function Settings() {
 
           {/* 3. Subscription & Plans */}
           <div>
-            <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.08em] text-muted uppercase block px-1 mb-2">
-              SUBSCRIPTION & PLANS
+            <span className="text-2xs sm:text-2xs font-medium text-muted block px-1 mb-2">
+              Subscription & plans
             </span>
             <div className="bg-surface rounded-xl border border-line p-4 sm:p-5 overflow-visible flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-start sm:items-center gap-3.5 min-w-0">
@@ -738,12 +739,12 @@ export default function Settings() {
                 </div>
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[14.5px] font-medium text-text leading-tight">{subData?.planName || 'Free Tier'}</span>
-                    <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-accent-soft text-accent border border-accent/20">
+                    <span className="text-[14.5px] font-medium text-text leading-tight">{subData?.planName || 'Free plan'}</span>
+                    <span className="px-2 py-0.5 rounded text-2xs tabular-nums font-semibold bg-accent-soft text-accent border border-accent/20">
                       {subData?.status ? subData.status.toUpperCase() : 'FREE'}
                     </span>
                     {subData?.customerType && (
-                      <span className="px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-surface-2 text-muted border border-line">
+                      <span className="px-2 py-0.5 rounded text-2xs tabular-nums font-medium bg-surface-2 text-muted border border-line">
                         {subData.customerType === 'organization' ? 'Organization' : 'Freelancer'}
                       </span>
                     )}
@@ -763,14 +764,14 @@ export default function Settings() {
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface hover:bg-surface-2 text-muted hover:text-text text-xs font-medium border border-line transition-colors cursor-pointer shadow-2xs"
                 >
                   <CreditCard size={13} />
-                  <span>Subscription Dashboard</span>
+                  <span>Subscription</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate('/pricing')}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-accent hover:bg-accent/90 text-white text-xs font-semibold transition-colors cursor-pointer shadow-sm"
+                  className="btn btn-primary btn-sm"
                 >
-                  <span>Plans & Pricing →</span>
+                  <span>Plans and pricing →</span>
                 </button>
               </div>
             </div>
@@ -779,8 +780,8 @@ export default function Settings() {
           {/* 4. Freelancer Workspace Portal (for Freelancers) */}
           {(role === 'freelancer' || isFreelancerRole) && (
             <div>
-              <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.08em] text-muted uppercase block px-1 mb-2">
-                FREELANCER WORKSPACE
+              <span className="text-2xs sm:text-2xs font-medium text-muted block px-1 mb-2">
+                Freelancer workspace
               </span>
               <div 
                 onClick={() => navigateToView('freelancer')}
@@ -803,10 +804,10 @@ export default function Settings() {
               {/* Organization Currency */}
               <div>
                 <div className="flex items-center justify-between px-1 mb-2">
-                  <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.08em] text-muted uppercase">
-                    ORGANIZATION CURRENCY
+                  <span className="text-2xs sm:text-2xs font-medium text-muted">
+                    Organisation currency
                   </span>
-                  <span className="text-[10px] sm:text-[11px] font-mono font-medium tracking-[0.08em] text-accent">
+                  <span className="text-2xs sm:text-2xs tabular-nums font-medium tracking-[0.08em] text-accent">
                     Active: {SUPPORTED_CURRENCIES.find(c => c.code === defaultCurrency)?.name || defaultCurrency}
                   </span>
                 </div>
@@ -826,23 +827,23 @@ export default function Settings() {
                           disabled={updatingCurrency}
                           onClick={() => handleUpdateCurrency(curr.code)}
                           className={`flex flex-col justify-between p-3 rounded-[10px] border text-left transition-all duration-150 cursor-pointer select-none h-full min-h-[72px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 ${
-                            isSelected 
-                              ? 'bg-accent border-accent text-white shadow-2xs' 
+ isSelected 
+                              ? 'bg-accent/[0.06] border-accent ring-1 ring-accent text-text' 
                               : 'bg-surface border-line text-muted hover:text-text hover:bg-surface-2'
                           }`}
                         >
                           <div className="flex items-center justify-between w-full mb-1">
                             <div className="flex items-center gap-1.5 min-w-0">
-                              <span className={`text-xs font-mono font-bold ${isSelected ? 'text-white' : 'text-text'}`}>
+                              <span className={`text-xs tabular-nums font-semibold text-text`}>
                                 {curr.symbol}
                               </span>
-                              <span className={`font-mono font-bold text-xs tracking-wide truncate ${isSelected ? 'text-white' : 'text-text'}`}>
+                              <span className={`tabular-nums font-semibold text-xs tracking-wide truncate text-text`}>
                                 {curr.code}
                               </span>
                             </div>
                             <div className="shrink-0 ml-1.5">
                               {isSelected ? (
-                                <div className="w-4 h-4 rounded-full bg-white text-accent flex items-center justify-center">
+                                <div className="w-4 h-4 rounded-full bg-accent text-accent-fg flex items-center justify-center">
                                   <Check size={10} strokeWidth={3} />
                                 </div>
                               ) : (
@@ -850,7 +851,7 @@ export default function Settings() {
                               )}
                             </div>
                           </div>
-                          <span className={`text-[11px] truncate w-full leading-tight ${isSelected ? 'text-white/85' : 'text-muted'}`}>
+                          <span className={`text-2xs truncate w-full leading-tight text-muted`}>
                             {curr.name.replace(/\s*\([^)]*\)/, '')}
                           </span>
                         </button>
@@ -862,8 +863,8 @@ export default function Settings() {
 
               {/* Organization Settings */}
               <div>
-                <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.08em] text-muted uppercase block px-1 mb-2">
-                  ORGANIZATION SETTINGS
+                <span className="text-2xs sm:text-2xs font-medium text-muted block px-1 mb-2">
+                  Organization settings
                 </span>
                 <div className="bg-surface rounded-xl border border-line divide-y divide-line overflow-visible">
                   <div 
@@ -885,8 +886,8 @@ export default function Settings() {
 
           {/* 6. Security & Privacy */}
           <div>
-            <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.08em] text-muted uppercase block px-1 mb-2">
-              SECURITY & PRIVACY
+            <span className="text-2xs sm:text-2xs font-medium text-muted block px-1 mb-2">
+              Security & privacy
             </span>
             <div className="bg-surface rounded-xl border border-line divide-y divide-line overflow-visible">
               <div 
@@ -919,21 +920,21 @@ export default function Settings() {
 
           {/* 7. About */}
           <div>
-            <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.08em] text-muted uppercase block px-1 mb-2">
-              ABOUT
+            <span className="text-2xs sm:text-2xs font-medium text-muted block px-1 mb-2">
+              About
             </span>
             <div className="bg-surface rounded-xl border border-line divide-y divide-line overflow-visible">
               <div className="flex justify-between items-center py-3.5 px-[18px]">
                 <span className="text-xs text-muted">App Version</span>
-                <span className="text-xs font-mono font-medium text-text">1.0.0 (Production)</span>
+                <span className="text-xs tabular-nums font-medium text-text">1.0.0 (Production)</span>
               </div>
               <div className="flex justify-between items-center py-3.5 px-[18px]">
                 <span className="text-xs text-muted">Supabase Environment</span>
-                <span className="text-xs font-mono font-medium text-emerald-500">Connected</span>
+                <span className="text-xs tabular-nums font-medium text-success">Connected</span>
               </div>
               <div className="flex justify-between items-center py-3.5 px-[18px] min-w-0">
                 <span className="text-xs text-muted shrink-0 mr-3">Signed In As</span>
-                <span className="text-xs font-mono font-medium text-text truncate max-w-[260px] sm:max-w-none" title={user?.email}>
+                <span className="text-xs tabular-nums font-medium text-text truncate max-w-[260px] sm:max-w-none" title={user?.email}>
                   {user?.email}
                 </span>
               </div>
@@ -948,8 +949,8 @@ export default function Settings() {
         <div className="space-y-6">
           {/* Status Visibility */}
           <div>
-            <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.08em] text-muted uppercase block px-1 mb-2">
-              STATUS VISIBILITY
+            <span className="text-2xs sm:text-2xs font-medium text-muted block px-1 mb-2">
+              Status visibility
             </span>
             <div className="bg-surface rounded-xl border border-line divide-y divide-line overflow-hidden">
               <div className="py-4 px-[18px]">
@@ -965,8 +966,8 @@ export default function Settings() {
                         handleSavePrivacySetting('show_online', opt);
                       }}
                       className={`py-1.5 px-3 rounded text-xs font-medium capitalize border transition-colors cursor-pointer text-center ${
-                        showOnline === opt 
-                          ? 'bg-accent border-accent text-white shadow-2xs' 
+ showOnline === opt 
+                          ? 'bg-accent/[0.06] border-accent ring-1 ring-accent text-text' 
                           : 'bg-surface-2 border-line text-muted hover:text-text'
                       }`}
                     >
@@ -989,8 +990,8 @@ export default function Settings() {
                         handleSavePrivacySetting('show_last_seen', opt);
                       }}
                       className={`py-1.5 px-3 rounded text-xs font-medium capitalize border transition-colors cursor-pointer text-center ${
-                        showLastSeen === opt 
-                          ? 'bg-accent border-accent text-white shadow-2xs' 
+ showLastSeen === opt 
+                          ? 'bg-accent/[0.06] border-accent ring-1 ring-accent text-text' 
                           : 'bg-surface-2 border-line text-muted hover:text-text'
                       }`}
                     >
@@ -1004,8 +1005,8 @@ export default function Settings() {
 
           {/* Messaging */}
           <div>
-            <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.08em] text-muted uppercase block px-1 mb-2">
-              MESSAGING
+            <span className="text-2xs sm:text-2xs font-medium text-muted block px-1 mb-2">
+              Messaging
             </span>
             <div className="bg-surface rounded-xl border border-line overflow-hidden">
               <SettingsRow
@@ -1026,8 +1027,8 @@ export default function Settings() {
 
           {/* Blocked Users */}
           <div>
-            <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.08em] text-muted uppercase block px-1 mb-2">
-              BLOCKED USERS
+            <span className="text-2xs sm:text-2xs font-medium text-muted block px-1 mb-2">
+              Blocked users
             </span>
             <div className="bg-surface rounded-xl border border-line overflow-hidden divide-y divide-line">
               {blockedUsers.length === 0 ? (
@@ -1039,11 +1040,11 @@ export default function Settings() {
                   <div key={item.blocked_id} className="py-3.5 px-[18px] flex items-center justify-between text-xs">
                     <div>
                       <div className="font-medium text-text text-xs">{item.blocked_user?.full_name || 'User'}</div>
-                      <div className="text-[11px] text-muted">{item.blocked_user?.email || ''}</div>
+                      <div className="text-2xs text-muted">{item.blocked_user?.email || ''}</div>
                     </div>
                     <button
                       onClick={() => handleUnblock(item.blocked_id)}
-                      className="px-2.5 py-1 rounded bg-surface-2 hover:bg-danger/10 text-muted hover:text-danger border border-line text-[11px] font-medium transition-colors cursor-pointer"
+                      className="px-2.5 py-1 rounded bg-surface-2 hover:bg-danger/10 text-muted hover:text-danger border border-line text-2xs font-medium transition-colors cursor-pointer"
                     >
                       Unblock
                     </button>
@@ -1055,8 +1056,8 @@ export default function Settings() {
 
           {/* Muted Conversations */}
           <div>
-            <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.08em] text-muted uppercase block px-1 mb-2">
-              MUTED CONVERSATIONS
+            <span className="text-2xs sm:text-2xs font-medium text-muted block px-1 mb-2">
+              Muted conversations
             </span>
             <div className="bg-surface rounded-xl border border-line overflow-hidden divide-y divide-line">
               {mutedChannels.length === 0 ? (
@@ -1068,11 +1069,11 @@ export default function Settings() {
                   <div key={item.channel_id} className="py-3.5 px-[18px] flex items-center justify-between text-xs">
                     <div>
                       <div className="font-medium text-text text-xs">{item.channel?.name || 'Muted Channel'}</div>
-                      <div className="text-[11px] text-muted capitalize">{item.channel?.type || ''}</div>
+                      <div className="text-2xs text-muted capitalize">{item.channel?.type || ''}</div>
                     </div>
                     <button
                       onClick={() => handleUnmute(item.channel_id)}
-                      className="px-2.5 py-1 rounded bg-surface-2 hover:bg-danger/10 text-muted hover:text-danger border border-line text-[11px] font-medium transition-colors cursor-pointer"
+                      className="px-2.5 py-1 rounded bg-surface-2 hover:bg-danger/10 text-muted hover:text-danger border border-line text-2xs font-medium transition-colors cursor-pointer"
                     >
                       Unmute
                     </button>
@@ -1089,8 +1090,8 @@ export default function Settings() {
         <div className="space-y-6">
           {/* Push Notifications Section */}
           <div>
-            <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.08em] text-muted uppercase block px-1 mb-2">
-              PUSH NOTIFICATIONS
+            <span className="text-2xs sm:text-2xs font-medium text-muted block px-1 mb-2">
+              Push notifications
             </span>
             <div className="bg-surface rounded-xl border border-line divide-y divide-line overflow-hidden">
               <SettingsRow
@@ -1142,8 +1143,8 @@ export default function Settings() {
 
           {/* Email Preferences Section */}
           <div>
-            <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.08em] text-muted uppercase block px-1 mb-2">
-              EMAIL PREFERENCES
+            <span className="text-2xs sm:text-2xs font-medium text-muted block px-1 mb-2">
+              Email preferences
             </span>
             <div className="bg-surface rounded-xl border border-line divide-y divide-line overflow-hidden">
               <SettingsRow
@@ -1162,8 +1163,8 @@ export default function Settings() {
 
           {/* Resend Diagnostic Test Workflow */}
           <div>
-            <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.08em] text-muted uppercase block px-1 mb-2">
-              RESEND EMAIL VERIFICATION
+            <span className="text-2xs sm:text-2xs font-medium text-muted block px-1 mb-2">
+              Resend email verification
             </span>
             <div className="bg-surface rounded-xl border border-line p-4 sm:p-5 space-y-3.5">
               <div className="flex items-center gap-3.5">
@@ -1182,13 +1183,13 @@ export default function Settings() {
                   value={testEmailAddress}
                   onChange={(e) => setTestEmailAddress(e.target.value)}
                   placeholder="recipient@example.com"
-                  className="flex-1 px-3 py-1.5 rounded bg-app border border-line text-xs text-text placeholder-muted focus:outline-none focus:border-accent/50 font-mono transition-colors"
+                  className="flex-1 px-3 py-1.5 rounded bg-app border border-line text-xs text-text placeholder-muted focus:outline-none focus:border-accent/50 tabular-nums transition-colors"
                 />
                 <button
                   type="button"
                   onClick={handleSendTestEmail}
                   disabled={testEmailSending}
-                  className="px-3.5 py-1.5 rounded bg-accent hover:bg-accent/90 disabled:opacity-50 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+                  className="btn btn-primary btn-sm"
                 >
                   <RefreshCw size={12} className={testEmailSending ? 'animate-spin' : ''} />
                   <span>{testEmailSending ? 'Dispatching...' : 'Send Test Email'}</span>
@@ -1198,18 +1199,18 @@ export default function Settings() {
               {testEmailResult && (
                 <div
                   className={`p-3 rounded-lg text-xs font-mono border max-w-lg ${
-                    testEmailResult.success
-                      ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-500 dark:text-emerald-400'
+ testEmailResult.success
+                      ? 'bg-success/10 border-success/20 text-success'
                       : 'bg-danger/10 border-danger/20 text-danger'
                   }`}
                 >
-                  <div className="font-bold flex items-center gap-1.5 mb-0.5">
+                  <div className="font-semibold flex items-center gap-1.5 mb-0.5">
                     {testEmailResult.success ? <CheckCircle2 size={13} /> : <AlertCircle size={13} />}
                     <span>{testEmailResult.success ? 'Resend Delivery Verified' : 'Delivery Error'}</span>
                   </div>
                   <div>{testEmailResult.message}</div>
                   {testEmailResult.deliveryId && (
-                    <div className="text-[10px] text-muted mt-1">
+                    <div className="text-2xs text-muted mt-1">
                       Delivery ID: {testEmailResult.deliveryId}
                     </div>
                   )}
@@ -1223,7 +1224,7 @@ export default function Settings() {
             <button
               type="button"
               onClick={handleSaveNotificationPreferences}
-              className="px-4 py-2 rounded bg-accent hover:bg-accent/90 text-white font-semibold text-xs transition-colors shadow-sm cursor-pointer"
+              className="btn btn-primary"
             >
               Save Preferences
             </button>
@@ -1235,14 +1236,14 @@ export default function Settings() {
       {currentView === 'freelancer' && (
         <div className="space-y-6">
           <div>
-            <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.08em] text-muted uppercase block px-1 mb-2">
-              ENGAGEMENT MODEL
+            <span className="text-2xs sm:text-2xs font-medium text-muted block px-1 mb-2">
+              Engagement model
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div 
                 onClick={() => setFreelancerWorkType('independent')}
                 className={`p-4 rounded-xl border cursor-pointer transition-colors ${
-                  freelancerWorkType === 'independent'
+ freelancerWorkType === 'independent'
                     ? 'bg-accent-soft border-accent text-text'
                     : 'bg-surface border-line hover:bg-surface-2 text-muted'
                 }`}
@@ -1257,7 +1258,7 @@ export default function Settings() {
               <div 
                 onClick={() => setFreelancerWorkType('organization')}
                 className={`p-4 rounded-xl border cursor-pointer transition-colors ${
-                  freelancerWorkType === 'organization'
+ freelancerWorkType === 'organization'
                     ? 'bg-accent-soft border-accent text-text'
                     : 'bg-surface border-line hover:bg-surface-2 text-muted'
                 }`}
@@ -1272,21 +1273,21 @@ export default function Settings() {
           </div>
 
           <div>
-            <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.08em] text-muted uppercase block px-1 mb-2">
-              DELIVERABLE TELEMETRY
+            <span className="text-2xs sm:text-2xs font-medium text-muted block px-1 mb-2">
+              Task activity
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div className="p-4 bg-surface border border-line rounded-xl">
-                <div className="text-[10px] font-mono uppercase text-muted font-bold tracking-wider">Active Projects</div>
-                <div className="text-xl sm:text-2xl font-bold text-text mt-1">{freelancerStats.activeProjects}</div>
+                <div className="text-2xs text-muted font-medium">Active Projects</div>
+                <div className="text-xl sm:text-2xl font-semibold text-text mt-1">{freelancerStats.activeProjects}</div>
               </div>
               <div className="p-4 bg-surface border border-line rounded-xl">
-                <div className="text-[10px] font-mono uppercase text-muted font-bold tracking-wider">Open Tasks</div>
-                <div className="text-xl sm:text-2xl font-bold text-text mt-1">{freelancerStats.openTasks}</div>
+                <div className="text-2xs text-muted font-medium">Open Tasks</div>
+                <div className="text-xl sm:text-2xl font-semibold text-text mt-1">{freelancerStats.openTasks}</div>
               </div>
               <div className="p-4 bg-surface border border-line rounded-xl">
-                <div className="text-[10px] font-mono uppercase text-muted font-bold tracking-wider">Invoices</div>
-                <div className="text-xl sm:text-2xl font-bold text-text mt-1">{freelancerStats.invoicesCount}</div>
+                <div className="text-2xs text-muted font-medium">Invoices</div>
+                <div className="text-xl sm:text-2xl font-semibold text-text mt-1">{freelancerStats.invoicesCount}</div>
               </div>
             </div>
           </div>
@@ -1298,7 +1299,7 @@ export default function Settings() {
                 toast.success('Freelancer preferences saved');
                 navigateToView('main');
               }}
-              className="px-4 py-2 rounded bg-accent hover:bg-accent/90 text-white font-semibold text-xs transition-colors shadow-sm cursor-pointer"
+              className="btn btn-primary"
             >
               Save Scope Settings
             </button>
@@ -1310,15 +1311,15 @@ export default function Settings() {
       {currentView === 'media' && (
         <div className="space-y-6">
           <div>
-            <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.08em] text-muted uppercase block px-1 mb-2">
-              HARDWARE & CAPTURE DEVICES
+            <span className="text-2xs sm:text-2xs font-medium text-muted block px-1 mb-2">
+              Hardware & capture devices
             </span>
             <div className="bg-surface rounded-xl border border-line p-4 sm:p-5 space-y-4 max-w-lg">
               <div>
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1.5">
+                <label htmlFor="settings-microphone-input-device" className="text-2xs font-medium text-muted block mb-1.5">
                   Microphone Input Device
                 </label>
-                <select 
+                <select id="settings-microphone-input-device" 
                   value={audioInput} 
                   onChange={(e) => setAudioInput(e.target.value)}
                   className="w-full bg-app border border-line rounded px-3 py-1.5 text-xs text-text focus:outline-none focus:border-accent/50 transition-colors"
@@ -1330,10 +1331,10 @@ export default function Settings() {
               </div>
 
               <div>
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1.5">
+                <label htmlFor="settings-camera-capture-device" className="text-2xs font-medium text-muted block mb-1.5">
                   Camera Capture Device
                 </label>
-                <select 
+                <select id="settings-camera-capture-device" 
                   value={videoInput} 
                   onChange={(e) => setVideoInput(e.target.value)}
                   className="w-full bg-app border border-line rounded px-3 py-1.5 text-xs text-text focus:outline-none focus:border-accent/50 transition-colors"
@@ -1366,34 +1367,34 @@ export default function Settings() {
       {currentView === 'security' && (
         <div className="space-y-6">
           <div>
-            <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.08em] text-muted uppercase block px-1 mb-2">
-              MASTER CREDENTIALS
+            <span className="text-2xs sm:text-2xs font-medium text-muted block px-1 mb-2">
+              Master credentials
             </span>
             <div className="bg-surface rounded-xl border border-line p-5 sm:p-6 max-w-lg">
               <form onSubmit={handleChangePassword} className="space-y-4">
                 <div>
-                  <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1.5">
+                  <label htmlFor="settings-new-password" className="text-2xs font-medium text-muted block mb-1.5">
                     New Password
                   </label>
-                  <input 
+                  <input id="settings-new-password" 
                     type="password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className="w-full bg-app border border-line focus:border-accent/50 rounded px-3 py-1.5 text-xs text-text placeholder-zinc-500 focus:outline-none transition-colors"
+                    className="w-full bg-app border border-line focus:border-accent/50 rounded px-3 py-1.5 text-xs text-text placeholder-muted focus:outline-none transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1.5">
+                  <label htmlFor="settings-confirm-new-password" className="text-2xs font-medium text-muted block mb-1.5">
                     Confirm New Password
                   </label>
-                  <input 
+                  <input id="settings-confirm-new-password" 
                     type="password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className="w-full bg-app border border-line focus:border-accent/50 rounded px-3 py-1.5 text-xs text-text placeholder-zinc-500 focus:outline-none transition-colors"
+                    className="w-full bg-app border border-line focus:border-accent/50 rounded px-3 py-1.5 text-xs text-text placeholder-muted focus:outline-none transition-colors"
                   />
                 </div>
 
@@ -1401,7 +1402,7 @@ export default function Settings() {
                   <button 
                     type="submit"
                     disabled={passwordUpdating}
-                    className="px-4 py-2 rounded bg-accent hover:bg-accent/90 disabled:opacity-50 text-white font-semibold text-xs transition-colors shadow-sm cursor-pointer"
+                    className="btn btn-primary"
                   >
                     {passwordUpdating ? 'Updating Password...' : 'Save New Password'}
                   </button>
@@ -1417,8 +1418,8 @@ export default function Settings() {
         <div className="space-y-6">
           {/* Top Actions & Sync Bar */}
           <div className="flex items-center justify-between">
-            <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.08em] text-muted uppercase block px-1">
-              CUSTOMER SUBSCRIPTION DETAILS
+            <span className="text-2xs sm:text-2xs font-medium text-muted block px-1">
+              Customer subscription details
             </span>
             <button
               onClick={() => fetchBillingData()}
@@ -1426,22 +1427,22 @@ export default function Settings() {
               className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface hover:bg-surface-2 border border-line text-xs font-medium text-muted hover:text-text transition-colors cursor-pointer shadow-2xs"
             >
               <RefreshCw size={12} className={loadingBilling ? 'animate-spin' : ''} />
-              <span>Refresh Telemetry</span>
+              <span>Refresh</span>
             </button>
           </div>
 
           {/* Member Restricted Billing Alert Banner */}
           {(orgId || subData?.customerType === 'organization') && !canManageBilling && (
-            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-3 text-amber-600 dark:text-amber-300 text-xs">
-              <Lock size={16} className="text-amber-500 shrink-0 mt-0.5" />
+            <div className="p-4 rounded-xl bg-warning/10 border border-warning/25 flex items-start gap-3 text-warning text-xs">
+              <Lock size={16} className="text-warning shrink-0 mt-0.5" />
               <div className="space-y-1">
-                <div className="text-xs font-semibold text-amber-600 dark:text-amber-300">
+                <div className="text-xs font-semibold text-warning">
                   Billing & Subscription Management Restricted
                 </div>
-                <div className="text-[11px] text-amber-700/80 dark:text-amber-300/80 leading-relaxed">
+                <div className="text-2xs text-warning/80 leading-relaxed">
                   Contact your organization owner or billing administrator to manage your subscription.
                 </div>
-                <div className="text-[10px] text-amber-700/70 dark:text-amber-300/70 pt-0.5">
+                <div className="text-2xs text-warning/70 pt-0.5">
                   You are viewing read-only plan details for this organization workspace. Billing mutations, payments, and checkout actions require elevated billing privileges.
                 </div>
               </div>
@@ -1457,17 +1458,17 @@ export default function Settings() {
                 </div>
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-lg font-bold text-text">
+                    <h2 className="text-lg font-semibold text-text">
                       {subData?.customerName || wsOrgName || user?.user_metadata?.full_name || 'Customer Account'}
                     </h2>
-                    <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-accent-soft text-accent border border-accent/20">
+                    <span className="px-2 py-0.5 rounded text-2xs tabular-nums font-semibold bg-accent-soft text-accent border border-accent/20">
                       {subData?.planName || ((orgId || activeOrgId || accountType === 'organization') ? 'Business Free' : (accountType === 'freelancer' ? 'Freelancer Free' : 'Free Plan'))}
                     </span>
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase ${
-                      subData?.status === 'active' 
-                        ? 'bg-emerald-500/10 text-emerald-500 dark:text-emerald-400 border border-emerald-500/20'
+                    <span className={`px-2 py-0.5 rounded text-2xs font-mono font-semibold uppercase ${
+ subData?.status === 'active' 
+                        ? 'bg-success/10 text-success border border-success/20'
                         : subData?.status === 'free'
-                        ? 'bg-sky-500/10 text-sky-500 dark:text-sky-400 border border-sky-500/20'
+                        ? 'bg-info/10 text-info border border-info/20'
                         : 'bg-surface-2 text-muted border border-line'
                     }`}>
                       {subData?.status || 'FREE'}
@@ -1487,7 +1488,7 @@ export default function Settings() {
                   <>
                     <button
                       onClick={() => navigate('/pricing')}
-                      className="px-3.5 py-1.5 bg-accent hover:bg-accent/90 text-white text-xs font-semibold rounded transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer"
+                      className="btn btn-primary btn-sm"
                     >
                       <Sparkles size={13} />
                       <span>Change Plan / Upgrade</span>
@@ -1518,8 +1519,8 @@ export default function Settings() {
             {/* Key Subscription Telemetry Metrics */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="p-3.5 rounded-lg bg-surface border border-line">
-                <div className="text-[10px] font-mono uppercase text-muted font-bold tracking-wider">Current Recurring Rate</div>
-                <div className="text-lg font-bold text-text mt-1">
+                <div className="text-2xs text-muted font-medium">Price</div>
+                <div className="text-lg font-semibold text-text mt-1">
                   {subData?.subscription?.last_payment_amount 
                     ? `₹${Math.round(subData.subscription.last_payment_amount / 100)}`
                     : subData?.tier === 'freelancer_starter' ? '₹299'
@@ -1529,31 +1530,31 @@ export default function Settings() {
                     : '₹0'}
                   <span className="text-xs font-normal text-muted"> / mo</span>
                 </div>
-                <div className="text-[11px] text-muted mt-0.5">Authoritative Server Rate</div>
+                <div className="text-2xs text-muted mt-0.5">Billed monthly</div>
               </div>
 
               <div className="p-3.5 rounded-lg bg-surface border border-line">
-                <div className="text-[10px] font-mono uppercase text-muted font-bold tracking-wider">Account Entitlement Scope</div>
-                <div className="text-base font-bold text-text mt-1 capitalize">
-                  {subData?.customerType === 'organization' ? 'Organization-wide' : 'Individual Freelancer'}
+                <div className="text-2xs text-muted font-medium">Applies to</div>
+                <div className="text-base font-semibold text-text mt-1 capitalize">
+                  {subData?.customerType === 'organization' ? 'Whole organisation' : 'Your freelancer account'}
                 </div>
-                <div className="text-[11px] text-muted mt-0.5">Applies to all workspace assets</div>
+                <div className="text-2xs text-muted mt-0.5">All projects and members in this workspace</div>
               </div>
 
               <div className="p-3.5 rounded-lg bg-surface border border-line">
-                <div className="text-[10px] font-mono uppercase text-muted font-bold tracking-wider">Current Period Activated</div>
+                <div className="text-2xs text-muted font-medium">Current period started</div>
                 <div className="text-sm font-semibold text-text mt-1">
-                  {subData?.currentPeriodStart ? new Date(subData.currentPeriodStart).toLocaleDateString() : 'Active Baseline'}
+                  {subData?.currentPeriodStart ? fmtDate(subData.currentPeriodStart) : '—'}
                 </div>
-                <div className="text-[11px] text-muted mt-0.5">Validated provider timestamp</div>
+                <div className="text-2xs text-muted mt-0.5">From the payment provider</div>
               </div>
 
               <div className="p-3.5 rounded-lg bg-surface border border-line">
-                <div className="text-[10px] font-mono uppercase text-muted font-bold tracking-wider">Next Billing / Expiry Date</div>
+                <div className="text-2xs text-muted font-medium">Renews or ends</div>
                 <div className="text-sm font-semibold text-text mt-1">
-                  {subData?.currentPeriodEnd ? new Date(subData.currentPeriodEnd).toLocaleDateString() : 'Perpetual Free Tier'}
+                  {subData?.currentPeriodEnd ? fmtDate(subData.currentPeriodEnd) : 'No end date (free plan)'}
                 </div>
-                <div className="text-[11px] text-muted mt-0.5">
+                <div className="text-2xs text-muted mt-0.5">
                   {subData?.cancelAtPeriodEnd ? 'Cancels at end of cycle' : 'Auto-renewing cycle'}
                 </div>
               </div>
@@ -1564,18 +1565,18 @@ export default function Settings() {
               <div className="space-y-0.5">
                 <div className="font-semibold text-text flex items-center gap-1.5">
                   <Shield size={14} className="text-accent" />
-                  <span>Audited Payer Tracking</span>
+                  <span>Who pays for this plan</span>
                 </div>
-                <div className="text-muted text-[11px]">
+                <div className="text-muted text-2xs">
                   The customer receiving entitlements is <strong className="text-text">{subData?.customerName || 'This Account'}</strong>.
                   {' '}
-                  Payer attribution records the authenticated user executing payment transactions.
+                  The person who completes checkout is recorded as the payer.
                 </div>
               </div>
               <div className="text-left sm:text-right shrink-0">
-                <div className="text-[11px] font-mono text-muted">Registered Payer:</div>
-                <div className="text-xs font-mono font-medium text-text">
-                  {subData?.payerUserId ? `User: ${subData.payerUserId}` : (subData?.hasActiveSubscription ? 'Verified Purchaser' : 'System Default Allocation')}
+                <div className="text-2xs tabular-nums text-muted">Payer</div>
+                <div className="text-xs tabular-nums font-medium text-text">
+                  {subData?.payerUserId ? `User: ${subData.payerUserId}` : (subData?.hasActiveSubscription ? 'Account owner' : 'Not applicable on the free plan')}
                 </div>
               </div>
             </div>
@@ -1583,15 +1584,15 @@ export default function Settings() {
 
           {/* 2. Usage Limits & Live Entitlements Grid */}
           <div>
-            <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.08em] text-muted uppercase block px-1 mb-2">
-              LIVE ENTITLEMENTS & RESOURCE QUOTAS
+            <span className="text-2xs sm:text-2xs font-medium text-muted block px-1 mb-2">
+              Live entitlements & resource quotas
             </span>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
               {/* Active Projects Quota */}
               <div className="bg-surface rounded-xl border border-line p-4 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono font-bold text-muted uppercase tracking-wider">Active Projects</span>
-                  <span className="text-xs font-mono font-bold text-text">
+                  <span className="text-2xs font-medium text-muted">Active Projects</span>
+                  <span className="text-xs tabular-nums font-semibold text-text">
                     {usageData?.projects?.current ?? 0} / {usageData?.projects?.max === -1 ? '∞' : (usageData?.projects?.max ?? 3)}
                   </span>
                 </div>
@@ -1605,23 +1606,23 @@ export default function Settings() {
                     }}
                   />
                 </div>
-                <div className="text-[11px] text-muted flex items-center justify-between">
+                <div className="text-2xs text-muted flex items-center justify-between">
                   <span>Backend limit enforced</span>
-                  <span className="font-mono">{usageData?.projects?.max === -1 ? 'Unlimited' : `${usageData?.projects?.max || 3} Max`}</span>
+                  <span className="tabular-nums">{usageData?.projects?.max === -1 ? 'Unlimited' : `${usageData?.projects?.max || 3} Max`}</span>
                 </div>
               </div>
 
               {/* Workflows Quota */}
               <div className="bg-surface rounded-xl border border-line p-4 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono font-bold text-muted uppercase tracking-wider">Active Workflows</span>
-                  <span className="text-xs font-mono font-bold text-text">
+                  <span className="text-2xs font-medium text-muted">Active Workflows</span>
+                  <span className="text-xs tabular-nums font-semibold text-text">
                     {usageData?.workflows?.current ?? 0} / {usageData?.workflows?.max === -1 ? '∞' : (usageData?.workflows?.max ?? 2)}
                   </span>
                 </div>
                 <div className="w-full h-2 bg-surface-2 rounded-full overflow-hidden border border-line">
                   <div 
-                    className="h-full bg-emerald-500 rounded-full transition-all duration-500"
+                    className="h-full bg-success rounded-full transition-all duration-500"
                     style={{ 
                       width: usageData?.workflows?.max === -1 
                         ? '100%' 
@@ -1629,25 +1630,25 @@ export default function Settings() {
                     }}
                   />
                 </div>
-                <div className="text-[11px] text-muted flex items-center justify-between">
+                <div className="text-2xs text-muted flex items-center justify-between">
                   <span>Pipeline & task automations</span>
-                  <span className="font-mono">{usageData?.workflows?.max === -1 ? 'Unlimited' : `${usageData?.workflows?.max || 2} Max`}</span>
+                  <span className="tabular-nums">{usageData?.workflows?.max === -1 ? 'Unlimited' : `${usageData?.workflows?.max || 2} Max`}</span>
                 </div>
               </div>
 
               {/* Organization Seats Quota */}
               <div className="bg-surface rounded-xl border border-line p-4 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono font-bold text-muted uppercase tracking-wider">
+                  <span className="text-2xs font-medium text-muted">
                     {subData?.customerType === 'organization' ? 'Team Members / Seats' : 'Licensed Seats'}
                   </span>
-                  <span className="text-xs font-mono font-bold text-text">
+                  <span className="text-xs tabular-nums font-semibold text-text">
                     {usageData?.seats?.current ?? 1} / {usageData?.seats?.max === -1 ? '∞' : (usageData?.seats?.max ?? 1)}
                   </span>
                 </div>
                 <div className="w-full h-2 bg-surface-2 rounded-full overflow-hidden border border-line">
                   <div 
-                    className="h-full bg-sky-500 rounded-full transition-all duration-500"
+                    className="h-full bg-info rounded-full transition-all duration-500"
                     style={{ 
                       width: usageData?.seats?.max === -1 
                         ? '100%' 
@@ -1655,9 +1656,9 @@ export default function Settings() {
                     }}
                   />
                 </div>
-                <div className="text-[11px] text-muted flex items-center justify-between">
+                <div className="text-2xs text-muted flex items-center justify-between">
                   <span>{subData?.customerType === 'organization' ? 'Includes owner and all staff' : 'Single user license'}</span>
-                  <span className="font-mono">{usageData?.seats?.max === -1 ? 'Unlimited' : `${usageData?.seats?.max || 1} Max`}</span>
+                  <span className="tabular-nums">{usageData?.seats?.max === -1 ? 'Unlimited' : `${usageData?.seats?.max || 1} Max`}</span>
                 </div>
               </div>
             </div>
@@ -1665,20 +1666,20 @@ export default function Settings() {
             {/* Additional Entitlements Summary */}
             <div className="bg-surface rounded-xl border border-line p-3.5 mt-3.5 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-muted">
               <div className="flex items-center gap-2">
-                <CheckCircle2 size={14} className="text-emerald-500 shrink-0" />
+                <CheckCircle2 size={14} className="text-success shrink-0" />
                 <span>History: <strong className="text-text">{usageData?.historyDays === -1 ? 'Unlimited' : `${usageData?.historyDays || 7} Days`}</strong></span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 size={14} className="text-emerald-500 shrink-0" />
+                <CheckCircle2 size={14} className="text-success shrink-0" />
                 <span>WebRTC HD Video: <strong className="text-text">Included</strong></span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 size={14} className="text-emerald-500 shrink-0" />
+                <CheckCircle2 size={14} className="text-success shrink-0" />
                 <span>Invoicing & Claims: <strong className="text-text">Included</strong></span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 size={14} className="text-emerald-500 shrink-0" />
-                <span>Telemetry Analytics: <strong className="text-text">Included</strong></span>
+                <CheckCircle2 size={14} className="text-success shrink-0" />
+                <span>Analytics: <strong className="text-text">Included</strong></span>
               </div>
             </div>
           </div>
@@ -1686,10 +1687,10 @@ export default function Settings() {
           {/* 3. Payment Transactions Ledger */}
           <div>
             <div className="flex items-center justify-between px-1 mb-2">
-              <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-[0.08em] text-muted uppercase">
-                PAYMENT TRANSACTIONS & AUDIT LEDGER
+              <span className="text-2xs sm:text-2xs font-medium text-muted">
+                Payment transactions & audit ledger
               </span>
-              <span className="text-[10px] sm:text-[11px] text-muted font-mono">{paymentHistory.length} Settled Record(s)</span>
+              <span className="text-2xs sm:text-2xs text-muted tabular-nums">{paymentHistory.length} payment{paymentHistory.length === 1 ? '' : 's'}</span>
             </div>
 
             {(!orgId || canManageBilling) ? (
@@ -1703,36 +1704,36 @@ export default function Settings() {
                 <div className="bg-surface rounded-xl border border-line overflow-hidden">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-surface-2 border-b border-line text-muted uppercase font-mono text-[10px]">
+                      <thead className="bg-surface-2 border-b border-line text-muted uppercase text-2xs">
                         <tr>
-                          <th className="py-2.5 px-4 font-bold">Date</th>
-                          <th className="py-2.5 px-4 font-bold">Amount</th>
-                          <th className="py-2.5 px-4 font-bold">Provider Ref</th>
-                          <th className="py-2.5 px-4 font-bold">Order ID</th>
-                          <th className="py-2.5 px-4 font-bold">Payer</th>
-                          <th className="py-2.5 px-4 font-bold text-right">Status</th>
+                          <th className="py-2.5 px-4 font-semibold">Date</th>
+                          <th className="py-2.5 px-4 font-semibold">Amount</th>
+                          <th className="py-2.5 px-4 font-semibold">Provider Ref</th>
+                          <th className="py-2.5 px-4 font-semibold">Order ID</th>
+                          <th className="py-2.5 px-4 font-semibold">Payer</th>
+                          <th className="py-2.5 px-4 font-semibold text-right">Status</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-line font-sans">
                         {paymentHistory.map((p) => (
                           <tr key={p.id} className="hover:bg-surface-2/30 transition-colors">
                             <td className="py-3 px-4 text-text font-medium whitespace-nowrap">
-                              {p.created_at ? new Date(p.created_at).toLocaleDateString() : 'N/A'}
+                              {p.created_at ? fmtDate(p.created_at) : 'N/A'}
                             </td>
-                            <td className="py-3 px-4 font-mono font-bold text-text">
+                            <td className="py-3 px-4 tabular-nums font-semibold text-text">
                               ₹{(p.amount || 0).toLocaleString('en-IN')}
                             </td>
-                            <td className="py-3 px-4 font-mono text-muted">
+                            <td className="py-3 px-4 tabular-nums text-muted">
                               {p.provider_payment_id || 'N/A'}
                             </td>
-                            <td className="py-3 px-4 font-mono text-muted">
+                            <td className="py-3 px-4 tabular-nums text-muted">
                               {p.provider_order_id || 'N/A'}
                             </td>
-                            <td className="py-3 px-4 font-mono text-muted text-[11px]">
+                            <td className="py-3 px-4 tabular-nums text-muted text-2xs">
                               {p.payer_user_id ? `User:${p.payer_user_id.slice(0, 8)}...` : 'Authorized Payer'}
                             </td>
                             <td className="py-3 px-4 text-right">
-                              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase bg-emerald-500/10 text-emerald-500 dark:text-emerald-400 border border-emerald-500/20">
+                              <span className="px-2 py-0.5 rounded text-2xs font-semibold uppercase bg-success/10 text-success border border-success/20">
                                 {p.status || 'Verified'}
                               </span>
                             </td>
@@ -1745,7 +1746,7 @@ export default function Settings() {
               )
             ) : (
               <div className="bg-surface rounded-xl border border-line p-6 text-center space-y-2">
-                <Lock size={20} className="text-amber-500 mx-auto" />
+                <Lock size={20} className="text-warning mx-auto" />
                 <div className="text-xs text-muted">
                   Transaction receipts and invoice clearing history are restricted to organization owners and billing administrators.
                 </div>
@@ -1757,11 +1758,11 @@ export default function Settings() {
 
       {/* ── COMPANY PROFILE MODAL ── */}
       {isCompanyModalVisible && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-surface border border-line rounded-xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-scrim/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="w-full max-w-lg bg-elevated border border-line rounded-xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-line">
-              <h2 className="text-sm font-bold text-text uppercase tracking-wider font-mono flex items-center gap-2">
-                <Building2 size={15} className="text-accent" />
+              <h2 className="text-sm font-semibold text-text uppercase tracking-wider flex items-center gap-2">
+                <Building2 size={15} className="text-muted" />
                 <span>Edit Company Profile</span>
               </h2>
               <button 
@@ -1778,41 +1779,41 @@ export default function Settings() {
 
             <div className="space-y-3.5">
               <div>
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
+                <label htmlFor="settings-company-name" className="text-2xs font-medium text-muted block mb-1">
                   Company Name <span className="text-accent">*</span>
                 </label>
-                <input
+                <input id="settings-company-name"
                   type="text"
                   placeholder="Acme Corporation"
                   value={orgName}
                   onChange={(e) => setOrgName(e.target.value)}
-                  className="w-full bg-app border border-line focus:border-accent/50 rounded px-3 py-1.5 text-xs text-text placeholder-zinc-500 focus:outline-none transition-colors"
+                  className="w-full bg-app border border-line focus:border-accent/50 rounded px-3 py-1.5 text-xs text-text placeholder-muted focus:outline-none transition-colors"
                 />
               </div>
 
               <div>
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
+                <label htmlFor="settings-company-address" className="text-2xs font-medium text-muted block mb-1">
                   Company Address <span className="text-accent">*</span>
                 </label>
-                <textarea
+                <textarea id="settings-company-address"
                   rows={2}
                   placeholder="Mumbai, Maharashtra, India"
                   value={orgAddress}
                   onChange={(e) => setOrgAddress(e.target.value)}
-                  className="w-full bg-app border border-line focus:border-accent/50 rounded px-3 py-1.5 text-xs text-text placeholder-zinc-500 focus:outline-none transition-colors resize-none"
+                  className="w-full bg-app border border-line focus:border-accent/50 rounded px-3 py-1.5 text-xs text-text placeholder-muted focus:outline-none transition-colors resize-none"
                 />
               </div>
 
               <div>
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block mb-1">
+                <label htmlFor="settings-gstin-tax-details" className="text-2xs font-medium text-muted block mb-1">
                   GSTIN Tax Details
                 </label>
-                <input
+                <input id="settings-gstin-tax-details"
                   type="text"
                   placeholder="27CFFLOW1234A1Z9"
                   value={orgGst}
                   onChange={(e) => setOrgGst(e.target.value)}
-                  className="w-full bg-app border border-line focus:border-accent/50 rounded px-3 py-1.5 text-xs text-text placeholder-zinc-500 focus:outline-none transition-colors"
+                  className="w-full bg-app border border-line focus:border-accent/50 rounded px-3 py-1.5 text-xs text-text placeholder-muted focus:outline-none transition-colors"
                 />
               </div>
             </div>
@@ -1828,7 +1829,7 @@ export default function Settings() {
               <button
                 type="button"
                 onClick={handleSaveOrgDetails}
-                className="px-3.5 py-1.5 rounded bg-accent hover:bg-accent/90 text-white text-xs font-semibold transition-colors shadow-sm cursor-pointer"
+                className="btn btn-primary btn-sm"
               >
                 Save Details
               </button>

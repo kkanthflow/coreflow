@@ -93,27 +93,27 @@ export function ScreenShareView({ presenter, publication }: ScreenShareViewProps
 
         {/* Icon & Details */}
         <div className="relative z-10 flex flex-col items-center text-center max-w-md">
-          <div className="w-20 h-20 rounded-3xl bg-primary/20 border border-primary/30 flex items-center justify-center mb-6 shadow-lg shadow-blue-500/10">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <div className="w-20 h-20 rounded-3xl bg-primary/20 border border-primary/30 flex items-center justify-center mb-6 shadow-lg shadow-accent/10">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-accent" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <rect x="2" y="3" width="20" height="14" rx="2" />
               <line x1="8" y1="21" x2="16" y2="21" />
               <line x1="12" y1="17" x2="12" y2="21" />
             </svg>
           </div>
 
-          <h2 className="text-2xl font-bold text-main mb-2">You are presenting to everyone</h2>
+          <h2 className="text-2xl font-semibold text-main mb-2">You are presenting to everyone</h2>
           <p className="text-muted text-sm mb-6">
             Your screen is currently visible to all participants in 1080p @ 30 FPS.
           </p>
 
           {/* Details & Timer Pill */}
           <div className="flex items-center gap-3 bg-hover border border-divider rounded-full px-4 py-2 mb-8 shadow-inner">
-            <span className="flex items-center gap-1.5 text-xs text-gray-300 font-medium">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="flex items-center gap-1.5 text-xs text-faint font-medium">
+              <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
               1080p 30 FPS
             </span>
             <span className="text-main/20">•</span>
-            <span className="text-xs font-mono font-bold text-primary">
+            <span className="text-xs tabular-nums font-semibold text-primary">
               {formatTimer(elapsedSeconds)}
             </span>
           </div>
@@ -121,7 +121,7 @@ export function ScreenShareView({ presenter, publication }: ScreenShareViewProps
           {/* Stop Presenting Button */}
           <button
             onClick={handleStopSharing}
-            className="flex items-center gap-2.5 bg-red-600 hover:bg-red-700 active:scale-95 text-main font-semibold px-6 py-3 rounded-full transition-all shadow-lg shadow-red-600/30 text-sm"
+            className="flex items-center gap-2.5 bg-danger hover:bg-danger/90 active:scale-95 text-surface font-semibold px-6 py-3 rounded-full transition-all shadow-lg shadow-danger/30 text-sm"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <rect x="3" y="3" width="18" height="18" rx="2" />
@@ -151,7 +151,7 @@ export function ScreenShareView({ presenter, publication }: ScreenShareViewProps
 
       {/* Presenter Name Badge */}
       <div className="absolute top-4 left-4 bg-black/70 backdrop-blur-md text-main text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-2 border border-divider shadow-lg z-10">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-accent" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
           <rect x="2" y="3" width="20" height="14" rx="2" />
           <line x1="8" y1="21" x2="16" y2="21" />
           <line x1="12" y1="17" x2="12" y2="21" />

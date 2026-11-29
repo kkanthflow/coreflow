@@ -377,7 +377,7 @@ export const StudioInteractiveCanvas = forwardRef<HTMLDivElement, StudioInteract
     };
 
     const isDark = properties.printTheme === 'dark';
-    const bgClass = isDark ? 'bg-[#090A0F] text-zinc-100' : 'bg-white text-zinc-900';
+    const bgClass = `invoice-paper ${isDark ? 'invoice-paper-dark' : ''} bg-surface text-main`;
 
     return (
       <div
@@ -453,10 +453,10 @@ export const StudioInteractiveCanvas = forwardRef<HTMLDivElement, StudioInteract
                 onMouseEnter={() => setHoveredElementId(element.id)}
                 onMouseLeave={() => setHoveredElementId(null)}
                 className={`absolute transition-shadow duration-75 group ${
-                  previewMode ? 'pointer-events-none' : 'cursor-move'
+ previewMode ? 'pointer-events-none' : 'cursor-move'
                 } ${
                   isHovered && !isSelected && !previewMode
-                    ? 'ring-1 ring-[#FF6B4A]/50 ring-dashed'
+                    ? 'ring-1 ring-accent/50 ring-dashed'
                     : ''
                 }`}
                 style={{
@@ -489,15 +489,15 @@ export const StudioInteractiveCanvas = forwardRef<HTMLDivElement, StudioInteract
                 {/* ── VISIBLE EDITABLE INDICATOR BADGE ── */}
                 {!previewMode && (isHovered || isSelected) && (
                   <div
-                    className={`absolute -top-7 left-0 px-2 py-0.5 rounded text-[10px] font-mono font-bold flex items-center gap-1 shadow-md pointer-events-none z-[10001] transition-all whitespace-nowrap select-none ${
-                      isSelected
-                        ? 'bg-[#FF6B4A] text-white ring-1 ring-white/30'
-                        : 'bg-zinc-900/90 text-zinc-100 border border-zinc-700/80 backdrop-blur-xs'
+                    className={`absolute -top-7 left-0 px-2 py-0.5 rounded text-2xs font-mono font-semibold flex items-center gap-1 shadow-md pointer-events-none z-[10001] transition-all whitespace-nowrap select-none ${
+ isSelected
+                        ? 'bg-accent text-accent-fg ring-1 ring-white/30'
+                        : 'bg-ink/90 text-surface border border-line-strong/80 backdrop-blur-xs'
                     }`}
                   >
-                    <Edit3 size={10} className={isSelected ? 'text-white' : 'text-[#FF6B4A]'} />
+                    <Edit3 size={10} className={isSelected ? 'text-white' : 'text-accent'} />
                     <span>{element.name || 'Editable Element'}</span>
-                    <span className="text-[9px] opacity-80 font-normal">
+                    <span className="text-2xs opacity-80 font-normal">
                       · {isSelected ? 'Editing in Panel' : 'Click to edit'}
                     </span>
                   </div>

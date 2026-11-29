@@ -1,12 +1,24 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useAnimate, useReducedMotion } from 'motion/react';
+import FoxAvatar from './fox/FoxAvatar';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../hooks/useAuth';
 import {
   Bell, Calendar,
   CheckSquare, FileText, MessageSquare, Info
 } from 'lucide-react';
+import { fmtDate } from '../lib/dates';
+
+/** "just now", "5 min ago", "3 h ago", "yesterday", then a date. */
+function timeAgo(iso: string) {
+  const diff = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (diff < 60) return 'just now';
+  if (diff < 3600) return `${Math.floor(diff / 60)} min ago`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)} h ago`;
+  if (diff < 172800) return 'yesterday';
+  return fmtDate(iso, [], { month: 'short', day: 'numeric' });
+}
 
 interface NotificationItem {
   id: string;
@@ -28,6 +40,20 @@ export default function NotificationDropdown() {
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const reduce = useReducedMotion();
+  const [bellScope, animateBell] = useAnimate();
+  const prevUnread = useRef(0);
+  const fetchedOnce = useRef(false);
+  const loaded = useRef(false);
+  // A short ring of the bell when a new unread notification arrives (not on first load).
+  useEffect(() => {
+    if (fetchedOnce.current && !loaded.current) {
+      loaded.current = true;
+    } else if (loaded.current && unreadCount > prevUnread.current && !reduce && bellScope.current) {
+      animateBell(bellScope.current, { rotate: [0, -14, 11, -7, 4, 0] }, { duration: 0.6, ease: 'easeOut' });
+    }
+    prevUnread.current = unreadCount;
+  }, [unreadCount, notifications, reduce, animateBell, bellScope]);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const fetchNotifications = async () => {
@@ -44,6 +70,7 @@ export default function NotificationDropdown() {
       const list = data || [];
       setNotifications(list);
       setUnreadCount(list.filter((n: any) => !n.is_read).length);
+      fetchedOnce.current = true;
     } catch (e) {
       console.error('Failed to fetch notifications:', e);
     }
@@ -127,118 +154,130 @@ export default function NotificationDropdown() {
     }
   };
 
-  const getIcon = (type: string) => {
-    if (type?.includes('meeting')) return <Calendar size={14} className="text-[#FF6B4A]" />;
-    if (type?.includes('task')) return <CheckSquare size={14} className="text-blue-400" />;
-    if (type?.includes('invoice')) return <FileText size={14} className="text-emerald-400" />;
-    if (type?.includes('chat')) return <MessageSquare size={14} className="text-purple-400" />;
-    return <Info size={14} className="text-muted" />;
+  const getIcon = (type?: string) => {
+    const cls = 'text-muted';
+    if (type?.includes('meeting')) return <Calendar size={14} className={cls} />;
+    if (type?.includes('task')) return <CheckSquare size={14} className={cls} />;
+    if (type?.includes('invoice')) return <FileText size={14} className={cls} />;
+    if (type?.includes('chat')) return <MessageSquare size={14} className={cls} />;
+    return <Info size={14} className={cls} />;
   };
 
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div
+      className="relative"
+      ref={dropdownRef}
+      onKeyDown={(e) => { if (e.key === 'Escape' && isOpen) { e.stopPropagation(); setIsOpen(false); } }}
+    >
       <button
+        type="button"
         onClick={() => {
           setIsOpen(!isOpen);
           if (!isOpen) fetchNotifications();
         }}
-        className="relative w-9 h-9 flex items-center justify-center text-muted hover:text-main rounded-xl hover:bg-white/[0.06] border border-transparent hover:border-divider transition-colors focus:outline-none"
-        title="Notifications"
+        className="btn btn-ghost btn-icon relative"
+        aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+        aria-haspopup="true"
+        aria-expanded={isOpen}
       >
-        <Bell size={18} />
+        <span ref={bellScope} className="inline-flex" style={{ transformOrigin: '50% 10%' }}>
+          <Bell size={16} strokeWidth={1.75} />
+        </span>
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[#FF6B4A] text-main text-[10px] font-mono font-bold leading-none rounded-full flex items-center justify-center border-2 border-[#090A0E] shadow-sm pointer-events-none select-none">
+          <motion.span
+            key={unreadCount}
+            initial={reduce ? false : { scale: 0.4 }}
+            animate={{ scale: 1 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 18 }}
+            aria-hidden
+            className="absolute top-1 right-1 min-w-[16px] h-4 px-1 bg-accent text-accent-fg text-[10px] font-semibold tabular-nums leading-none rounded-full flex items-center justify-center ring-2 ring-surface pointer-events-none"
+          >
             {unreadCount > 9 ? '9+' : unreadCount}
-          </span>
+          </motion.span>
         )}
       </button>
 
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 8, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.96 }}
-            transition={{ duration: 0.15, ease: 'easeOut' }}
-            className="absolute right-0 mt-2 w-80 sm:w-96 bg-card-bg border border-white/[0.1] rounded-2xl shadow-2xl overflow-hidden z-50 flex flex-col"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.12, ease: 'easeOut' }}
+            className="absolute right-0 mt-2 w-[min(24rem,calc(100vw-1.5rem))] bg-elevated border border-line rounded-xl shadow-lg overflow-hidden z-50 flex flex-col"
+            role="region"
+            aria-label="Recent notifications"
           >
-            {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-divider bg-white/[0.02]">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-black text-main uppercase tracking-wider">Notifications</span>
-                {unreadCount > 0 && (
-                  <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-[#FF6B4A]/20 text-muted border border-[#FF6B4A]/30">
-                    {unreadCount} new
-                  </span>
-                )}
-              </div>
-
+            <div className="flex items-center justify-between px-4 h-11 border-b border-line">
+              <span className="text-sm font-semibold text-main">
+                Notifications
+                {unreadCount > 0 && <span className="ml-1.5 text-muted font-normal">{unreadCount} unread</span>}
+              </span>
               {unreadCount > 0 && (
-                <button
-                  onClick={markAllAsRead}
-                  className="text-[11px] font-semibold text-muted hover:text-main transition-colors"
-                >
+                <button type="button" onClick={markAllAsRead} className="text-xs font-medium text-muted hover:text-main">
                   Mark all as read
                 </button>
               )}
             </div>
 
-            {/* Notification Items List */}
-            <div className="max-h-80 overflow-y-auto divide-y divide-white/[0.04]">
+            <div className="max-h-[min(60vh,360px)] overflow-y-auto">
               {notifications.length === 0 ? (
-                <div className="p-8 text-center text-xs text-muted font-medium">
-                  <Bell size={24} className="mx-auto mb-2 opacity-40 text-muted" />
-                  No notifications yet. You're all caught up!
+                <div className="px-6 py-10 text-center">
+                  <FoxAvatar size={44} className="mx-auto mb-3" />
+                  <p className="text-sm font-medium text-main">You’re all caught up</p>
+                  <p className="text-xs text-muted mt-0.5">New activity on your projects, tasks and invoices shows up here.</p>
                 </div>
               ) : (
-                notifications.map(item => (
-                  <div
-                    key={item.id}
-                    onClick={() => handleNotificationClick(item)}
-                    className={`p-3.5 flex items-start gap-3 cursor-pointer transition-colors ${
-                      !item.is_read ? 'bg-[#FF6B4A]/[0.04] hover:bg-[#FF6B4A]/[0.08]' : 'hover:bg-white/[0.03]'
-                    }`}
-                  >
-                    <div className="p-2 rounded-xl bg-white/[0.04] border border-divider shrink-0 mt-0.5">
-                      {getIcon(item.type)}
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-1 mb-0.5">
-                        <h4 className={`text-xs font-bold truncate ${!item.is_read ? 'text-main' : 'text-muted'}`}>
-                          {item.title}
-                        </h4>
-                        <span className="text-[10px] text-muted shrink-0 font-medium">
-                          {new Date(item.created_at).toLocaleDateString([], { month: 'short', day: 'numeric' })}
-                        </span>
-                      </div>
-
-                      {(item.message || item.body) && (
-                        <p className="text-[11px] text-muted line-clamp-2 leading-relaxed font-normal">
-                          {item.message || item.body}
-                        </p>
-                      )}
-                    </div>
-
-                    {!item.is_read && (
-                      <span className="w-2 h-2 rounded-full bg-[#FF6B4A] shrink-0 mt-1.5" />
-                    )}
-                  </div>
-                ))
+                <div>
+                  {([['New', notifications.filter((n) => !n.is_read)], ['Earlier', notifications.filter((n) => n.is_read)]] as const).map(([label, group]) =>
+                    group.length === 0 ? null : (
+                      <section key={label} aria-label={label}>
+                        <h3 className="sticky top-0 z-[1] px-4 py-1.5 text-2xs font-medium text-faint bg-surface/95 border-b border-line">{label}</h3>
+                        <ul className="divide-y divide-line">
+                          {group.map((item, i) => (
+                            <motion.li
+                              key={item.id}
+                              layout={!reduce}
+                              initial={reduce ? false : { opacity: 0, y: 6 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ duration: 0.22, delay: Math.min(i, 6) * 0.035 }}
+                            >
+                              <button
+                                type="button"
+                                onClick={() => handleNotificationClick(item)}
+                                className="group w-full text-left px-4 py-3 flex items-start gap-3 hover:bg-surface-2 transition-colors"
+                              >
+                                <span className={`w-7 h-7 rounded-md flex items-center justify-center shrink-0 transition-colors ${!item.is_read ? 'bg-accent/10' : 'bg-surface-2'}`}>
+                                  {getIcon(item.type)}
+                                </span>
+                                <span className="flex-1 min-w-0">
+                                  <span className="flex items-baseline justify-between gap-2">
+                                    <span className={`text-sm truncate ${!item.is_read ? 'font-semibold text-main' : 'text-muted'}`}>{item.title}</span>
+                                    <span className="text-2xs text-muted shrink-0 tabular-nums">{timeAgo(item.created_at)}</span>
+                                  </span>
+                                  {(item.message || item.body) && (
+                                    <span className="block text-xs text-muted line-clamp-2 mt-0.5">{item.message || item.body}</span>
+                                  )}
+                                </span>
+                                {!item.is_read && <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0 mt-2" aria-label="Unread" />}
+                              </button>
+                            </motion.li>
+                          ))}
+                        </ul>
+                      </section>
+                    )
+                  )}
+                </div>
               )}
             </div>
 
-            {/* Footer */}
-            <div className="p-2.5 border-t border-divider bg-white/[0.02] flex items-center justify-between px-4">
-              <span className="text-[10px] font-semibold text-muted">Real-time sync</span>
+            <div className="border-t border-line">
               <button
-                onClick={() => {
-                  setIsOpen(false);
-                  navigate('/notifications');
-                }}
-                className="text-[11px] font-bold text-[#FF6B4A] hover:underline flex items-center gap-1 transition-colors"
+                type="button"
+                onClick={() => { setIsOpen(false); navigate('/notifications'); }}
+                className="w-full h-10 text-sm font-medium text-main hover:bg-surface-2 transition-colors"
               >
-                <span>View all notifications</span> &rarr;
+                View all notifications
               </button>
             </div>
           </motion.div>

@@ -156,7 +156,7 @@ export default function InvoiceStatusStepper({
                 <div
                   aria-hidden="true"
                   className={`absolute top-3.5 left-1/2 w-full h-[2px] -translate-y-1/2 z-0 pointer-events-none transition-colors duration-200 ${
-                    connectorCompleted ? 'bg-emerald-500' : 'bg-divider'
+ connectorCompleted ? 'bg-success' : 'bg-divider'
                   }`}
                 />
               )}
@@ -164,18 +164,18 @@ export default function InvoiceStatusStepper({
               {/* Step Node Circle (28px x 28px, 14px center aligns with top-3.5 line) */}
               <div
                 className={`relative z-10 w-7 h-7 rounded-full flex items-center justify-center bg-card-bg select-none transition-all duration-200 ${
-                  isCompleted
-                    ? 'ring-2 ring-emerald-500 text-emerald-500 shadow-none'
+ isCompleted
+                    ? 'ring-2 ring-success text-success shadow-none'
                     : isCurrent
                     ? step.variant === 'success'
-                      ? 'ring-2 ring-emerald-500 text-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.25)]'
+                      ? 'ring-2 ring-success text-success'
                       : step.variant === 'danger'
-                      ? 'ring-2 ring-red-500 text-red-500 shadow-[0_0_8px_rgba(239,68,68,0.25)]'
+                      ? 'ring-2 ring-danger text-danger'
                       : step.variant === 'warning'
-                      ? 'ring-2 ring-amber-500 text-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.25)]'
+                      ? 'ring-2 ring-warning text-warning'
                       : step.variant === 'muted'
-                      ? 'ring-2 ring-zinc-500 text-zinc-500 shadow-none'
-                      : 'ring-2 ring-accent text-accent shadow-[0_0_8px_var(--accent-soft)]'
+                      ? 'ring-2 ring-line-strong text-muted shadow-none'
+                      : 'ring-2 ring-accent text-accent'
                     : 'ring-[1.5px] ring-divider text-muted shadow-none'
                 }`}
               >
@@ -184,14 +184,14 @@ export default function InvoiceStatusStepper({
                 ) : isCurrent ? (
                   <div
                     className={`w-2.5 h-2.5 rounded-full ${
-                      step.variant === 'success'
-                        ? 'bg-emerald-500'
+ step.variant === 'success'
+                        ? 'bg-success'
                         : step.variant === 'danger'
-                        ? 'bg-red-500'
+                        ? 'bg-danger'
                         : step.variant === 'warning'
-                        ? 'bg-amber-500'
+                        ? 'bg-warning'
                         : step.variant === 'muted'
-                        ? 'bg-zinc-500'
+                        ? 'bg-line-strong'
                         : 'bg-accent'
                     }`}
                   />
@@ -202,8 +202,8 @@ export default function InvoiceStatusStepper({
 
               {/* Step Title: 11-12px, uppercase, monospace, letter-spacing 0.06em, full-contrast */}
               <span
-                className={`text-[11px] sm:text-[12px] font-mono font-bold uppercase tracking-[0.06em] mt-2.5 text-center leading-tight transition-colors break-words max-w-full px-1 ${
-                  isUpcoming ? 'text-muted' : 'text-main'
+                className={`text-2xs sm:text-xs font-mono font-semibold uppercase tracking-[0.06em] mt-2.5 text-center leading-tight transition-colors break-words max-w-full px-1 ${
+ isUpcoming ? 'text-muted' : 'text-main'
                 }`}
               >
                 {step.title}
@@ -211,16 +211,16 @@ export default function InvoiceStatusStepper({
 
               {/* Step Subtitle: 11px font-mono, WCAG AA compliant contrast */}
               <span
-                className={`text-[11px] font-mono mt-1 text-center leading-tight transition-colors break-words max-w-full px-0.5 ${
-                  step.variant === 'danger' && isCurrent
-                    ? 'text-red-600 dark:text-red-400 font-semibold'
+                className={`text-2xs font-mono mt-1 text-center leading-tight transition-colors break-words max-w-full px-0.5 ${
+ step.variant === 'danger' && isCurrent
+                    ? 'text-danger font-semibold'
                     : step.variant === 'warning' && isCurrent
-                    ? 'text-amber-600 dark:text-amber-400 font-semibold'
+                    ? 'text-warning font-semibold'
                     : step.variant === 'success' && isCurrent
-                    ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+                    ? 'text-success font-semibold'
                     : isCurrent && step.variant === 'default'
                     ? 'text-accent font-medium'
-                    : 'text-zinc-600 dark:text-zinc-400 font-normal'
+                    : 'text-muted  font-normal'
                 }`}
               >
                 {step.subtitle}

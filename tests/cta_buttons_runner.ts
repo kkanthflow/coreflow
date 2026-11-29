@@ -22,24 +22,25 @@ const payments = fs.readFileSync(paymentsPath, 'utf-8').replace(/\r\n/g, '\n');
 
 // 1. Check Freelancer CTA
 assert(
-  pricing.includes('Sign Up to Get Started →') &&
-  landing.includes('<span>Get Started</span>'),
-  'Freelancer CTA button is aligned across Pricing and Landing pages'
+  pricing.includes('to="/register"') &&
+  landing.includes('to="/register"'),
+  'Sign-up CTAs on Pricing and Landing both lead to registration'
 );
 
 // 2. Check Plan Activation CTAs
 assert(
   pricing.includes('handleSubscribe') &&
-  landing.includes('Upgrade to '),
-  'Business Starter and Growth CTAs are present'
+  pricing.includes('Upgrade to ') &&
+  landing.includes('to="/pricing"'),
+  'Plan upgrade CTAs are present on Pricing and Landing links to it'
 );
 
 // 3. Check Contact / Custom Development CTA
 assert(
-  pricing.includes('<span>Contact Our Team →</span>') &&
-  landing.includes('<span>Contact Our Team →</span>') &&
-  pricing.includes('setIsContactModalOpen(true)'),
-  'Custom Development button is "Contact Our Team →" and triggers ContactTeamModal'
+  pricing.includes('Contact our team') &&
+  pricing.includes('setIsContactModalOpen(true)') &&
+  landing.includes('to="/contact"'),
+  'Custom development CTA opens ContactTeamModal; Landing links to Contact'
 );
 
 // 5. Check Removal of "Pay with Razorpay" / "Subscribe with Razorpay"

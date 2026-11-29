@@ -1,9 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
-  Calendar, DollarSign, Activity, Layers,
-  ShieldCheck, Award, GitBranch, ArrowLeft,
-  Clock, HelpCircle
+  Layers, ShieldCheck, Award, GitBranch, ArrowLeft, Clock, HelpCircle, Check
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { causalityApi } from '../lib/causalityApi';
@@ -11,6 +9,10 @@ import WhyModal, { type WhyType } from '../components/causality/WhyModal';
 import ProjectDnaModal from '../components/causality/ProjectDnaModal';
 import ProofModeModal from '../components/causality/ProofModeModal';
 import ChangeRequestModal from '../components/causality/ChangeRequestModal';
+import { fmtDate } from '../lib/dates';
+import { StatusSignal } from '../components/ui/ObsidianPrimitives';
+import ConfirmModal from '../components/ConfirmModal';
+import { toast } from '../components/ui/Toast';
 
 export default function ClientProjectRoom() {
   const { id } = useParams<{ id: string }>();
@@ -37,6 +39,7 @@ export default function ClientProjectRoom() {
 
   const [clientAccess, setClientAccess] = useState<any>(null);
   const [isPreviewMode, setIsPreviewMode] = useState(false);
+  const [confirmSeal, setConfirmSeal] = useState(false);
 
   const fetchRoomData = async () => {
     if (!id) return;
@@ -105,7 +108,7 @@ export default function ClientProjectRoom() {
 
   const handleDecision = async (crId: string, decision: 'accepted' | 'rejected') => {
     if (isPreviewMode) {
-      alert('Action disabled: You are in Preview Mode. Only authorized client contacts can make decisions.');
+      toast.info('Decisions are turned off in the client preview.');
       return;
     }
     try {
@@ -113,28 +116,31 @@ export default function ClientProjectRoom() {
       fetchRoomData();
     } catch (err) {
       console.error('Decision error:', err);
+      toast.error('The decision couldn’t be saved. Try again.');
     }
   };
 
   const handleSeal = async () => {
     if (!id) return;
     if (isPreviewMode) {
-      alert('Action disabled: You are in Preview Mode. Only authorized client contacts can sign final acceptance.');
+      toast.info('Signing is turned off in the client preview.');
       return;
     }
+    setConfirmSeal(false);
     try {
       await causalityApi.sealProject(id, 'Client signed final project acceptance.');
       fetchRoomData();
       setActiveTab('passport');
     } catch (err) {
       console.error('Seal error:', err);
+      toast.error('Final acceptance couldn’t be signed. Try again.');
     }
   };
 
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="w-8 h-8 border-2 border-[#FF6B4A] border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -142,109 +148,130 @@ export default function ClientProjectRoom() {
   if (!project) {
     return (
       <div className="text-center py-24 font-sans select-none space-y-4">
-        <p className="text-muted text-sm font-semibold">Access Denied or Project Not Found</p>
-        <p className="text-zinc-600 text-xs max-w-md mx-auto">
-          You do not have authorization to view this client project room, or this project does not exist.
+        <h1 className="text-base font-semibold text-main">Project not available</h1>
+        <p className="text-muted text-sm max-w-md mx-auto">
+          It may have been deleted, or you don’t have access to it. Ask a project owner to add you if you need it.
         </p>
         <button
           onClick={() => navigate('/projects')}
-          className="px-4 py-2 bg-[#FF6B4A] text-main rounded text-xs font-semibold hover:bg-[#FF552B] transition-colors"
+          className="btn btn-primary"
         >
-          Return to Projects
+          Back to projects
         </button>
       </div>
     );
   }
 
   const isSealed = project.status === 'completed';
+  const heldByClient = respData?.held_by === 'CLIENT';
+  const fmtShort = (d?: string | null) => (d ? fmtDate(d, 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : null);
+  const openWhy = (t: WhyType) => { setWhyType(t); setIsWhyOpen(true); };
+
+  const figures: { label: string; value: string; sub: string; why: WhyType; whyLabel: string }[] = [
+    {
+      label: 'Progress',
+      value: `${progressData?.overallProgress || 0}%`,
+      sub: `${progressData?.completedTasks || 0} of ${progressData?.totalTasks || 0} deliverables done`,
+      why: 'progress',
+      whyLabel: 'How this is calculated',
+    },
+    {
+      label: 'Committed delivery',
+      value: fmtShort(deliveryData?.currentDeliveryDate) || 'Not set',
+      sub: `Baseline ${fmtShort(deliveryData?.baselineDate) || '—'}`,
+      why: 'delivery',
+      whyLabel: 'Why this date',
+    },
+    {
+      label: 'Project value',
+      value: `₹${Number(costData?.currentCost || 0).toLocaleString('en-IN')}`,
+      sub:
+        costData?.totalCostDelta !== undefined && costData?.totalCostDelta !== 0
+          ? `${costData.totalCostDelta > 0 ? '+' : '−'}₹${Math.abs(costData.totalCostDelta).toLocaleString('en-IN')} from approved changes`
+          : 'Matches the baseline',
+      why: 'cost',
+      whyLabel: 'Why this value',
+    },
+    {
+      label: 'Scope',
+      value: `${scopeData?.currentScopeCount ?? (progressData?.totalTasks || 0)} deliverables`,
+      sub: `Baseline ${scopeData?.baselineScopeCount ?? (progressData?.totalTasks || 0)}`,
+      why: 'scope',
+      whyLabel: 'Why this scope',
+    },
+  ];
 
   return (
-    <div className="flex-1 space-y-6 pb-16 font-sans select-none text-main max-w-6xl mx-auto">
-      {/* ── Preview Mode Warning Banner ── */}
+    <div className="flex-1 space-y-6 pb-16 text-main">
+      {/* Preview notice */}
       {isPreviewMode && (
-        <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-            <span className="text-xs font-bold text-amber-300">CLIENT VIEW PREVIEW</span>
-            <span className="text-xs text-amber-200/70">
-              You are previewing what the client sees. Decision and approval controls are disabled.
+        <div className="px-4 py-3 rounded-lg border border-line bg-surface-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-sm text-main flex items-start gap-2.5">
+            <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-warning shrink-0" aria-hidden />
+            <span>
+              <strong className="font-medium">Client view preview.</strong>{' '}
+              <span className="text-muted">This is what your client sees. Approval and decision controls are turned off.</span>
             </span>
-          </div>
-          <button
-            onClick={() => navigate(`/projects/${project.id}`)}
-            className="text-[11px] font-bold px-3 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 rounded border border-amber-500/30 transition-colors self-start sm:self-auto"
-          >
-            Return to Internal Workspace →
+          </p>
+          <button type="button" onClick={() => navigate(`/projects/${project.id}`)} className="btn btn-secondary btn-sm self-start sm:self-auto">
+            <ArrowLeft size={14} aria-hidden /> Back to the project
           </button>
         </div>
       )}
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-divider pb-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#FF6B4A]/10 text-[#FF6B4A] border border-[#FF6B4A]/20 font-bold uppercase tracking-wider">
-              {isSealed ? 'PROJECT PASSPORT' : 'CLIENT PROJECT ROOM'}
-            </span>
-            <span className="text-xs text-muted font-mono">CF-PRJ-{project.id.slice(0, 6)}</span>
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-xs text-muted flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>{isSealed ? 'Sealed project' : 'Client project room'}</span>
+            <span aria-hidden className="text-faint">·</span>
+            <span className="tabular-nums">CF-PRJ-{project.id.slice(0, 6)}</span>
             {clientAccess && (
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold uppercase tracking-wider">
-                {clientAccess.access_role || 'CLIENT'}
-              </span>
+              <>
+                <span aria-hidden className="text-faint">·</span>
+                <span className="capitalize">{(clientAccess.access_role || 'client').replace(/_/g, ' ')} access</span>
+              </>
             )}
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-main mt-1">{project.title}</h1>
-          <p className="text-xs text-muted mt-0.5">{project.description || 'Transparent client portal & verified project records'}</p>
+          </p>
+          <h1 className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight">{project.title}</h1>
+          {project.description && <p className="mt-1 text-sm text-muted max-w-2xl">{project.description}</p>}
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => { setWhyType('delivery'); setIsWhyOpen(true); }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FF6B4A] hover:bg-[#FF552B] text-main text-xs font-bold transition-colors shadow-sm"
-          >
-            <HelpCircle size={14} />
-            <span>ASK WHY?</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => openWhy('delivery')} className="btn btn-secondary btn-sm">
+            <HelpCircle size={14} aria-hidden /> Why did this change?
           </button>
-          <button
-            onClick={() => setIsDnaOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-hover hover:bg-hover text-muted hover:text-main border border-divider text-xs font-semibold"
-          >
-            <Layers size={14} className="text-emerald-400" />
-            <span>Project DNA</span>
+          <button type="button" onClick={() => setIsDnaOpen(true)} className="btn btn-secondary btn-sm">
+            <Layers size={14} aria-hidden /> Event history
           </button>
-          <button
-            onClick={() => setIsProofOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-hover hover:bg-hover text-muted hover:text-main border border-divider text-xs font-semibold"
-          >
-            <ShieldCheck size={14} className="text-emerald-400" />
-            <span>Proof Mode</span>
+          <button type="button" onClick={() => setIsProofOpen(true)} className="btn btn-secondary btn-sm">
+            <ShieldCheck size={14} aria-hidden /> Receipts
           </button>
-          <button
-            onClick={() => navigate(`/projects/${project.id}`)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-hover hover:bg-hover text-muted hover:text-main border border-divider text-xs"
-          >
-            <ArrowLeft size={13} />
-            <span>Workspace</span>
-          </button>
+          {!isPreviewMode && (
+            <button type="button" onClick={() => navigate(`/projects/${project.id}`)} className="btn btn-ghost btn-sm">
+              <ArrowLeft size={14} aria-hidden /> Project
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Navigation Tabs */}
-      <div className="flex border-b border-divider gap-2 overflow-x-auto">
+      {/* Tabs */}
+      <div role="tablist" aria-label="Project room sections" className="flex border-b border-line gap-1 overflow-x-auto min-w-0">
         {[
-          { id: 'overview', label: 'OVERVIEW' },
-          { id: 'journey', label: 'PROJECT JOURNEY' },
-          { id: 'changes', label: `CHANGE REQUESTS (${pendingCRs.length})` },
-          { id: 'proof', label: 'PROOF & RECEIPTS' },
-          ...(isSealed ? [{ id: 'passport', label: 'PERMANENT PASSPORT' }] : []),
+          { id: 'overview', label: 'Overview' },
+          { id: 'journey', label: 'Milestones' },
+          { id: 'changes', label: `Change requests${pendingCRs.length ? ` (${pendingCRs.length})` : ''}` },
+          { id: 'proof', label: 'Proof and receipts' },
+          ...(isSealed ? [{ id: 'passport', label: 'Handover record' }] : []),
         ].map((tab) => (
           <button
             key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.id}
             onClick={() => setActiveTab(tab.id as any)}
-            className={`px-4 py-2 text-xs font-bold tracking-wider rounded-t-lg transition-colors border-b-2 ${
-              activeTab === tab.id
-                ? 'border-[#FF6B4A] text-[#FF6B4A] bg-white/[0.02]'
-                : 'border-transparent text-muted hover:text-zinc-200'
+            className={`-mb-px px-3 h-10 text-sm whitespace-nowrap border-b-2 transition-colors ${
+ activeTab === tab.id ? 'border-accent text-main font-medium' : 'border-transparent text-muted hover:text-main'
             }`}
           >
             {tab.label}
@@ -255,246 +282,150 @@ export default function ClientProjectRoom() {
       {/* ── 1. OVERVIEW TAB ── */}
       {activeTab === 'overview' && (
         <div className="space-y-6">
-          {/* Responsibility Clock Banner */}
-          <div className="p-4 rounded-xl bg-gradient-to-r from-[#12141F] to-app border border-divider flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-[#FF6B4A]/10 border border-[#FF6B4A]/30 flex items-center justify-center text-[#FF6B4A]">
-                <Clock size={20} />
-              </div>
-              <div>
-                <span className="text-[10px] font-mono text-muted uppercase tracking-wider block">CURRENT RESPONSIBILITY CLOCK</span>
-                <span className="text-sm font-bold text-main mt-0.5 flex items-center gap-2">
-                  With {respData?.held_by === 'CLIENT' ? 'CLIENT (Your Review)' : 'PROJECT OWNER (Active Sprint)'}
-                  <span className="text-[10px] font-mono font-normal px-2 py-0.5 rounded bg-white/[0.05] text-muted">
-                    {respData?.durationFormatted || 'Active'}
+          {/* Responsibility clock */}
+          <div className="rounded-xl border border-line bg-surface px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <Clock size={18} className="text-muted shrink-0" aria-hidden />
+              <div className="min-w-0">
+                <p className="text-xs text-muted">Waiting on</p>
+                <p className="text-sm font-medium flex flex-wrap items-center gap-x-2">
+                  <span className="flex items-center gap-1.5">
+                    <span className={`w-2 h-2 rounded-full ${heldByClient ? 'bg-ledger' : 'bg-accent'}`} aria-hidden />
+                    {heldByClient ? 'The client' : 'The project team'}
                   </span>
-                </span>
+                  {respData?.durationFormatted && (
+                    <span className="text-muted font-normal tabular-nums">for {respData.durationFormatted}</span>
+                  )}
+                </p>
               </div>
             </div>
-            <span className="text-xs text-muted font-mono">{respData?.action_item || 'Execution ongoing'}</span>
+            <p className="text-sm text-muted sm:text-right">{respData?.action_item || 'Work in progress'}</p>
           </div>
 
-          {/* 4 Flagship WHY Metric Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {/* Progress */}
-            <div className="p-4 rounded-xl bg-card-bg border border-divider flex flex-col justify-between space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono text-muted uppercase tracking-wider">PROJECT PROGRESS</span>
-                <Activity size={16} className="text-[#FF6B4A]" />
+          {/* Key figures, each explainable */}
+          <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-line border border-line rounded-xl overflow-hidden">
+            {figures.map((f) => (
+              <div key={f.label} className="bg-surface p-4 flex flex-col">
+                <dt className="text-xs text-muted">{f.label}</dt>
+                <dd className="mt-1 text-xl font-semibold tracking-tight tabular-nums">{f.value}</dd>
+                <dd className="mt-0.5 text-xs text-muted">{f.sub}</dd>
+                <dd className="mt-3 pt-3 border-t border-line">
+                  <button type="button" onClick={() => openWhy(f.why)} className="text-xs font-medium text-accent hover:underline underline-offset-2">
+                    {f.whyLabel}
+                  </button>
+                </dd>
               </div>
-              <div>
-                <span className="text-3xl font-extrabold text-[#FF6B4A] tracking-tight font-mono">
-                  {progressData?.overallProgress || 0}%
-                </span>
-                <span className="text-[10px] text-muted block mt-1">
-                  {progressData?.completedTasks || 0} / {progressData?.totalTasks || 0} Deliverables Done
-                </span>
-              </div>
-              <button
-                onClick={() => { setWhyType('progress'); setIsWhyOpen(true); }}
-                className="w-full py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-[#FF6B4A] border border-[#FF6B4A]/20 text-xs font-bold transition-all"
-              >
-                WHY {progressData?.overallProgress || 0}%?
-              </button>
-            </div>
+            ))}
+          </dl>
 
-            {/* Delivery */}
-            <div className="p-4 rounded-xl bg-card-bg border border-divider flex flex-col justify-between space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono text-muted uppercase tracking-wider">COMMITTED DELIVERY</span>
-                <Calendar size={16} className="text-blue-400" />
-              </div>
-              <div>
-                <span className="text-xl font-extrabold text-main tracking-tight">
-                  {deliveryData?.currentDeliveryDate ? new Date(deliveryData.currentDeliveryDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : 'Open'}
-                </span>
-                <span className="text-[10px] text-muted block mt-1">
-                  Baseline: {deliveryData?.baselineDate ? new Date(deliveryData.baselineDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '—'}
-                </span>
-              </div>
-              <button
-                onClick={() => { setWhyType('delivery'); setIsWhyOpen(true); }}
-                className="w-full py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-blue-400 border border-blue-400/20 text-xs font-bold transition-all"
-              >
-                WHY THIS DATE?
-              </button>
-            </div>
-
-            {/* Cost */}
-            <div className="p-4 rounded-xl bg-card-bg border border-divider flex flex-col justify-between space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono text-muted uppercase tracking-wider">PROJECT VALUE</span>
-                <DollarSign size={16} className="text-emerald-400" />
-              </div>
-              <div>
-                <span className="text-2xl font-extrabold text-main tracking-tight font-mono">
-                  ₹{Number(costData?.currentCost || 0).toLocaleString('en-IN')}
-                </span>
-                <span className="text-[10px] text-muted block mt-1">
-                  {costData?.totalCostDelta !== undefined && costData?.totalCostDelta !== 0
-                    ? `${costData.totalCostDelta > 0 ? '+' : ''}₹${Math.abs(costData.totalCostDelta).toLocaleString('en-IN')} adjusted`
-                    : 'Matches Baseline V1'}
-                </span>
-              </div>
-              <button
-                onClick={() => { setWhyType('cost'); setIsWhyOpen(true); }}
-                className="w-full py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-emerald-400 border border-emerald-400/20 text-xs font-bold transition-all"
-              >
-                WHY THIS COST?
-              </button>
-            </div>
-
-            {/* Scope */}
-            <div className="p-4 rounded-xl bg-card-bg border border-divider flex flex-col justify-between space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono text-muted uppercase tracking-wider">SCOPE COUNT</span>
-                <Layers size={16} className="text-purple-400" />
-              </div>
-              <div>
-                <span className="text-2xl font-extrabold text-main tracking-tight">
-                  {scopeData?.currentScopeCount ?? (progressData?.totalTasks || 0)} Deliverables
-                </span>
-                <span className="text-[10px] text-muted block mt-1">
-                  Original: {scopeData?.baselineScopeCount ?? (progressData?.totalTasks || 0)} Items
-                </span>
-              </div>
-              <button
-                onClick={() => { setWhyType('scope'); setIsWhyOpen(true); }}
-                className="w-full py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-purple-400 border border-purple-400/20 text-xs font-bold transition-all"
-              >
-                WHY THIS SCOPE?
-              </button>
-            </div>
-          </div>
-
-          {/* Seal / Completion Action for Completed Project */}
+          {/* Final acceptance */}
           {!isSealed && (
-            <div className="p-4 rounded-xl bg-hover border border-divider flex items-center justify-between">
+            <div className="rounded-xl border border-line bg-surface p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <span className="text-xs font-bold text-main block">Project Ready for Final Delivery Seal?</span>
-                <span className="text-[11px] text-muted">Lock immutable project passport and seal contractual records permanently.</span>
+                <h2 className="text-sm font-semibold">Ready to sign off?</h2>
+                <p className="mt-0.5 text-sm text-muted max-w-xl">
+                  Signing final acceptance seals the project and creates a handover record with its own receipt.
+                </p>
               </div>
-              <button
-                onClick={handleSeal}
-                className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-main text-xs font-bold transition-colors flex items-center gap-2"
-              >
-                <Award size={14} />
-                <span>SIGN FINAL ACCEPTANCE & SEAL</span>
+              <button type="button" onClick={() => setConfirmSeal(true)} className="btn btn-primary shrink-0">
+                <Award size={15} aria-hidden /> Sign final acceptance
               </button>
             </div>
           )}
         </div>
       )}
 
-      {/* ── 2. PROJECT JOURNEY TAB ── */}
+      {/* ── 2. MILESTONES TAB ── */}
       {activeTab === 'journey' && (
-        <div className="p-6 bg-card-bg border border-divider rounded-xl space-y-6">
-          <h2 className="text-sm font-bold text-muted uppercase tracking-wider">Milestone Execution Trajectory</h2>
-          <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-white/[0.1]">
-            {project.project_milestones && project.project_milestones.length > 0 ? (
-              project.project_milestones.map((m: any, idx: number) => (
-                <div key={m.id} className="relative flex items-start gap-4">
-                  <div className={`absolute -left-6 top-1 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
-                    m.completed ? 'bg-emerald-500 text-black' : 'bg-hover border-2 border-zinc-500 text-muted'
-                  }`}>
-                    {m.completed ? '✓' : idx + 1}
-                  </div>
-                  <div className="flex-1 bg-hover border border-divider p-4 rounded-lg">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold text-main">{m.title}</span>
-                      <span className="text-xs font-mono text-muted">
-                        {m.due_date ? new Date(m.due_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : 'Open'}
+        <div className="rounded-xl border border-line bg-surface p-5">
+          {project.project_milestones && project.project_milestones.length > 0 ? (
+            <ol className="relative">
+              {project.project_milestones.map((m: any, idx: number, arr: any[]) => (
+                <li key={m.id} className="relative flex gap-4 pb-5 last:pb-0">
+                  {idx < arr.length - 1 && <span aria-hidden className="absolute left-[11px] top-7 bottom-0 w-px bg-line" />}
+                  <span
+                    className={`relative mt-0.5 w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-2xs font-semibold ${
+ m.completed ? 'bg-success text-surface' : 'bg-surface border border-line-strong text-muted'
+                    }`}
+                  >
+                    {m.completed ? <Check size={13} aria-hidden /> : idx + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                      <h3 className="text-sm font-medium">{m.title}</h3>
+                      <span className="text-xs text-muted tabular-nums">
+                        {m.due_date ? `Due ${fmtDate(m.due_date, 'en-GB', { day: 'numeric', month: 'short' })}` : 'No due date'}
                       </span>
                     </div>
-                    <p className="text-xs text-muted mt-1">{m.description || 'Milestone deliverables and validation criteria.'}</p>
-                    <div className="mt-3 flex items-center justify-between text-[11px] font-mono text-muted">
-                      <span>Status: {m.completed ? 'COMPLETED & VERIFIED' : 'IN PROGRESS'}</span>
-                    </div>
+                    {m.description && <p className="mt-0.5 text-sm text-muted">{m.description}</p>}
+                    <p className="mt-1 text-xs text-muted">{m.completed ? 'Completed' : 'In progress'}</p>
                   </div>
-                </div>
-              ))
-            ) : (
-              <p className="text-xs text-muted">No milestones mapped for this initiative.</p>
-            )}
-          </div>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="py-6 text-center text-sm text-muted">No milestones have been added to this project yet.</p>
+          )}
         </div>
       )}
 
       {/* ── 3. CHANGE REQUESTS TAB ── */}
       {activeTab === 'changes' && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-muted">
-              Formal Change Requests & Impact Decisions
-            </h2>
-            <button
-              onClick={() => setIsCROpen(true)}
-              className="px-3 py-1.5 rounded-lg bg-[#FF6B4A] hover:bg-[#FF5530] text-main text-xs font-bold transition-colors flex items-center gap-1.5"
-            >
-              <GitBranch size={13} />
-              <span>Propose Change Request</span>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="text-sm text-muted">Each change shows its cost, schedule and scope impact before anyone decides.</p>
+            <button type="button" onClick={() => setIsCROpen(true)} className="btn btn-primary btn-sm self-start sm:self-auto">
+              <GitBranch size={14} aria-hidden /> Propose a change
             </button>
           </div>
 
           {pendingCRs.length > 0 ? (
-            <div className="space-y-3">
+            <ul className="space-y-3">
               {pendingCRs.map((cr) => (
-                <div key={cr.id} className="p-4 bg-card-bg border border-divider rounded-xl space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#FF6B4A]/10 text-[#FF6B4A] border border-[#FF6B4A]/20">
-                        {cr.cr_code}
-                      </span>
-                      <span className="text-sm font-bold text-main">{cr.title}</span>
+                <li key={cr.id} className="rounded-xl border border-line bg-surface p-4 sm:p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs text-muted tabular-nums">{cr.cr_code}</p>
+                      <h3 className="text-sm font-semibold">{cr.title}</h3>
                     </div>
-                    <span className={`text-[10px] font-mono px-2 py-0.5 rounded uppercase font-bold ${
-                      cr.status === 'accepted' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
-                      cr.status === 'rejected' ? 'bg-red-500/10 text-red-400 border border-red-500/20' :
-                      'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                    }`}>
-                      {cr.status}
-                    </span>
+                    <StatusSignal
+                      status={cr.status === 'accepted' ? 'completed' : cr.status === 'rejected' ? 'overdue' : 'pending'}
+                      label={cr.status === 'accepted' ? 'Accepted' : cr.status === 'rejected' ? 'Declined' : 'Awaiting decision'}
+                    />
                   </div>
 
-                  <p className="text-xs text-muted">{cr.description || 'No additional rationale.'}</p>
+                  {cr.description && <p className="mt-2 text-sm text-muted">{cr.description}</p>}
 
-                  <div className="grid grid-cols-3 gap-2 bg-hover p-3 rounded-lg text-xs font-mono">
-                    <div>
-                      <span className="text-[10px] text-muted block">Cost Impact</span>
-                      <span className="text-main font-bold">{cr.cost_impact >= 0 ? '+' : ''}₹{cr.cost_impact}</span>
-                    </div>
-                    <div>
-                      <span className="text-[10px] text-muted block">Schedule Impact</span>
-                      <span className="text-main font-bold">{cr.schedule_impact_days >= 0 ? '+' : ''}{cr.schedule_impact_days} Days</span>
-                    </div>
-                    <div>
-                      <span className="text-[10px] text-muted block">Scope Impact</span>
-                      <span className="text-main font-bold">{cr.scope_impact_count >= 0 ? '+' : ''}{cr.scope_impact_count} Deliverables</span>
-                    </div>
-                  </div>
+                  <dl className="mt-4 grid grid-cols-3 gap-px bg-line border border-line rounded-lg overflow-hidden text-sm">
+                    {[
+                      ['Cost', `${cr.cost_impact >= 0 ? '+' : '−'}₹${Math.abs(Number(cr.cost_impact) || 0).toLocaleString('en-IN')}`],
+                      ['Schedule', `${cr.schedule_impact_days >= 0 ? '+' : ''}${cr.schedule_impact_days} days`],
+                      ['Scope', `${cr.scope_impact_count >= 0 ? '+' : ''}${cr.scope_impact_count} deliverables`],
+                    ].map(([k, v]) => (
+                      <div key={k} className="bg-bg/50 px-3 py-2.5 min-w-0">
+                        <dt className="text-xs text-muted">{k}</dt>
+                        <dd className="font-medium tabular-nums truncate">{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
 
                   {cr.status === 'pending' && (
-                    <div className="pt-2 flex items-center justify-end gap-2 border-t border-divider">
-                      <button
-                        onClick={() => handleDecision(cr.id, 'rejected')}
-                        className="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold border border-red-500/20 transition-colors"
-                      >
-                        Reject Change
+                    <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+                      <button type="button" onClick={() => handleDecision(cr.id, 'rejected')} className="btn btn-secondary btn-sm">
+                        Decline
                       </button>
-                      <button
-                        onClick={() => handleDecision(cr.id, 'accepted')}
-                        className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-main text-xs font-bold transition-colors"
-                      >
-                        Accept & Update Commitment Baseline
+                      <button type="button" onClick={() => handleDecision(cr.id, 'accepted')} className="btn btn-primary btn-sm">
+                        Accept and update the commitment
                       </button>
                     </div>
                   )}
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           ) : (
-            <div className="p-8 bg-card-bg border border-divider rounded-xl text-center text-xs text-muted">
-              No change requests submitted. Contractual commitment matches Baseline V1.
+            <div className="rounded-xl border border-dashed border-line-strong p-8 text-center">
+              <p className="text-sm font-medium">No change requests</p>
+              <p className="mt-1 text-sm text-muted">The project still matches the scope agreed in its first commitment.</p>
             </div>
           )}
         </div>
@@ -502,54 +433,54 @@ export default function ClientProjectRoom() {
 
       {/* ── 4. PROOF & RECEIPTS TAB ── */}
       {activeTab === 'proof' && (
-        <div className="p-6 bg-card-bg border border-divider rounded-xl space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-muted flex items-center gap-2">
-              <Award size={16} className="text-[#FF6B4A]" />
-              Immutable Project Receipts & Proof Vault
-            </h2>
-            <button
-              onClick={() => setIsProofOpen(true)}
-              className="px-3 py-1.5 bg-white/[0.04] hover:bg-white/[0.08] text-xs font-semibold rounded border border-divider"
-            >
-              Open Proof Inspector
-            </button>
+        <div className="rounded-xl border border-line bg-surface p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="text-sm font-semibold">Proof and receipts</h2>
+            <p className="mt-1 text-sm text-muted max-w-2xl leading-relaxed">
+              Client approvals, scope changes and the final handover each create a receipt with its own code (for example
+              AV-PR-00291), stored with this project alongside completed tasks, milestones and evidence files.
+            </p>
           </div>
-          <p className="text-xs text-muted leading-relaxed">
-            Every client approval, milestone acceptance, scope alteration, and final handover generates a permanent verifiable receipt code (e.g. AV-PR-00291) sealed cryptographically in the AUVRYN database.
-          </p>
+          <button type="button" onClick={() => setIsProofOpen(true)} className="btn btn-secondary btn-sm shrink-0 self-start sm:self-auto">
+            <ShieldCheck size={14} aria-hidden /> View receipts
+          </button>
         </div>
       )}
 
-      {/* ── 5. PASSPORT TAB (For Sealed Projects) ── */}
+      {/* ── 5. HANDOVER RECORD (sealed projects) ── */}
       {activeTab === 'passport' && isSealed && (
-        <div className="p-6 bg-card-bg border border-emerald-500/30 rounded-xl space-y-6">
-          <div className="flex items-center justify-between border-b border-divider pb-4">
+        <div className="rounded-xl border border-line bg-surface p-5 space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider block font-bold">OFFICIAL PROJECT PASSPORT</span>
-              <h2 className="text-xl font-bold text-main mt-1">Permanent Handover Record</h2>
+              <p className="text-xs text-muted">Handover record</p>
+              <h2 className="text-lg font-semibold tracking-tight">Final acceptance signed</h2>
+              <p className="mt-1 text-sm text-muted">The project is sealed. Its receipts and history stay available here.</p>
             </div>
-            <span className="px-3 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-mono text-xs font-bold">
-              SEALED & ARCHIVED
-            </span>
+            <StatusSignal status="completed" label="Sealed" />
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="p-4 bg-hover rounded-lg border border-divider">
-              <span className="text-[10px] font-mono text-muted uppercase block">Deliverables Delivered</span>
-              <span className="text-lg font-bold text-main mt-1 block font-mono">100% Complete</span>
-            </div>
-            <div className="p-4 bg-hover rounded-lg border border-divider">
-              <span className="text-[10px] font-mono text-muted uppercase block">Warranty Period</span>
-              <span className="text-lg font-bold text-emerald-400 mt-1 block">90 Days Active</span>
-            </div>
-            <div className="p-4 bg-hover rounded-lg border border-divider">
-              <span className="text-[10px] font-mono text-muted uppercase block">Handover Repository</span>
-              <span className="text-lg font-bold text-main mt-1 block">Production Handoff Verified</span>
-            </div>
-          </div>
+          <dl className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-line border border-line rounded-lg overflow-hidden">
+            {figures.slice(0, 3).map((f) => (
+              <div key={f.label} className="bg-bg/50 p-4">
+                <dt className="text-xs text-muted">{f.label}</dt>
+                <dd className="mt-1 text-base font-semibold tabular-nums">{f.value}</dd>
+                <dd className="text-xs text-muted">{f.sub}</dd>
+              </div>
+            ))}
+          </dl>
+          <button type="button" onClick={() => setIsProofOpen(true)} className="btn btn-secondary btn-sm">
+            <ShieldCheck size={14} aria-hidden /> View handover receipt
+          </button>
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={confirmSeal}
+        title="Sign final acceptance?"
+        message="This seals the project and creates its handover receipt. Make sure every deliverable has been received."
+        confirmText="Sign and seal"
+        onConfirm={handleSeal}
+        onCancel={() => setConfirmSeal(false)}
+      />
 
       {/* Causality Modals */}
       <WhyModal

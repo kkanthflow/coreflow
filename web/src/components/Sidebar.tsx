@@ -1,13 +1,16 @@
-import { useState, useEffect } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
-import { motion } from 'motion/react';
-import { BRAND } from '../brand';
+import UserAvatar from './UserAvatar';
+import { useSettings } from '../contexts/SettingsContext';
+import { useState, useEffect, useMemo } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Briefcase, CheckSquare, Calendar, Video,
   MessageSquare, Users, Building2, Building, FileText,
-  CreditCard, BarChart3, Settings, ChevronLeft, ShieldCheck, Sparkles, Zap,
-  Inbox, History, Award, Activity, FolderKanban
+  CreditCard, BarChart3, Settings, ShieldCheck, Zap,
+  Inbox, History, Award, Activity, FolderKanban, Tags,
+  PanelLeftClose, PanelLeftOpen, LogOut, X, Wallet, Eye,
+  type LucideIcon,
 } from 'lucide-react';
+import { BRAND } from '../brand';
 import { useAuth } from '../hooks/useAuth';
 import { useRole } from '../hooks/useRole';
 import { useWorkspace } from '../hooks/useWorkspace';
@@ -18,40 +21,76 @@ function cn(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(' ');
 }
 
-interface NavGroup {
-  label: string;
-  items: {
-    name: string;
-    to: string;
-    icon: any;
-    permission: any;
-    shortcut?: string;
-    badgeCount?: number;
-    color?: string;
-  }[];
+interface NavItem {
+  name: string;
+  to: string;
+  icon: LucideIcon;
+  permission: any;
+  /** Department colour swatch shown instead of an icon */
+  color?: string;
 }
 
-export default function Sidebar() {
-  const [collapsed, setCollapsed] = useState(false);
-  const { user, accountType } = useAuth();
+interface NavGroup {
+  label: string;
+  items: NavItem[];
+}
+
+const COLLAPSE_KEY = 'auvryn.sidebar.collapsed';
+
+/** Score how well a nav target matches the current URL; the single best match is active. */
+function matchScore(to: string, pathname: string, search: string): number {
+  const [path, query] = to.split('?');
+  const exact = pathname === path;
+  const nested = path !== '/' && pathname.startsWith(path + '/');
+  if (!exact && !nested) return 0;
+  if (query) {
+    const want = new URLSearchParams(query);
+    const have = new URLSearchParams(search);
+    for (const [k, v] of want) if (have.get(k) !== v) return 0;
+    return path.length + 1000;
+  }
+  return exact ? path.length + 500 : path.length;
+}
+
+interface SidebarProps {
+  mobileOpen: boolean;
+  onMobileClose: () => void;
+}
+
+export default function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return localStorage.getItem(COLLAPSE_KEY) === '1'; } catch { return false; }
+  });
+  const { user, accountType, fullName, signOut } = useAuth();
+  const { userSettings } = useSettings();
   const { role, can } = useRole();
-  const { 
-    orgName, 
-    orgId, 
-    isOwner, 
-    leadershipVisibility, 
-    hasOrgOversight, 
-    assignedDepartmentId, 
-    assignedDepartment 
+  const {
+    orgName,
+    orgId,
+    isOwner,
+    leadershipVisibility,
+    hasOrgOversight,
+    assignedDepartmentId,
+    assignedDepartment,
   } = useWorkspace();
   const location = useLocation();
-  const isSettingsActive = location.pathname.startsWith('/settings');
+  const navigate = useNavigate();
 
   const [departments, setDepartments] = useState<{ id: string; name: string; color: string | null }[]>([]);
 
   const isFreelancer = accountType === 'freelancer';
   const isClient = role === 'client';
   const isOrgAccount = accountType === 'organization' || (!!orgId && !isFreelancer && !isClient);
+
+  useEffect(() => {
+    try { localStorage.setItem(COLLAPSE_KEY, collapsed ? '1' : '0'); } catch { /* storage unavailable */ }
+  }, [collapsed]);
+
+  // Close the mobile drawer whenever the route changes
+  useEffect(() => {
+    onMobileClose();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     if (!orgId || isFreelancer || isClient) {
@@ -72,7 +111,6 @@ export default function Sidebar() {
             .order('name');
           setDepartments(data || []);
         } else {
-          // Check member's departments
           const { data: dm } = await supabase
             .from('department_members')
             .select('departments:department_id(id, name, color, is_deleted, status, is_archived)')
@@ -91,296 +129,291 @@ export default function Sidebar() {
     loadAuthorizedDepts();
   }, [orgId, isOwner, leadershipVisibility, user?.id, isFreelancer, isClient]);
 
-  const CLIENT_NAV_GROUPS: NavGroup[] = [
-    {
-      label: 'Client Portal',
-      items: [
-        { name: 'My Projects', to: '/projects', icon: Briefcase, permission: 'view_projects', shortcut: '1' },
-        { name: 'My Invoices', to: '/invoices', icon: FileText, permission: 'view_invoices', shortcut: '2' },
-      ]
+  const groups: NavGroup[] = useMemo(() => {
+    if (isClient) {
+      return [{
+        label: 'Client portal',
+        items: [
+          { name: 'My projects', to: '/projects', icon: Briefcase, permission: 'view_projects' },
+          { name: 'My invoices', to: '/invoices', icon: FileText, permission: 'view_invoices' },
+        ],
+      }];
     }
-  ];
 
-  // 1. Employee Navigation (per Section 7 & 1)
-  const EMPLOYEE_NAV_GROUPS: NavGroup[] = [
-    {
-      label: assignedDepartment?.name ? assignedDepartment.name.toUpperCase() : 'MY DEPARTMENT',
-      items: [
-        { 
-          name: 'My Department', 
-          to: assignedDepartmentId ? `/departments/${assignedDepartmentId}` : '/dashboard', 
-          icon: Building2, 
-          permission: null, 
-          shortcut: '1',
-          color: assignedDepartment?.color || '#FF6B4A'
-        },
-        { name: 'Department Projects', to: '/projects', icon: Briefcase, permission: 'view_projects', shortcut: '2' },
-        { name: 'My Tasks', to: '/tasks', icon: CheckSquare, permission: 'manage_tasks', shortcut: '3' },
-        { 
-          name: 'Department Activities', 
-          to: assignedDepartmentId ? `/departments/${assignedDepartmentId}?tab=collaboration` : '/tasks', 
-          icon: Activity, 
-          permission: null,
-          shortcut: '4'
-        },
-        { 
-          name: 'Department Modules', 
-          to: assignedDepartmentId ? `/departments/${assignedDepartmentId}?tab=modules` : '/dashboard', 
-          icon: FolderKanban, 
-          permission: null,
-          shortcut: '5'
-        },
-        { name: 'Chat', to: '/chat', icon: MessageSquare, permission: 'send_messages', shortcut: '6' },
-        { name: 'Video Conferencing', to: '/meetings', icon: Video, permission: 'schedule_meetings', shortcut: '7' },
-        { name: 'Notifications', to: '/notifications', icon: Inbox, permission: null },
-        { name: 'Profile', to: '/settings?tab=profile', icon: Settings, permission: null },
-      ]
+    if (isOrgAccount && !hasOrgOversight) {
+      const deptPath = assignedDepartmentId ? `/departments/${assignedDepartmentId}` : null;
+      return [{
+        label: assignedDepartment?.name || 'My department',
+        items: [
+          { name: 'Overview', to: deptPath || '/dashboard', icon: Building2, permission: null },
+          ...(deptPath ? [
+            { name: 'Activity', to: `${deptPath}?tab=collaboration`, icon: Activity, permission: null },
+            { name: 'Modules', to: `${deptPath}?tab=modules`, icon: FolderKanban, permission: null },
+          ] : []),
+          { name: 'Projects', to: '/projects', icon: Briefcase, permission: 'view_projects' },
+          { name: 'My tasks', to: '/tasks', icon: CheckSquare, permission: 'manage_tasks' },
+        ],
+      }, {
+        label: 'Communication',
+        items: [
+          { name: 'Chat', to: '/chat', icon: MessageSquare, permission: 'send_messages' },
+          { name: 'Meetings', to: '/meetings', icon: Video, permission: 'schedule_meetings' },
+          { name: 'Notifications', to: '/notifications', icon: Inbox, permission: null },
+        ],
+      }];
     }
-  ];
 
-  // 2. Leadership Navigation (per Section 7 & 2)
-  const LEADERSHIP_NAV_GROUPS: NavGroup[] = [
-    {
-      label: 'ORGANIZATION',
-      items: [
-        { name: 'Organisation Overview', to: '/dashboard', icon: LayoutDashboard, permission: null, shortcut: '1' },
-        { name: 'All Departments', to: '/departments', icon: Building2, permission: null, shortcut: 'D' },
-        { name: 'Department Projects', to: '/projects', icon: Briefcase, permission: 'view_projects', shortcut: '2' },
-        { name: 'Project Oversight', to: '/project-oversight', icon: BarChart3, permission: null, shortcut: 'P' },
-        { name: 'Organisation Activities', to: '/audit-logs', icon: ShieldCheck, permission: 'view_audit_logs', shortcut: 'A' },
-        { name: 'Reports and Analytics', to: '/analytics', icon: BarChart3, permission: 'view_reports', shortcut: 'R' },
-        { name: 'Members and Leadership', to: '/leadership', icon: Award, permission: null, shortcut: 'L' },
-        { name: 'Chat', to: '/chat', icon: MessageSquare, permission: 'send_messages', shortcut: '5' },
-        { name: 'Video Conferencing', to: '/meetings', icon: Video, permission: 'schedule_meetings', shortcut: '6' },
-        { name: 'Organisation Settings', to: '/settings', icon: Settings, permission: null },
-      ]
-    },
-    ...(departments.length > 0 ? [
+    if (isOrgAccount) {
+      return [
+        {
+          label: 'Organisation',
+          items: [
+            { name: 'Overview', to: '/dashboard', icon: LayoutDashboard, permission: null },
+            { name: 'Departments', to: '/departments', icon: Building2, permission: null },
+            { name: 'Projects', to: '/projects', icon: Briefcase, permission: 'view_projects' },
+            { name: 'Project oversight', to: '/project-oversight', icon: Eye, permission: null },
+            { name: 'Leadership & members', to: '/leadership', icon: Award, permission: null },
+            { name: 'Analytics', to: '/analytics', icon: BarChart3, permission: 'view_reports' },
+            { name: 'Audit log', to: '/audit-logs', icon: ShieldCheck, permission: 'view_audit_logs' },
+          ],
+        },
+        ...(departments.length > 0 ? [{
+          label: 'Departments',
+          items: departments.map((d) => ({
+            name: d.name,
+            to: `/departments/${d.id}`,
+            icon: Building2,
+            permission: null,
+            color: d.color || '#6B716C',
+          })),
+        }] : []),
+        {
+          label: 'Communication',
+          items: [
+            { name: 'Chat', to: '/chat', icon: MessageSquare, permission: 'send_messages' },
+            { name: 'Meetings', to: '/meetings', icon: Video, permission: 'schedule_meetings' },
+          ],
+        },
+        {
+          label: 'Operations',
+          items: [
+            { name: 'Employees', to: '/employees', icon: Users, permission: 'view_team_directory' },
+            { name: 'Roles & permissions', to: '/roles-permissions', icon: Tags, permission: 'manage_roles' },
+            { name: 'Workflows', to: '/workflows', icon: Zap, permission: null },
+            { name: 'Invoices', to: '/invoices', icon: FileText, permission: 'view_invoices' },
+            { name: 'Payments', to: '/payments', icon: Wallet, permission: 'record_payments' },
+            { name: 'Billing', to: '/settings/billing', icon: CreditCard, permission: null },
+          ],
+        },
+      ];
+    }
+
+    // Freelancer / solo workspace
+    return [
       {
-        label: 'DEPARTMENTS',
-        items: departments.map(d => ({
-          name: d.name,
-          to: `/departments/${d.id}`,
-          icon: Building2,
-          permission: null,
-          color: d.color || '#60A5FA',
-        }))
-      }
-    ] : []),
-    {
-      label: 'Governance & Operations',
-      items: [
-        { name: 'Employees Directory', to: '/employees', icon: Users, permission: 'view_team_directory' },
-        { name: 'Workflows', to: '/workflows', icon: Zap, permission: null, shortcut: 'W' },
-        { name: 'Invoices', to: '/invoices', icon: FileText, permission: 'view_invoices' },
-        { name: 'Settlements', to: '/payments', icon: CreditCard, permission: 'record_payments' },
-        { name: 'Subscription & Billing', to: '/settings/billing', icon: CreditCard, permission: null },
-      ]
-    }
-  ];
+        label: 'Workspace',
+        items: [
+          { name: 'Dashboard', to: '/dashboard', icon: LayoutDashboard, permission: null },
+          { name: 'Projects', to: '/projects', icon: Briefcase, permission: 'view_projects' },
+          { name: 'Tasks', to: '/tasks', icon: CheckSquare, permission: 'manage_tasks' },
+          { name: 'Calendar', to: '/calendar', icon: Calendar, permission: null },
+          { name: 'Clients', to: '/clients', icon: Building, permission: 'manage_clients' },
+        ],
+      },
+      {
+        label: 'Communication',
+        items: [
+          { name: 'Meetings', to: '/meetings', icon: Video, permission: 'schedule_meetings' },
+          { name: 'Chat', to: '/chat', icon: MessageSquare, permission: 'send_messages' },
+        ],
+      },
+      {
+        label: 'Automation',
+        items: [
+          { name: 'Workflows', to: '/workflows', icon: Zap, permission: null },
+          { name: 'Approvals', to: '/workflows/approvals', icon: Inbox, permission: null },
+          { name: 'Run history', to: '/workflows/history', icon: History, permission: null },
+        ],
+      },
+      {
+        label: 'Finance',
+        items: [
+          { name: 'Invoices', to: '/invoices', icon: FileText, permission: 'view_invoices' },
+          { name: 'Payments', to: '/payments', icon: Wallet, permission: 'record_payments' },
+          { name: 'Analytics', to: '/analytics', icon: BarChart3, permission: 'view_reports' },
+          { name: 'Billing', to: '/settings/billing', icon: CreditCard, permission: null },
+        ],
+      },
+    ];
+  }, [isClient, isOrgAccount, hasOrgOversight, assignedDepartmentId, assignedDepartment?.name, departments]);
 
-  // Freelancer / Solo Navigation (Untouched and Isolated)
-  const FREELANCER_NAV_GROUPS: NavGroup[] = [
-    {
-      label: 'Workspace',
-      items: [
-        { name: 'Dashboard', to: '/dashboard', icon: LayoutDashboard, permission: null, shortcut: '1' },
-        { name: 'Projects', to: '/projects', icon: Briefcase, permission: 'view_projects', shortcut: '2' },
-        { name: 'Tasks', to: '/tasks', icon: CheckSquare, permission: 'manage_tasks', shortcut: '3' },
-        { name: 'Calendar', to: '/calendar', icon: Calendar, permission: null, shortcut: '4' },
-      ]
-    },
-    {
-      label: 'Automations',
-      items: [
-        { name: 'Workflows', to: '/workflows', icon: Zap, permission: null, shortcut: 'W' },
-        { name: 'Approvals', to: '/workflows/approvals', icon: Inbox, permission: null },
-        { name: 'Execution Logs', to: '/workflows/history', icon: History, permission: null },
-      ]
-    },
-    {
-      label: 'Collaboration',
-      items: [
-        { name: 'Meetings', to: '/meetings', icon: Video, permission: 'schedule_meetings', shortcut: '5' },
-        { name: 'Chat', to: '/chat', icon: MessageSquare, permission: 'send_messages', shortcut: '6' },
-      ]
-    },
-    {
-      label: 'Business & CRM',
-      items: [
-        { name: 'Clients', to: '/clients', icon: Building, permission: 'manage_clients' },
-      ]
-    },
-    {
-      label: 'Finance & Insights',
-      items: [
-        { name: 'Invoices', to: '/invoices', icon: FileText, permission: 'view_invoices' },
-        { name: 'Settlements', to: '/payments', icon: CreditCard, permission: 'record_payments' },
-        { name: 'Telemetry', to: '/analytics', icon: BarChart3, permission: 'view_reports' },
-        { name: 'Plans & Pricing', to: '/pricing', icon: Sparkles, permission: null },
-        { name: 'Subscription & Billing', to: '/settings/billing', icon: CreditCard, permission: null },
-      ]
-    }
-  ];
+  const visibleGroups = groups
+    .map((g) => ({ ...g, items: g.items.filter((i) => !i.permission || can(i.permission)) }))
+    .filter((g) => g.items.length > 0);
 
-  const activeNavGroups = isClient 
-    ? CLIENT_NAV_GROUPS 
-    : isOrgAccount 
-    ? (hasOrgOversight ? LEADERSHIP_NAV_GROUPS : EMPLOYEE_NAV_GROUPS)
-    : FREELANCER_NAV_GROUPS;
+  // One active item: the most specific match for the current URL
+  const settingsItem: NavItem = { name: 'Settings', to: '/settings', icon: Settings, permission: null };
+  const allItems = [...visibleGroups.flatMap((g) => g.items), settingsItem];
+  let activeTo: string | null = null;
+  let best = 0;
+  for (const item of allItems) {
+    const s = matchScore(item.to, location.pathname, location.search);
+    if (s > best) { best = s; activeTo = item.to; }
+  }
 
-  const currentWorkspaceName = orgName || BRAND.company;
+  const workspaceName = orgName || (isFreelancer ? 'Personal workspace' : BRAND.productName);
+  const workspaceKind = isClient ? 'Client access' : isFreelancer ? 'Freelancer' : hasOrgOversight ? 'Organisation' : (assignedDepartment?.name || 'Member');
+  const displayName = fullName || user?.email?.split('@')[0] || 'Account';
 
-  return (
-    <motion.aside 
-      animate={{ width: collapsed ? 58 : 224 }}
-      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-      className="relative flex flex-col h-full bg-surface border-r border-line z-20 shrink-0 font-sans select-none overflow-hidden"
-    >
-      {/* Workspace Header */}
-      <div className="flex h-12 items-center px-3 border-b border-line overflow-hidden shrink-0">
-        {collapsed ? (
-          <button 
-            onClick={() => setCollapsed(false)}
-            className="w-7 h-7 rounded-lg bg-surface-2 border border-line flex items-center justify-center text-text mx-auto hover:border-accent/50 hover:bg-surface transition-all shadow-xs cursor-pointer"
-            title="Expand Navigation"
-          >
-            <AuvrynLogo size={14} />
-          </button>
-        ) : (
-          <div className="flex items-center justify-between w-full">
-            <div className="flex items-center gap-2.5 min-w-0" title={currentWorkspaceName}>
-              <div className="w-6 h-6 rounded-lg bg-surface-2 border border-line flex items-center justify-center shrink-0 shadow-xs">
-                <AuvrynLogo size={13} />
-              </div>
-              <div className="min-w-0">
-                <span className="text-text font-bold text-xs tracking-tight truncate block">
-                  {currentWorkspaceName}
-                </span>
-              </div>
-            </div>
-            <button
-              onClick={() => setCollapsed(true)}
-              className="p-1.5 text-muted hover:text-text rounded-md hover:bg-surface-2 transition-colors cursor-pointer"
-              title="Collapse Rail"
-            >
-              <ChevronLeft size={13} />
-            </button>
-          </div>
-        )}
-      </div>
+  const handleSignOut = async () => {
+    await signOut();
+    navigate('/', { replace: true });
+  };
 
-      {/* Navigation Groups - scrollable independently with min-h-0 */}
-      <nav className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden py-3 px-2 space-y-4">
-        {activeNavGroups.map((group, gIdx) => {
-          const visibleItems = group.items.filter(item => !item.permission || can(item.permission));
-          if (visibleItems.length === 0) return null;
+  // The drawer is never collapsed; the rail only collapses on large screens
+  const railCollapsed = collapsed && !mobileOpen;
 
-          return (
-            <div key={group.label} className="space-y-0.5 animate-fade-in" style={{ animationDelay: `${gIdx * 0.04}s` }}>
-              {!collapsed && (
-                <div className="px-2.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wider text-muted/70">
-                  {group.label}
-                </div>
-              )}
-              {visibleItems.map(item => (
-                <NavLink
-                  key={item.name}
-                  to={item.to}
-                  title={collapsed ? item.name : undefined}
-                  className={({ isActive }) => cn(
-                    'relative flex items-center rounded-lg transition-all duration-150 text-xs font-medium group',
-                    collapsed ? 'h-9 w-9 mx-auto justify-center' : 'px-2.5 py-1.5 justify-between',
-                    isActive
-                      ? 'bg-surface-2 text-text font-semibold shadow-xs'
-                      : 'text-muted hover:text-text hover:bg-surface-2/60'
-                  )}
-                >
-                  {({ isActive }) => (
-                    <>
-                      {isActive && (
-                        <motion.div
-                          layoutId="active-nav-indicator"
-                          transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                          className={cn(
-                            "absolute bg-accent rounded-full shadow-[0_0_10px_var(--accent)]",
-                            collapsed ? "-left-1 top-2 bottom-2 w-[3px]" : "left-0 top-1.5 bottom-1.5 w-[3px]"
-                          )}
-                        />
-                      )}
-
-                      <div className={cn('flex items-center gap-2.5 min-w-0', collapsed ? 'justify-center' : '')}>
-                        {item.color ? (
-                          <div 
-                            className="w-2.5 h-2.5 rounded-full shrink-0 border border-black/20" 
-                            style={{ backgroundColor: item.color }} 
-                          />
-                        ) : (
-                          <item.icon
-                            size={15}
-                            className={cn(
-                              "shrink-0 transition-all duration-150 group-hover:translate-x-0.5",
-                              isActive ? "text-accent" : "text-muted group-hover:text-text"
-                            )}
-                          />
-                        )}
-                        {!collapsed && (
-                          <span className="truncate tracking-tight text-[12px]">{item.name}</span>
-                        )}
-                      </div>
-
-                      {!collapsed && item.shortcut && (
-                        <kbd
-                          className="px-1.5 py-0.5 text-[9px] font-mono text-muted bg-surface-2/80 border border-line rounded shadow-xs group-hover:text-text"
-                          title={`Keyboard shortcut: ${item.shortcut}`}
-                        >
-                          {item.shortcut}
-                        </kbd>
-                      )}
-                    </>
-                  )}
-                </NavLink>
-              ))}
-            </div>
-          );
-        })}
-      </nav>
-
-      {/* Pinned Footer Settings */}
-      <div className="p-2 border-t border-line bg-surface shrink-0 space-y-0.5">
-        <NavLink
-          to="/settings"
-          title={collapsed ? "Settings" : undefined}
+  const renderItem = (item: NavItem) => {
+    const isActive = item.to === activeTo;
+    const Icon = item.icon;
+    return (
+      <li key={item.to + item.name}>
+        <Link
+          to={item.to}
+          title={railCollapsed ? item.name : undefined}
+          aria-current={isActive ? 'page' : undefined}
           className={cn(
-            'relative flex items-center rounded-lg transition-all duration-150 text-xs font-medium group',
-            collapsed ? 'h-9 w-9 mx-auto justify-center' : 'px-2.5 py-1.5 justify-between',
-            isSettingsActive ? 'bg-surface-2 text-text font-semibold shadow-xs' : 'text-muted hover:text-text hover:bg-surface-2/60'
+            'relative flex items-center gap-2.5 rounded-md text-sm',
+            railCollapsed ? 'lg:h-9 lg:w-9 lg:justify-center lg:mx-auto h-8 px-2' : 'h-8 px-2',
+            isActive
+              ? 'bg-brand-soft text-main font-semibold'
+              : 'text-muted hover:text-main hover:bg-surface-3/60'
           )}
         >
-          <>
-            {isSettingsActive && (
-              <motion.div 
-                layoutId="active-nav-indicator"
-                transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                className={cn(
-                  "absolute bg-accent rounded-full shadow-[0_0_10px_var(--accent)]",
-                  collapsed ? "-left-1 top-2 bottom-2 w-[3px]" : "left-0 top-1.5 bottom-1.5 w-[3px]"
-                )} 
-              />
-            )}
-            <div className={cn('flex items-center gap-2.5 min-w-0', collapsed ? 'justify-center' : '')}>
-              <Settings 
-                size={15} 
-                className={cn(
-                  "shrink-0 transition-all duration-150 group-hover:translate-x-0.5", 
-                  isSettingsActive ? "text-accent" : "text-muted group-hover:text-text"
-                )} 
-              />
-              {!collapsed && <span className="truncate tracking-tight text-[12px]">Settings</span>}
+          {item.color ? (
+            <span className="w-4 h-4 shrink-0 flex items-center justify-center" aria-hidden>
+              <span className="w-2 h-2 rounded-sm" style={{ backgroundColor: item.color }} />
+            </span>
+          ) : (
+            <Icon size={16} strokeWidth={1.75} aria-hidden className={cn('shrink-0', isActive ? 'text-accent' : '')} />
+          )}
+          <span className={cn('truncate', railCollapsed && 'lg:sr-only')}>{item.name}</span>
+        </Link>
+      </li>
+    );
+  };
+
+  return (
+    <>
+      {/* Mobile scrim */}
+      <div
+        aria-hidden
+        onClick={onMobileClose}
+        className={cn(
+          'fixed inset-0 z-40 bg-scrim/45 lg:hidden transition-opacity duration-200',
+          mobileOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+        )}
+      />
+
+      <aside
+        id="app-sidebar"
+        aria-label="Primary"
+        className={cn(
+          'nav-spine flex flex-col border-r border-line select-none',
+          // mobile: off-canvas drawer
+          'fixed inset-y-0 left-0 z-50 w-[272px] transition-transform duration-200 ease-out',
+          mobileOpen ? 'translate-x-0 shadow-lg' : '-translate-x-full',
+          // desktop: static rail
+          'lg:static lg:z-auto lg:translate-x-0 lg:shadow-none lg:transition-[width]',
+          railCollapsed ? 'lg:w-[60px]' : 'lg:w-[240px]'
+        )}
+      >
+        {/* Workspace identity */}
+        <div className={cn('flex h-14 shrink-0 items-center gap-2.5 border-b border-line', railCollapsed ? 'lg:justify-center px-3' : 'px-3')}>
+          <Link
+            to={isClient ? '/projects' : '/dashboard'}
+            className={cn('flex items-center gap-2.5 min-w-0 flex-1 rounded-md', railCollapsed && 'lg:flex-none')}
+            title={workspaceName}
+          >
+            <span className="w-8 h-8 rounded-md bg-ink/[0.06] ring-1 ring-inset ring-line flex items-center justify-center shrink-0">
+              <AuvrynLogo size={16} color="rgb(var(--c-sand))" />
+            </span>
+            <span className={cn('min-w-0 leading-tight', railCollapsed && 'lg:hidden')}>
+              <span className="block truncate text-sm font-semibold text-main">{workspaceName}</span>
+              <span className="block truncate text-2xs text-muted">{workspaceKind}</span>
+            </span>
+          </Link>
+          <button
+            type="button"
+            onClick={onMobileClose}
+            className="btn btn-ghost btn-icon lg:hidden"
+            aria-label="Close navigation"
+          >
+            <X size={16} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setCollapsed(true)}
+            className={cn('btn btn-ghost btn-icon hidden', !railCollapsed && 'lg:inline-flex')}
+            aria-label="Collapse sidebar"
+            title="Collapse sidebar"
+          >
+            <PanelLeftClose size={16} strokeWidth={1.75} />
+          </button>
+        </div>
+
+        <nav className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3 py-3" aria-label="Main navigation">
+          {railCollapsed && (
+            <button
+              type="button"
+              onClick={() => setCollapsed(false)}
+              className="btn btn-ghost btn-icon hidden lg:flex mx-auto mb-2"
+              aria-label="Expand sidebar"
+              title="Expand sidebar"
+            >
+              <PanelLeftOpen size={16} strokeWidth={1.75} />
+            </button>
+          )}
+          {visibleGroups.map((group, i) => (
+            <div key={group.label} className={cn(i > 0 && 'mt-5')}>
+              <h2 className={cn('px-2 mb-1.5 text-2xs font-semibold uppercase tracking-[0.08em] text-faint truncate', railCollapsed && 'lg:sr-only')}>
+                {group.label}
+              </h2>
+              {railCollapsed && i > 0 && <div aria-hidden className="hidden lg:block mx-2 mb-2 border-t border-line" />}
+              <ul className="space-y-px">{group.items.map(renderItem)}</ul>
             </div>
-          </>
-        </NavLink>
-      </div>
-    </motion.aside>
+          ))}
+        </nav>
+
+        {/* Account */}
+        <div className="shrink-0 border-t border-line p-3 space-y-1">
+          <ul>{renderItem(settingsItem)}</ul>
+          <div className={cn('flex items-center gap-1 rounded-md', railCollapsed && 'lg:flex-col')}>
+            <Link
+              to="/profile"
+              onClick={onMobileClose}
+              className={cn('flex items-center gap-2.5 min-w-0 flex-1 rounded-md px-2 py-1.5 hover:bg-surface-3/60 transition-colors', railCollapsed && 'lg:px-0 lg:justify-center')}
+              aria-label={`Your profile: ${displayName}`}
+              title="Your profile"
+            >
+              <UserAvatar url={userSettings.avatarUrl} name={displayName} size={28} />
+              <span className={cn('min-w-0 flex-1 leading-tight', railCollapsed && 'lg:hidden')}>
+                <span className="block truncate text-sm font-medium text-main">{displayName}</span>
+                {user?.email && <span className="block truncate text-2xs text-muted">{user.email}</span>}
+              </span>
+            </Link>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="btn btn-ghost btn-icon hover:!text-danger"
+              aria-label="Sign out"
+              title="Sign out"
+            >
+              <LogOut size={15} strokeWidth={1.75} />
+            </button>
+          </div>
+        </div>
+      </aside>
+    </>
   );
 }

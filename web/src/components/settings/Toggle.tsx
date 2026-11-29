@@ -54,7 +54,7 @@ export default function Toggle({
         onClick={handleClick}
         onKeyDown={handleKeyDown}
         className={`
-          relative inline-flex items-center rounded-full transition-colors duration-200 cursor-pointer
+ relative inline-flex items-center rounded-full transition-colors duration-200 cursor-pointer
           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-1
           ${trackWidth}
           ${checked ? 'bg-accent' : 'bg-surface-2 border border-line'}
@@ -64,7 +64,7 @@ export default function Toggle({
       >
         <span
           className={`
-            inline-flex items-center justify-center rounded-full bg-white shadow-xs transition-transform duration-200 ease-out
+ inline-flex items-center justify-center rounded-full bg-white shadow-xs transition-transform duration-200 ease-out
             ${knobSize}
             ${translateDistance}
           `}
@@ -82,7 +82,7 @@ export default function Toggle({
         <span
           onClick={handleClick}
           className={`text-xs font-medium text-text cursor-pointer ${
-            disabled ? 'opacity-40 cursor-not-allowed' : ''
+ disabled ? 'opacity-40 cursor-not-allowed' : ''
           }`}
         >
           {label}

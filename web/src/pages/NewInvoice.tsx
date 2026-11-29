@@ -863,7 +863,7 @@ export default function NewInvoice() {
   return (
     <div
       className={`flex flex-col h-[calc(100vh-3.5rem)] w-full overflow-hidden font-sans transition-colors ${
-        isDark ? 'bg-[#07080B] text-zinc-100' : 'bg-[#F4F4F6] text-zinc-900'
+ isDark ? 'bg-[#07080B] text-main' : 'bg-[#F4F4F6] text-main'
       }`}
     >
       {/* ── TOP WORKSPACE TOOLBAR ── */}
@@ -895,38 +895,38 @@ export default function NewInvoice() {
 
       {/* ── QUOTA & CONFLICT NOTIFICATIONS ── */}
       {quotaError && (
-        <div className="p-3 bg-amber-500/10 border-b border-amber-500/30 flex items-center justify-between text-xs text-amber-300 px-6 z-30">
+        <div className="p-3 bg-warning/10 border-b border-warning/30 flex items-center justify-between text-xs text-warning px-6 z-30">
           <div className="flex items-center gap-2">
-            <AlertTriangle size={15} className="text-amber-400 shrink-0" />
-            <span className="font-bold">Monthly Invoice Limit Reached:</span>
+            <AlertTriangle size={15} className="text-warning shrink-0" />
+            <span className="font-semibold">Monthly Invoice Limit Reached:</span>
             <span>{quotaError.message}</span>
           </div>
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate('/pricing')}
-              className="flex items-center gap-1 font-bold text-[#FF6B4A] hover:underline"
+              className="flex items-center gap-1 font-semibold text-accent hover:underline"
             >
               <span>Upgrade Plan</span>
               <ExternalLink size={12} />
             </button>
-            <button
+            <button aria-label="Close"
               onClick={() => setQuotaError(null)}
-              className="text-zinc-400 hover:text-white"
+              className="text-muted hover:text-main"
             >
-              ✕
+              <span aria-hidden>✕</span>
             </button>
           </div>
         </div>
       )}
 
       {errorMsg && (
-        <div className="p-2.5 bg-red-500/15 border-b border-red-500/30 flex items-center justify-between text-xs text-red-300 px-6 z-30">
+        <div className="p-2.5 bg-danger/15 border-b border-danger/30 flex items-center justify-between text-xs text-danger px-6 z-30">
           <span>{errorMsg}</span>
-          <button
+          <button aria-label="Close"
             onClick={() => setErrorMsg(null)}
-            className="text-zinc-400 hover:text-white"
+            className="text-muted hover:text-main"
           >
-            ✕
+            <span aria-hidden>✕</span>
           </button>
         </div>
       )}
@@ -980,7 +980,7 @@ export default function NewInvoice() {
         <main
           ref={viewportContainerRef}
           className={`flex-1 overflow-y-auto overflow-x-auto p-4 sm:p-8 flex flex-col items-center justify-start relative select-none scrollbar-thin transition-colors ${
-            isDark ? 'bg-[#0B0C10]' : 'bg-[#E4E4E7]'
+ isDark ? 'bg-bg' : 'bg-[#E4E4E7]'
           }`}
           style={{
             backgroundImage: isDark
@@ -990,15 +990,15 @@ export default function NewInvoice() {
           }}
         >
           {/* Top Document Status & Quick Edit Ribbon */}
-          <div className="w-full max-w-[800px] mb-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono px-1">
+          <div className="w-full max-w-[800px] mb-3 flex flex-wrap items-center justify-between gap-2 text-2xs tabular-nums px-1">
             <div className="flex items-center gap-2">
-              <span className="flex items-center gap-1.5 text-emerald-500 font-semibold">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="flex items-center gap-1.5 text-success font-semibold">
+                <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
                 <span>A4 Live Canvas</span>
               </span>
-              <span className={isDark ? 'text-zinc-600' : 'text-zinc-400'}>|</span>
-              <span className={isDark ? 'text-zinc-400' : 'text-zinc-600'}>
-                Rev: <strong className={isDark ? 'text-zinc-200' : 'text-zinc-800'}>{activeDoc.revision}</strong> · Layers: <strong className={isDark ? 'text-zinc-200' : 'text-zinc-800'}>{activeDoc.elements.length}</strong>
+              <span className={isDark ? 'text-muted' : 'text-muted'}>|</span>
+              <span className={isDark ? 'text-muted' : 'text-muted'}>
+                Rev: <strong className={isDark ? 'text-main' : 'text-main'}>{activeDoc.revision}</strong> · Layers: <strong className={isDark ? 'text-main' : 'text-main'}>{activeDoc.elements.length}</strong>
               </span>
             </div>
 
@@ -1010,16 +1010,16 @@ export default function NewInvoice() {
                   const el = activeDoc.elements.find((e) => e.type === 'data-items-table');
                   if (el) setSelectedElementId(el.id);
                 }}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold border transition-all ${
-                  selectedElement?.type === 'data-items-table'
-                    ? 'bg-[#FF6B4A] text-white border-[#FF6B4A] shadow-xs'
+                className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-2xs font-semibold border transition-all ${
+ selectedElement?.type === 'data-items-table'
+                    ? 'bg-accent text-accent-fg border-accent shadow-xs'
                     : isDark
-                    ? 'bg-zinc-800/90 hover:bg-zinc-800 text-zinc-200 border-zinc-700 hover:border-[#FF6B4A]/50'
-                    : 'bg-white hover:bg-zinc-50 text-zinc-800 border-zinc-300 hover:border-[#FF6B4A]/50 shadow-2xs'
+                    ? 'bg-surface-2 hover:bg-surface-3 text-main border-line-strong hover:border-accent/50'
+                    : 'bg-elevated hover:bg-surface-2 text-main border-line-strong hover:border-accent/50 shadow-2xs'
                 }`}
                 title="Edit Line Items, Rates & Quantities"
               >
-                <span>✏️ Items ({items.length})</span>
+                <span>Items ({items.length})</span>
               </button>
 
               <button
@@ -1028,16 +1028,16 @@ export default function NewInvoice() {
                   const el = activeDoc.elements.find((e) => e.type === 'data-client');
                   if (el) setSelectedElementId(el.id);
                 }}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold border transition-all ${
-                  selectedElement?.type === 'data-client'
-                    ? 'bg-[#FF6B4A] text-white border-[#FF6B4A] shadow-xs'
+                className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-2xs font-semibold border transition-all ${
+ selectedElement?.type === 'data-client'
+                    ? 'bg-accent text-accent-fg border-accent shadow-xs'
                     : isDark
-                    ? 'bg-zinc-800/90 hover:bg-zinc-800 text-zinc-200 border-zinc-700 hover:border-[#FF6B4A]/50'
-                    : 'bg-white hover:bg-zinc-50 text-zinc-800 border-zinc-300 hover:border-[#FF6B4A]/50 shadow-2xs'
+                    ? 'bg-surface-2 hover:bg-surface-3 text-main border-line-strong hover:border-accent/50'
+                    : 'bg-elevated hover:bg-surface-2 text-main border-line-strong hover:border-accent/50 shadow-2xs'
                 }`}
                 title="Select or edit client details"
               >
-                <span>👤 Client</span>
+                <span>Client</span>
               </button>
 
               <button
@@ -1046,16 +1046,16 @@ export default function NewInvoice() {
                   const el = activeDoc.elements.find((e) => e.type === 'data-dates');
                   if (el) setSelectedElementId(el.id);
                 }}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold border transition-all ${
-                  selectedElement?.type === 'data-dates'
-                    ? 'bg-[#FF6B4A] text-white border-[#FF6B4A] shadow-xs'
+                className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-2xs font-semibold border transition-all ${
+ selectedElement?.type === 'data-dates'
+                    ? 'bg-accent text-accent-fg border-accent shadow-xs'
                     : isDark
-                    ? 'bg-zinc-800/90 hover:bg-zinc-800 text-zinc-200 border-zinc-700 hover:border-[#FF6B4A]/50'
-                    : 'bg-white hover:bg-zinc-50 text-zinc-800 border-zinc-300 hover:border-[#FF6B4A]/50 shadow-2xs'
+                    ? 'bg-surface-2 hover:bg-surface-3 text-main border-line-strong hover:border-accent/50'
+                    : 'bg-elevated hover:bg-surface-2 text-main border-line-strong hover:border-accent/50 shadow-2xs'
                 }`}
                 title="Edit Issue & Due Dates"
               >
-                <span>📅 Dates</span>
+                <span>Dates</span>
               </button>
 
               <button
@@ -1064,25 +1064,25 @@ export default function NewInvoice() {
                   const el = activeDoc.elements.find((e) => e.type === 'data-header');
                   if (el) setSelectedElementId(el.id);
                 }}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold border transition-all ${
-                  selectedElement?.type === 'data-header'
-                    ? 'bg-[#FF6B4A] text-white border-[#FF6B4A] shadow-xs'
+                className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-2xs font-semibold border transition-all ${
+ selectedElement?.type === 'data-header'
+                    ? 'bg-accent text-accent-fg border-accent shadow-xs'
                     : isDark
-                    ? 'bg-zinc-800/90 hover:bg-zinc-800 text-zinc-200 border-zinc-700 hover:border-[#FF6B4A]/50'
-                    : 'bg-white hover:bg-zinc-50 text-zinc-800 border-zinc-300 hover:border-[#FF6B4A]/50 shadow-2xs'
+                    ? 'bg-surface-2 hover:bg-surface-3 text-main border-line-strong hover:border-accent/50'
+                    : 'bg-elevated hover:bg-surface-2 text-main border-line-strong hover:border-accent/50 shadow-2xs'
                 }`}
                 title="Edit Invoice Number & Organization"
               >
-                <span>🏢 {invoiceNumber || 'INV-0001'}</span>
+                <span>{invoiceNumber || 'INV-0001'}</span>
               </button>
             </div>
           </div>
 
           {/* Notice banner when using sample client data */}
           {!clientId && (
-            <div className="w-full max-w-[800px] mb-3 px-3.5 py-2 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-between text-xs text-amber-200 shadow-sm animate-fadeIn">
+            <div className="w-full max-w-[800px] mb-3 px-3.5 py-2 rounded-lg bg-warning/10 border border-warning/20 flex items-center justify-between text-xs text-warning shadow-sm animate-fadeIn">
               <div className="flex items-center gap-2">
-                <Users size={14} className="text-amber-400 shrink-0" />
+                <Users size={14} className="text-warning shrink-0" />
                 <span>
                   {clients.length === 0
                     ? 'Previewing template with demo client details. Register a client account to issue official invoices.'
@@ -1092,7 +1092,7 @@ export default function NewInvoice() {
               <button
                 type="button"
                 onClick={() => setIsClientModalOpen(true)}
-                className="px-2.5 py-1 rounded-md bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-semibold text-[11px] transition-colors whitespace-nowrap ml-3"
+                className="px-2.5 py-1 rounded-md bg-elevated hover:bg-surface-2 border border-warning/40 text-main font-semibold text-2xs transition-colors whitespace-nowrap ml-3"
               >
                 + Register Client Account
               </button>
@@ -1121,8 +1121,8 @@ export default function NewInvoice() {
               >
                 {loadingInitial ? (
                   <div className="w-[794px] min-h-[600px] rounded-xl border border-divider bg-card-bg/60 flex flex-col items-center justify-center gap-3 text-muted">
-                    <Loader2 className="animate-spin text-[#FF6B4A]" size={28} />
-                    <span className="text-xs font-mono">Loading Invoice Studio Canvas...</span>
+                    <Loader2 className="animate-spin text-accent" size={28} />
+                    <span className="text-xs tabular-nums">Loading Invoice Studio Canvas...</span>
                   </div>
                 ) : (
                   <StudioInteractiveCanvas
@@ -1224,16 +1224,16 @@ export default function NewInvoice() {
 
       {/* ── QUICK REGISTER CLIENT MODAL ── */}
       {isClientModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-fadeIn">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/80 backdrop-blur-sm p-4 animate-fadeIn">
           <div className={`rounded-xl w-full max-w-md p-6 shadow-2xl relative border ${
-            isDark ? 'bg-[#12131A] border-zinc-800 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-900'
+ isDark ? 'bg-surface border-line-strong text-main' : 'bg-elevated border-line text-main'
           }`}>
             <div className={`flex items-center justify-between pb-3 border-b mb-4 ${
-              isDark ? 'border-zinc-800/80' : 'border-zinc-200'
+ isDark ? 'border-line-strong/80' : 'border-line'
             }`}>
               <div className="flex items-center gap-2">
-                <Users size={18} className="text-[#FF6B4A]" />
-                <h3 className="font-bold text-sm">Register Client Account</h3>
+                <Users size={18} className="text-accent" />
+                <h3 className="font-semibold text-sm">Register Client Account</h3>
               </div>
               <button
                 type="button"
@@ -1241,7 +1241,7 @@ export default function NewInvoice() {
                   setIsClientModalOpen(false);
                   setClientSaveError(null);
                 }}
-                className={`transition-colors ${isDark ? 'text-zinc-400 hover:text-zinc-100' : 'text-zinc-500 hover:text-zinc-900'}`}
+                className={`transition-colors ${isDark ? 'text-muted hover:text-main' : 'text-muted hover:text-main'}`}
               >
                 <X size={16} />
               </button>
@@ -1249,70 +1249,70 @@ export default function NewInvoice() {
 
             <form onSubmit={handleCreateClient} className="space-y-3.5 text-xs">
               <div>
-                <label className={`block text-[11px] font-mono uppercase font-semibold mb-1 ${
-                  isDark ? 'text-zinc-400' : 'text-zinc-600'
+                <label htmlFor="newinvoice-contact-client-name" className={`block text-2xs font-mono uppercase font-semibold mb-1 ${
+ isDark ? 'text-muted' : 'text-muted'
                 }`}>
                   Contact / Client Name *
                 </label>
-                <input
+                <input id="newinvoice-contact-client-name"
                   type="text"
                   required
                   placeholder="e.g. Alex Morgan"
                   value={newClientName}
                   onChange={(e) => setNewClientName(e.target.value)}
-                  className={`w-full rounded-lg px-3 py-2 border focus:outline-none focus:border-[#FF6B4A] ${
-                    isDark ? 'bg-[#0A0B0E] border-zinc-800 text-zinc-200 placeholder-zinc-600' : 'bg-zinc-50 border-zinc-200 text-zinc-900 placeholder-zinc-400'
+                  className={`w-full rounded-lg px-3 py-2 border focus:outline-none focus:border-accent ${
+ isDark ? 'bg-bg border-line-strong text-main placeholder-muted' : 'bg-surface-2 border-line text-main placeholder-faint'
                   }`}
                 />
               </div>
 
               <div>
-                <label className={`block text-[11px] font-mono uppercase font-semibold mb-1 ${
-                  isDark ? 'text-zinc-400' : 'text-zinc-600'
+                <label htmlFor="newinvoice-company-organization-name" className={`block text-2xs font-mono uppercase font-semibold mb-1 ${
+ isDark ? 'text-muted' : 'text-muted'
                 }`}>
                   Company / Organization Name
                 </label>
-                <input
+                <input id="newinvoice-company-organization-name"
                   type="text"
                   placeholder="e.g. Enterprise Technologies Pvt Ltd"
                   value={newClientCompany}
                   onChange={(e) => setNewClientCompany(e.target.value)}
-                  className={`w-full rounded-lg px-3 py-2 border focus:outline-none focus:border-[#FF6B4A] ${
-                    isDark ? 'bg-[#0A0B0E] border-zinc-800 text-zinc-200 placeholder-zinc-600' : 'bg-zinc-50 border-zinc-200 text-zinc-900 placeholder-zinc-400'
+                  className={`w-full rounded-lg px-3 py-2 border focus:outline-none focus:border-accent ${
+ isDark ? 'bg-bg border-line-strong text-main placeholder-muted' : 'bg-surface-2 border-line text-main placeholder-faint'
                   }`}
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className={`block text-[11px] font-mono uppercase font-semibold mb-1 ${
-                    isDark ? 'text-zinc-400' : 'text-zinc-600'
+                  <label htmlFor="newinvoice-email-address" className={`block text-2xs font-mono uppercase font-semibold mb-1 ${
+ isDark ? 'text-muted' : 'text-muted'
                   }`}>
                     Email Address
                   </label>
-                  <input
+                  <input id="newinvoice-email-address"
                     type="email"
                     placeholder="billing@enterprise.com"
                     value={newClientEmail}
                     onChange={(e) => setNewClientEmail(e.target.value)}
-                    className={`w-full rounded-lg px-3 py-2 border focus:outline-none focus:border-[#FF6B4A] ${
-                      isDark ? 'bg-[#0A0B0E] border-zinc-800 text-zinc-200 placeholder-zinc-600' : 'bg-zinc-50 border-zinc-200 text-zinc-900 placeholder-zinc-400'
+                    className={`w-full rounded-lg px-3 py-2 border focus:outline-none focus:border-accent ${
+ isDark ? 'bg-bg border-line-strong text-main placeholder-muted' : 'bg-surface-2 border-line text-main placeholder-faint'
                     }`}
                   />
                 </div>
                 <div>
-                  <label className={`block text-[11px] font-mono uppercase font-semibold mb-1 ${
-                    isDark ? 'text-zinc-400' : 'text-zinc-600'
+                  <label htmlFor="newinvoice-phone-number" className={`block text-2xs font-mono uppercase font-semibold mb-1 ${
+ isDark ? 'text-muted' : 'text-muted'
                   }`}>
                     Phone Number
                   </label>
-                  <input
+                  <input id="newinvoice-phone-number"
                     type="tel"
                     placeholder="+91 98765 43210"
                     value={newClientPhone}
                     onChange={(e) => setNewClientPhone(e.target.value)}
-                    className={`w-full rounded-lg px-3 py-2 border focus:outline-none focus:border-[#FF6B4A] ${
-                      isDark ? 'bg-[#0A0B0E] border-zinc-800 text-zinc-200 placeholder-zinc-600' : 'bg-zinc-50 border-zinc-200 text-zinc-900 placeholder-zinc-400'
+                    className={`w-full rounded-lg px-3 py-2 border focus:outline-none focus:border-accent ${
+ isDark ? 'bg-bg border-line-strong text-main placeholder-muted' : 'bg-surface-2 border-line text-main placeholder-faint'
                     }`}
                   />
                 </div>
@@ -1320,47 +1320,47 @@ export default function NewInvoice() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className={`block text-[11px] font-mono uppercase font-semibold mb-1 ${
-                    isDark ? 'text-zinc-400' : 'text-zinc-600'
+                  <label htmlFor="newinvoice-gstin-tax-id" className={`block text-2xs font-mono uppercase font-semibold mb-1 ${
+ isDark ? 'text-muted' : 'text-muted'
                   }`}>
                     GSTIN / Tax ID
                   </label>
-                  <input
+                  <input id="newinvoice-gstin-tax-id"
                     type="text"
                     placeholder="29ABCDE1234F1Z5"
                     value={newClientGst}
                     onChange={(e) => setNewClientGst(e.target.value)}
-                    className={`w-full rounded-lg px-3 py-2 uppercase font-mono border focus:outline-none focus:border-[#FF6B4A] ${
-                      isDark ? 'bg-[#0A0B0E] border-zinc-800 text-zinc-200 placeholder-zinc-600' : 'bg-zinc-50 border-zinc-200 text-zinc-900 placeholder-zinc-400'
+                    className={`w-full rounded-lg px-3 py-2 uppercase font-mono border focus:outline-none focus:border-accent ${
+ isDark ? 'bg-bg border-line-strong text-main placeholder-muted' : 'bg-surface-2 border-line text-main placeholder-faint'
                     }`}
                   />
                 </div>
                 <div>
-                  <label className={`block text-[11px] font-mono uppercase font-semibold mb-1 ${
-                    isDark ? 'text-zinc-400' : 'text-zinc-600'
+                  <label htmlFor="newinvoice-billing-address" className={`block text-2xs font-mono uppercase font-semibold mb-1 ${
+ isDark ? 'text-muted' : 'text-muted'
                   }`}>
                     Billing Address
                   </label>
-                  <input
+                  <input id="newinvoice-billing-address"
                     type="text"
                     placeholder="City, State, Country"
                     value={newClientAddress}
                     onChange={(e) => setNewClientAddress(e.target.value)}
-                    className={`w-full rounded-lg px-3 py-2 border focus:outline-none focus:border-[#FF6B4A] ${
-                      isDark ? 'bg-[#0A0B0E] border-zinc-800 text-zinc-200 placeholder-zinc-600' : 'bg-zinc-50 border-zinc-200 text-zinc-900 placeholder-zinc-400'
+                    className={`w-full rounded-lg px-3 py-2 border focus:outline-none focus:border-accent ${
+ isDark ? 'bg-bg border-line-strong text-main placeholder-muted' : 'bg-surface-2 border-line text-main placeholder-faint'
                     }`}
                   />
                 </div>
               </div>
 
               {clientSaveError && (
-                <div className="p-2 rounded bg-red-500/10 border border-red-500/20 text-red-400 text-xs">
+                <div className="p-2 rounded bg-danger/10 border border-danger/20 text-danger text-xs">
                   {clientSaveError}
                 </div>
               )}
 
               <div className={`flex items-center justify-end gap-2.5 pt-3 border-t ${
-                isDark ? 'border-zinc-800/80' : 'border-zinc-200'
+ isDark ? 'border-line-strong/80' : 'border-line'
               }`}>
                 <button
                   type="button"
@@ -1369,7 +1369,7 @@ export default function NewInvoice() {
                     setClientSaveError(null);
                   }}
                   className={`px-3.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
-                    isDark ? 'border-zinc-700 text-zinc-300 hover:bg-zinc-800' : 'border-zinc-300 text-zinc-700 hover:bg-zinc-100'
+ isDark ? 'border-line-strong text-main hover:bg-ink' : 'border-line-strong text-main hover:bg-surface-2'
                   }`}
                 >
                   Cancel
@@ -1377,7 +1377,7 @@ export default function NewInvoice() {
                 <button
                   type="submit"
                   disabled={isSubmittingClient || !newClientName.trim()}
-                  className="px-4 py-1.5 rounded-lg bg-[#FF6B4A] hover:bg-[#FF552B] disabled:opacity-50 text-white text-xs font-bold transition-all shadow-md"
+                  className="btn btn-primary btn-sm"
                 >
                   {isSubmittingClient ? 'Saving...' : 'Save & Select Client'}
                 </button>

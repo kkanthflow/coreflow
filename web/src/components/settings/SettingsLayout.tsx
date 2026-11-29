@@ -45,7 +45,7 @@ const PAGE_META_MAP: Record<string, PageMeta> = {
   },
   integrations: {
     title: 'Integrations & API',
-    description: 'Manage API keys, webhooks, and developer telemetry connections.',
+    description: 'Manage API keys and webhooks.',
   },
 };
 
@@ -71,12 +71,12 @@ export default function SettingsLayout() {
           <button
             type="button"
             onClick={() => navigate('/dashboard')}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface hover:bg-surface-2 text-muted hover:text-text text-[11px] font-mono border border-line transition-colors shrink-0"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface hover:bg-surface-2 text-muted hover:text-text text-2xs tabular-nums border border-line transition-colors shrink-0"
             title="Return to Dashboard"
           >
             <span>← Dashboard</span>
           </button>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text">
+          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-text">
             {meta.title}
           </h1>
         </div>

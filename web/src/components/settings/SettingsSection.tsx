@@ -24,13 +24,13 @@ export default function SettingsSection({
       {/* Section Header: 28px above (mt-7), 8-10px below (mb-2.5) */}
       <div className="flex items-center justify-between px-1 mb-2.5">
         <div className="flex items-center gap-2.5 flex-wrap">
-          <h2 className="text-[11px] font-mono font-bold uppercase tracking-[0.08em] text-muted">
+          <h2 className="text-2xs font-medium text-muted">
             {label}
           </h2>
           {badge && (
             <span
-              className={`text-[11px] font-mono tracking-[0.08em] font-medium ${
-                isBadgeActive ? 'text-accent' : 'text-muted'
+              className={`text-2xs font-mono tracking-[0.08em] font-medium ${
+ isBadgeActive ? 'text-accent' : 'text-muted'
               }`}
             >
               {badge}

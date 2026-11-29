@@ -44,7 +44,7 @@ export default function ProofModeModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md animate-fade-in select-none">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-scrim/80 backdrop-blur-md animate-fade-in select-none">
       <motion.div
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -54,14 +54,14 @@ export default function ProofModeModal({
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-divider bg-card-bg flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <div className="w-8 h-8 rounded-lg bg-surface-2 border border-line flex items-center justify-center text-muted">
               <ShieldCheck size={18} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-main tracking-tight flex items-center gap-2">
-                Project Proof & Evidence Vault
-                <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  VERIFIED EVIDENCE
+              <h2 className="text-base font-semibold text-main tracking-tight flex items-center gap-2">
+                Proof and receipts
+                <span className="text-2xs tabular-nums font-medium px-2 py-0.5 rounded bg-success/10 text-success border border-success/20">
+                  Verified evidence
                 </span>
               </h2>
               <p className="text-xs text-muted truncate">{projectTitle}</p>
@@ -69,7 +69,7 @@ export default function ProofModeModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-white/[0.06] text-muted hover:text-main transition-colors"
+            className="p-1.5 rounded-lg hover:bg-ink/[0.06] text-muted hover:text-main transition-colors"
           >
             <X size={18} />
           </button>
@@ -79,34 +79,34 @@ export default function ProofModeModal({
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
           {loading ? (
             <div className="py-16 flex flex-col items-center justify-center space-y-3">
-              <div className="w-8 h-8 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin" />
-              <p className="text-xs text-muted font-mono">Fetching immutable proof records...</p>
+              <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+              <p className="text-xs text-muted tabular-nums">Fetching immutable proof records...</p>
             </div>
           ) : (
             <>
               {/* Stats Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="p-3 bg-hover border border-divider rounded-lg">
-              <span className="text-[10px] font-mono text-muted uppercase tracking-wider block">Tasks Executed</span>
-              <span className="text-lg font-bold text-main mt-1 block">
+              <span className="text-2xs text-muted block">Tasks Executed</span>
+              <span className="text-lg font-semibold text-main mt-1 block">
                 {proofData?.stats?.tasksDone} / {proofData?.stats?.tasksTotal}
               </span>
             </div>
             <div className="p-3 bg-hover border border-divider rounded-lg">
-              <span className="text-[10px] font-mono text-muted uppercase tracking-wider block">Milestones Cleared</span>
-              <span className="text-lg font-bold text-main mt-1 block">
+              <span className="text-2xs text-muted block">Milestones Cleared</span>
+              <span className="text-lg font-semibold text-main mt-1 block">
                 {proofData?.stats?.milestonesCompleted} / {proofData?.stats?.milestonesTotal}
               </span>
             </div>
             <div className="p-3 bg-hover border border-divider rounded-lg">
-              <span className="text-[10px] font-mono text-muted uppercase tracking-wider block">Evidence Files</span>
-              <span className="text-lg font-bold text-emerald-400 mt-1 block">
+              <span className="text-2xs text-muted block">Evidence Files</span>
+              <span className="text-lg font-semibold text-success mt-1 block">
                 {proofData?.stats?.evidenceCount} Verified
               </span>
             </div>
             <div className="p-3 bg-hover border border-divider rounded-lg">
-              <span className="text-[10px] font-mono text-muted uppercase tracking-wider block">Project Receipts</span>
-              <span className="text-lg font-bold text-[#FF6B4A] mt-1 block font-mono">
+              <span className="text-2xs text-muted block">Project Receipts</span>
+              <span className="text-lg font-semibold text-accent mt-1 block tabular-nums">
                 {proofData?.stats?.receiptsCount} Issued
               </span>
             </div>
@@ -114,8 +114,8 @@ export default function ProofModeModal({
 
           {/* Receipts Section */}
           <div className="space-y-3">
-            <span className="text-xs font-bold text-muted uppercase tracking-wider flex items-center gap-1.5">
-              <Award size={14} className="text-[#FF6B4A]" />
+            <span className="text-xs font-medium text-muted flex items-center gap-1.5">
+              <Award size={14} className="text-accent" />
               Permanent Project Receipts
             </span>
 
@@ -125,17 +125,17 @@ export default function ProofModeModal({
                   <div key={receipt.id} className="p-3.5 bg-hover border border-divider rounded-lg flex items-center justify-between">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-mono font-bold text-[#FF6B4A] px-2 py-0.5 rounded bg-[#FF6B4A]/10 border border-[#FF6B4A]/20">
+                        <span className="text-xs tabular-nums font-semibold text-accent px-2 py-0.5 rounded bg-accent/10 border border-accent/20">
                           {receipt.receipt_code}
                         </span>
-                        <span className="text-xs font-bold text-main">{receipt.title}</span>
+                        <span className="text-xs font-semibold text-main">{receipt.title}</span>
                       </div>
-                      <span className="text-[10px] font-mono text-muted block mt-1">
-                        Issued on {new Date(receipt.signed_at || receipt.created_at).toLocaleString()} • Immutable Record
+                      <span className="text-2xs tabular-nums text-muted block mt-1">
+                        Issued on {new Date(receipt.signed_at || receipt.created_at).toLocaleString()}
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold">
-                      CONFIRMED
+                    <span className="text-2xs tabular-nums px-2 py-1 rounded bg-success/10 text-success border border-success/20 font-semibold">
+                      Confirmed
                     </span>
                   </div>
                 ))}
@@ -154,9 +154,9 @@ export default function ProofModeModal({
         <div className="p-4 border-t border-divider bg-card-bg flex justify-end">
           <button
             onClick={onClose}
-            className="px-4 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] text-muted hover:text-main text-xs font-semibold transition-colors"
+            className="px-4 py-1.5 rounded-lg bg-ink/[0.06] hover:bg-ink/[0.1] text-muted hover:text-main text-xs font-semibold transition-colors"
           >
-            Close Proof Vault
+            Close
           </button>
         </div>
       </motion.div>

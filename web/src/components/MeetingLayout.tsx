@@ -363,7 +363,7 @@ export function MeetingLayout({ meetingId }: MeetingLayoutProps) {
           <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center flex-shrink-0">
             <AuvrynLogo size={14} color="white" />
           </div>
-          <span className="text-main font-bold text-sm md:text-base tracking-wide">AUVRYN Meeting</span>
+          <span className="text-main font-semibold text-sm md:text-base tracking-wide">AUVRYN Meeting</span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -390,10 +390,10 @@ export function MeetingLayout({ meetingId }: MeetingLayoutProps) {
 
         {/* Notes Side Drawer */}
         {activeDrawer === 'notes' && (
-          <div className="w-[360px] h-full bg-card-bg border-l border-divider flex flex-col absolute right-0 top-0 bottom-0 z-40 shadow-2xl animate-in slide-in-from-right duration-200">
+          <div className="w-[360px] h-full bg-card-bg border-l border-divider flex flex-col absolute right-0 top-0 bottom-0 z-40 shadow-2xl animate- duration-200">
             <div className="p-4 border-b border-divider flex justify-between items-center bg-hover">
-              <h3 className="text-main font-bold text-base flex items-center gap-2">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <h3 className="text-main font-semibold text-base flex items-center gap-2">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-accent" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
                   <polyline points="14 2 14 8 20 8"/>
                 </svg>
@@ -411,7 +411,7 @@ export function MeetingLayout({ meetingId }: MeetingLayoutProps) {
               </button>
             </div>
             <textarea
-              className="flex-1 p-4 bg-transparent text-gray-200 outline-none resize-none font-mono text-sm leading-relaxed"
+              className="flex-1 p-4 bg-transparent text-surface outline-none resize-none tabular-nums text-sm leading-relaxed"
               placeholder="Type your meeting notes here..."
               value={notesText}
               onChange={handleNotesChange}
@@ -421,10 +421,10 @@ export function MeetingLayout({ meetingId }: MeetingLayoutProps) {
 
         {/* Chat Side Drawer */}
         {activeDrawer === 'chat' && (
-          <div className="w-[360px] h-full bg-card-bg border-l border-divider flex flex-col absolute right-0 top-0 bottom-0 z-40 shadow-2xl animate-in slide-in-from-right duration-200">
+          <div className="w-[360px] h-full bg-card-bg border-l border-divider flex flex-col absolute right-0 top-0 bottom-0 z-40 shadow-2xl animate- duration-200">
             <div className="p-4 border-b border-divider flex justify-between items-center bg-hover">
-              <h3 className="text-main font-bold text-base flex items-center gap-2">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <h3 className="text-main font-semibold text-base flex items-center gap-2">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-success" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                 </svg>
                 Meeting Chat
@@ -456,7 +456,7 @@ export function MeetingLayout({ meetingId }: MeetingLayoutProps) {
             <div className="flex justify-end mb-1">
               <button
                 onClick={handleAdmitAll}
-                className="px-3 py-1 bg-[#FF6B4A] hover:bg-[#FF552B] text-main text-xs font-semibold rounded shadow-md transition-colors"
+                className="btn btn-primary btn-sm"
               >
                 Admit All ({waitingParticipants.length})
               </button>
@@ -467,28 +467,28 @@ export function MeetingLayout({ meetingId }: MeetingLayoutProps) {
             return (
               <div
                 key={p.user_id}
-                className="bg-card-bg/95 backdrop-blur border border-[#FF6B4A]/30 p-3.5 rounded-lg shadow-2xl animate-in slide-in-from-right flex items-center justify-between gap-3 text-xs"
+                className="bg-card-bg/95 backdrop-blur border border-accent/30 p-3.5 rounded-lg shadow-2xl animate- flex items-center justify-between gap-3 text-xs"
               >
                 <div className="min-w-0 flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-md bg-[#FF6B4A]/15 text-[#FF6B4A] font-bold text-xs flex items-center justify-center shrink-0">
+                  <div className="w-7 h-7 rounded-md bg-accent/15 text-accent font-semibold text-xs flex items-center justify-center shrink-0">
                     {name.charAt(0).toUpperCase()}
                   </div>
                   <div className="min-w-0">
                     <p className="text-main font-semibold truncate">{name}</p>
-                    <p className="text-muted text-[10px]">Waiting in lobby...</p>
+                    <p className="text-muted text-2xs">Waiting in lobby...</p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button 
                     onClick={() => handleDeny(p.user_id)}
-                    className="px-2.5 py-1 bg-hover hover:bg-hover text-muted hover:text-main rounded text-[11px] font-medium border border-divider transition-colors"
+                    className="px-2.5 py-1 bg-hover hover:bg-hover text-muted hover:text-main rounded text-2xs font-medium border border-divider transition-colors"
                   >
                     Deny
                   </button>
                   <button 
                     onClick={() => handleAdmit(p.user_id)}
-                    className="px-3 py-1 bg-[#FF6B4A] hover:bg-[#FF552B] text-main rounded text-[11px] font-semibold transition-colors shadow-sm"
+                    className="btn btn-primary btn-sm"
                   >
                     Admit
                   </button>

@@ -9,23 +9,24 @@ interface ThemeContextType {
   setTheme: (theme: Theme) => void;
 }
 
+
+/** Light unless the person chose a theme themselves. Earlier builds stored 'system' automatically. */
+function initialTheme(): 'light' | 'dark' | 'system' {
+  if (typeof window === 'undefined') return 'light';
+  const saved = localStorage.getItem('app-theme');
+  if (saved === 'light' || saved === 'dark') return saved;
+  if (saved === 'system' && localStorage.getItem('app-theme-chosen')) return 'system';
+  return 'light';
+}
+
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>(() => {
-    if (typeof window === 'undefined') return 'system';
-    const saved = localStorage.getItem('app-theme');
-    if (saved === 'light' || saved === 'dark' || saved === 'system') {
-      return saved as Theme;
-    }
-    return 'system';
-  });
+  const [theme, setThemeState] = useState<Theme>(initialTheme);
 
   const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>(() => {
-    if (typeof window === 'undefined') return 'dark';
-    const saved = localStorage.getItem('app-theme');
-    if (saved === 'light') return 'light';
-    if (saved === 'dark') return 'dark';
+    const t = initialTheme();
+    if (t !== 'system') return t;
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   });
 
@@ -61,13 +62,25 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, [theme]);
 
-  const toggleTheme = () => {
-    setThemeState(prev => (prev === 'dark' ? 'light' : 'dark'));
+  // A theme picked here is announced so SettingsContext can save it to the account; a theme
+  // applied there (profile page, account load) is announced back so this state stays in step.
+  const setTheme = (newTheme: Theme) => {
+    localStorage.setItem('app-theme-chosen', '1');
+    setThemeState(newTheme);
+    window.dispatchEvent(new CustomEvent('auvryn:theme-chosen', { detail: newTheme }));
   };
 
-  const setTheme = (newTheme: Theme) => {
-    setThemeState(newTheme);
-  };
+  // Flip what's on screen (on "match device" the stored value alone doesn't say which that is).
+  const toggleTheme = () => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
+
+  useEffect(() => {
+    const onSync = (e: Event) => {
+      const t = (e as CustomEvent<Theme>).detail;
+      if (t === 'light' || t === 'dark' || t === 'system') setThemeState(t);
+    };
+    window.addEventListener('auvryn:theme-sync', onSync);
+    return () => window.removeEventListener('auvryn:theme-sync', onSync);
+  }, []);
 
   return (
     <ThemeContext.Provider value={{ theme, resolvedTheme, toggleTheme, setTheme }}>

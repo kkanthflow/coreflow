@@ -183,7 +183,7 @@ export default function InviteClientModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md animate-fade-in select-none">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-scrim/80 backdrop-blur-md animate-fade-in select-none">
       <motion.div
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -193,11 +193,11 @@ export default function InviteClientModal({
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-divider bg-card-bg flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-[#FF6B4A]/10 border border-[#FF6B4A]/30 flex items-center justify-center text-[#FF6B4A]">
+            <div className="w-8 h-8 rounded-lg bg-accent/10 border border-accent/30 flex items-center justify-center text-accent">
               <UserPlus size={18} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-main tracking-tight">
+              <h2 className="text-base font-semibold text-main tracking-tight">
                 Invite Client Contact
               </h2>
               <p className="text-xs text-muted truncate max-w-sm">{projectTitle}</p>
@@ -205,7 +205,7 @@ export default function InviteClientModal({
           </div>
           <button 
             onClick={handleResetAndClose} 
-            className="p-1.5 rounded-lg hover:bg-white/[0.06] text-muted hover:text-main transition-colors"
+            className="p-1.5 rounded-lg hover:bg-ink/[0.06] text-muted hover:text-main transition-colors"
           >
             <X size={18} />
           </button>
@@ -216,8 +216,8 @@ export default function InviteClientModal({
           <button
             onClick={() => setActiveTab('invite')}
             className={`pb-2.5 px-3 border-b-2 transition-all ${
-              activeTab === 'invite' 
-                ? 'border-[#FF6B4A] text-main font-bold' 
+ activeTab === 'invite' 
+                ? 'border-accent text-main font-semibold' 
                 : 'border-transparent text-muted hover:text-main'
             }`}
           >
@@ -226,8 +226,8 @@ export default function InviteClientModal({
           <button
             onClick={() => setActiveTab('manage')}
             className={`pb-2.5 px-3 border-b-2 transition-all ${
-              activeTab === 'manage' 
-                ? 'border-[#FF6B4A] text-main font-bold' 
+ activeTab === 'manage' 
+                ? 'border-accent text-main font-semibold' 
                 : 'border-transparent text-muted hover:text-main'
             }`}
           >
@@ -240,32 +240,32 @@ export default function InviteClientModal({
           {activeTab === 'invite' ? (
             createdInvite ? (
               /* Success & Link Generated View */
-              <div className="p-5 bg-emerald-950/20 border border-emerald-500/20 rounded-xl space-y-4 text-center animate-fade-in">
-                <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
+              <div className="p-5 bg-success/5 border border-success/20 rounded-xl space-y-4 text-center animate-fade-in">
+                <div className="w-12 h-12 rounded-full bg-success/20 text-success flex items-center justify-center mx-auto">
                   <CheckCircle2 size={24} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-emerald-300">Invitation Link Generated</h3>
+                  <h3 className="text-sm font-semibold text-success">Invitation Link Generated</h3>
                   <p className="text-xs text-muted mt-1 leading-relaxed">
-                    A cryptographically verified invitation has been created for <strong className="text-main">{createdInvite.email}</strong>.
+                    A single-use invitation link has been created for <strong className="text-main">{createdInvite.email}</strong>.
                     Send this link to the client to let them sign up or claim their client portal.
                   </p>
                 </div>
 
                 <div className="p-3 bg-app rounded-lg border border-divider text-left space-y-2">
-                  <div className="flex items-center justify-between text-[11px] text-muted font-mono">
+                  <div className="flex items-center justify-between text-2xs text-muted tabular-nums">
                     <span>Single-use link expires in 7 days</span>
-                    <span className="text-emerald-400 font-bold">READY</span>
+                    <span className="text-success font-semibold">Ready</span>
                   </div>
                   <div className="flex items-center gap-2 bg-card-bg p-2 rounded border border-divider">
                     <input 
                       readOnly 
                       value={createdInvite.inviteUrl} 
-                      className="bg-transparent text-xs font-mono text-zinc-300 w-full outline-none truncate selection:bg-[#FF6B4A]/30"
+                      className="bg-transparent text-xs tabular-nums text-main w-full outline-none truncate selection:bg-accent/30"
                     />
                     <button
                       onClick={handleCopyLink}
-                      className="px-3 py-1.5 bg-[#FF6B4A] hover:bg-[#FF5530] text-main rounded text-xs font-bold transition-all flex items-center gap-1.5 shrink-0"
+                      className="btn btn-primary btn-sm shrink-0"
                     >
                       {copied ? <Check size={13} /> : <Copy size={13} />}
                       <span>{copied ? 'Copied!' : 'Copy'}</span>
@@ -287,7 +287,7 @@ export default function InviteClientModal({
                   </button>
                   <button
                     onClick={handleResetAndClose}
-                    className="flex-1 py-2 bg-[#FF6B4A] hover:bg-[#FF5530] text-main rounded-lg text-xs font-bold transition-colors"
+                    className="flex-1 py-2 bg-accent hover:bg-accent-hover text-accent-fg rounded-lg text-xs font-semibold transition-colors"
                   >
                     Done
                   </button>
@@ -296,11 +296,11 @@ export default function InviteClientModal({
             ) : (
               /* Create Form */
               <form onSubmit={handleCreateInvite} className="space-y-4">
-                <div className="p-3 bg-emerald-950/20 border border-emerald-500/20 rounded-lg flex items-start gap-2.5">
-                  <Shield size={16} className="text-emerald-400 shrink-0 mt-0.5" />
+                <div className="p-3 bg-success/5 border border-success/20 rounded-lg flex items-start gap-2.5">
+                  <Shield size={16} className="text-success shrink-0 mt-0.5" />
                   <div className="text-xs text-muted space-y-0.5">
-                    <span className="font-bold text-emerald-400 block">Atomic Client Account Linking</span>
-                    <p className="text-[11px] text-muted">
+                    <span className="font-semibold text-success block">Atomic Client Account Linking</span>
+                    <p className="text-2xs text-muted">
                       Generates a secure, 7-day single-use token that automatically links the client record, project room, and invoice ledger upon acceptance.
                     </p>
                   </div>
@@ -309,13 +309,13 @@ export default function InviteClientModal({
                 {/* Existing Client Picker */}
                 {clients.length > 0 && (
                   <div>
-                    <label className="text-xs font-semibold text-muted block mb-1">
+                    <label htmlFor="inviteclientmodal-select-existing-client-record-op" className="text-xs font-semibold text-muted block mb-1">
                       Select Existing Client Record (Optional)
                     </label>
-                    <select
+                    <select id="inviteclientmodal-select-existing-client-record-op"
                       value={selectedClientId}
                       onChange={(e) => handleSelectClient(e.target.value)}
-                      className="w-full bg-hover border border-divider rounded-lg px-3 py-2 text-xs text-main focus:outline-none focus:border-[#FF6B4A]"
+                      className="w-full bg-hover border border-divider rounded-lg px-3 py-2 text-xs text-main focus:outline-none focus:border-accent"
                     >
                       <option value="">-- Choose existing client or enter new below --</option>
                       {clients.map(c => (
@@ -329,72 +329,72 @@ export default function InviteClientModal({
 
                 {/* Full Name */}
                 <div>
-                  <label className="text-xs font-semibold text-muted block mb-1">
+                  <label htmlFor="inviteclientmodal-client-contact-name" className="text-xs font-semibold text-muted block mb-1">
                     Client Contact Name
                   </label>
                   <div className="relative">
                     <User size={14} className="absolute left-3 top-2.5 text-muted" />
-                    <input
+                    <input id="inviteclientmodal-client-contact-name"
                       type="text"
                       placeholder="e.g. Sarah Jenkins"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="w-full bg-hover border border-divider rounded-lg pl-9 pr-3 py-2 text-xs text-main focus:outline-none focus:border-[#FF6B4A]"
+                      className="w-full bg-hover border border-divider rounded-lg pl-9 pr-3 py-2 text-xs text-main focus:outline-none focus:border-accent"
                     />
                   </div>
                 </div>
 
                 {/* Email */}
                 <div>
-                  <label className="text-xs font-semibold text-muted block mb-1">
-                    Client Email Address <span className="text-[#FF6B4A]">*</span>
+                  <label htmlFor="inviteclientmodal-client-email-address" className="text-xs font-semibold text-muted block mb-1">
+                    Client Email Address <span className="text-accent">*</span>
                   </label>
                   <div className="relative">
                     <Mail size={14} className="absolute left-3 top-2.5 text-muted" />
-                    <input
+                    <input id="inviteclientmodal-client-email-address"
                       type="email"
                       required
                       placeholder="e.g. client@example.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full bg-hover border border-divider rounded-lg pl-9 pr-3 py-2 text-xs text-main focus:outline-none focus:border-[#FF6B4A]"
+                      className="w-full bg-hover border border-divider rounded-lg pl-9 pr-3 py-2 text-xs text-main focus:outline-none focus:border-accent"
                     />
                   </div>
                 </div>
 
                 {/* Permissions Toggles */}
                 <div className="p-3.5 bg-hover rounded-xl border border-divider space-y-2.5">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-muted block">
+                  <span className="text-2xs text-muted block">
                     Client Contact Access Controls
                   </span>
 
                   <label className="flex items-center justify-between cursor-pointer text-xs">
-                    <span className="text-zinc-300">Approve Milestones & Deliverables</span>
+                    <span className="text-main">Approve Milestones & Deliverables</span>
                     <input
                       type="checkbox"
                       checked={canApprove}
                       onChange={(e) => setCanApprove(e.target.checked)}
-                      className="rounded border-divider text-[#FF6B4A] focus:ring-0 w-4 h-4"
+                      className="rounded border-divider text-accent focus:ring-0 w-4 h-4"
                     />
                   </label>
 
                   <label className="flex items-center justify-between cursor-pointer text-xs">
-                    <span className="text-zinc-300">Submit Scope Change Requests</span>
+                    <span className="text-main">Submit Scope Change Requests</span>
                     <input
                       type="checkbox"
                       checked={canRequestChanges}
                       onChange={(e) => setCanRequestChanges(e.target.checked)}
-                      className="rounded border-divider text-[#FF6B4A] focus:ring-0 w-4 h-4"
+                      className="rounded border-divider text-accent focus:ring-0 w-4 h-4"
                     />
                   </label>
 
                   <label className="flex items-center justify-between cursor-pointer text-xs">
-                    <span className="text-zinc-300">View Invoices & Financial Statements</span>
+                    <span className="text-main">View Invoices & Financial Statements</span>
                     <input
                       type="checkbox"
                       checked={canViewFinancials}
                       onChange={(e) => setCanViewFinancials(e.target.checked)}
-                      className="rounded border-divider text-[#FF6B4A] focus:ring-0 w-4 h-4"
+                      className="rounded border-divider text-accent focus:ring-0 w-4 h-4"
                     />
                   </label>
                 </div>
@@ -402,7 +402,7 @@ export default function InviteClientModal({
                 <button
                   type="submit"
                   disabled={generating}
-                  className="w-full py-2.5 bg-[#FF6B4A] hover:bg-[#FF5530] text-main rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-md disabled:opacity-50"
+                  className="w-full py-2.5 bg-accent hover:bg-accent-hover text-accent-fg rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2 shadow-md disabled:opacity-50"
                 >
                   {generating ? (
                     <>
@@ -423,12 +423,12 @@ export default function InviteClientModal({
             <div className="space-y-3">
               {loadingInvites ? (
                 <div className="py-8 text-center text-xs text-muted space-y-2">
-                  <RefreshCw size={16} className="animate-spin mx-auto text-[#FF6B4A]" />
+                  <RefreshCw size={16} className="animate-spin mx-auto text-accent" />
                   <span>Loading invitations...</span>
                 </div>
               ) : invitesList.length === 0 ? (
                 <div className="py-8 text-center text-xs text-muted space-y-2">
-                  <Clock size={20} className="mx-auto text-zinc-600" />
+                  <Clock size={20} className="mx-auto text-muted" />
                   <p>No invitations created for this project yet.</p>
                 </div>
               ) : (
@@ -446,24 +446,24 @@ export default function InviteClientModal({
                       >
                         <div className="min-w-0 space-y-0.5">
                           <div className="flex items-center gap-2">
-                            <span className="font-bold text-main truncate">
+                            <span className="font-semibold text-main truncate">
                               {inv.client?.name || inv.email}
                             </span>
-                            <span className={`text-[10px] px-2 py-0.5 rounded font-mono uppercase font-bold ${
-                              isAccepted 
-                                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
+                            <span className={`text-2xs px-2 py-0.5 rounded font-medium capitalize ${
+ isAccepted 
+                                ? 'bg-success/20 text-success border border-success/30' 
                                 : isPending && !isExpired
-                                ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                                : 'bg-red-500/20 text-red-400 border border-red-500/30'
+                                ? 'bg-warning/20 text-warning border border-warning/30'
+                                : 'bg-danger/20 text-danger border border-danger/30'
                             }`}>
                               {isAccepted ? 'Accepted' : isExpired ? 'Expired' : isRevoked ? 'Revoked' : 'Pending'}
                             </span>
                           </div>
 
-                          <div className="text-[11px] text-muted truncate">
+                          <div className="text-2xs text-muted truncate">
                             {inv.email}
                             {isAccepted && inv.accepted_user && (
-                              <span className="text-zinc-500 ml-1.5">
+                              <span className="text-muted ml-1.5">
                                 • Claimed by {inv.accepted_user.email}
                               </span>
                             )}
@@ -479,7 +479,7 @@ export default function InviteClientModal({
                                 navigator.clipboard.writeText(url);
                                 toast.success('Invite link copied to clipboard!');
                               }}
-                              className="p-1.5 rounded-lg bg-card-bg hover:bg-white/[0.08] text-muted hover:text-main border border-divider transition-colors"
+                              className="p-1.5 rounded-lg bg-card-bg hover:bg-ink/[0.08] text-muted hover:text-main border border-divider transition-colors"
                               title="Copy Link"
                             >
                               <Copy size={13} />
@@ -489,7 +489,7 @@ export default function InviteClientModal({
                           <button
                             disabled={actionLoadingId === inv.id}
                             onClick={() => handleResend(inv.id)}
-                            className="p-1.5 rounded-lg bg-card-bg hover:bg-white/[0.08] text-muted hover:text-main border border-divider transition-colors disabled:opacity-50"
+                            className="p-1.5 rounded-lg bg-card-bg hover:bg-ink/[0.08] text-muted hover:text-main border border-divider transition-colors disabled:opacity-50"
                             title="Resend Invite (Generates fresh link)"
                           >
                             <RefreshCw size={13} className={actionLoadingId === inv.id ? 'animate-spin' : ''} />
@@ -499,7 +499,7 @@ export default function InviteClientModal({
                             <button
                               disabled={actionLoadingId === inv.id}
                               onClick={() => handleRevoke(inv.id)}
-                              className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 transition-colors disabled:opacity-50"
+                              className="p-1.5 rounded-lg bg-danger/10 hover:bg-danger/20 text-danger border border-danger/20 transition-colors disabled:opacity-50"
                               title="Revoke Invite"
                             >
                               <Trash2 size={13} />
