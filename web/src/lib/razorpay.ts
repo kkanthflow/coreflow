@@ -1,3 +1,4 @@
+import { supabase } from './supabase';
 /**
  * Helper to dynamically load the Razorpay Checkout script.
  * Avoids bundle bloat while ensuring high reliability.
@@ -222,9 +223,13 @@ export async function initiateStandardCheckoutAndVerify(params: InitiateStandard
 
   try {
     // 1. Create order on backend
+    const { data: sessionData } = await supabase.auth.getSession();
     const orderRes = await fetch(`${apiUrl}/create-order`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(sessionData.session ? { Authorization: `Bearer ${sessionData.session.access_token}` } : {}),
+      },
       body: JSON.stringify({
         amount: params.amountInPaise,
         currency: params.currency || 'INR',

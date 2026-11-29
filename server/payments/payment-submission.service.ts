@@ -15,6 +15,47 @@ export interface PaymentSubmissionPayload {
   mime_type?: string;
 }
 
+/**
+ * Access rules for payment submissions. These handlers use the service role, so RLS doesn't
+ * apply: every read and decision must check the caller against the submission's owner/org.
+ */
+const STAFF_ROLES_DENIED = ['client', 'guest'];
+
+async function isOrgStaff(userId: string, orgId?: string | null): Promise<boolean> {
+  if (!orgId) return false;
+  const { data } = await supabaseAdmin
+    .from('user_organizations')
+    .select('role')
+    .eq('org_id', orgId)
+    .eq('user_id', userId)
+    .maybeSingle();
+  return !!data && !STAFF_ROLES_DENIED.includes(String(data.role));
+}
+
+/** Staff of the invoice's workspace (or the solo owner) may confirm, reject and view. */
+async function canReview(userId: string, sub: { organization_id?: string | null; owner_id?: string | null }) {
+  if (sub.owner_id && sub.owner_id === userId) return true;
+  return isOrgStaff(userId, sub.organization_id);
+}
+
+/** The submitter and the client's portal user may also view their own receipt. */
+async function canView(userId: string, sub: { organization_id?: string | null; owner_id?: string | null; submitted_by?: string | null; client_id?: string | null }) {
+  if (sub.submitted_by === userId) return true;
+  if (await canReview(userId, sub)) return true;
+  if (!sub.client_id) return false;
+  const { data } = await supabaseAdmin.from('clients').select('id').eq('id', sub.client_id).eq('user_id', userId).maybeSingle();
+  return !!data;
+}
+
+async function loadForAccess(submissionId: string) {
+  const { data } = await supabaseAdmin
+    .from('payment_submissions')
+    .select('id, organization_id, owner_id, submitted_by, client_id')
+    .eq('id', submissionId)
+    .maybeSingle();
+  return data;
+}
+
 export class PaymentSubmissionService {
   /**
    * Magic bytes header inspection to prevent spoofed file extensions
@@ -280,6 +321,10 @@ export class PaymentSubmissionService {
         q = q.eq('submitted_by', userId);
       }
     } else if (orgId) {
+      // The org comes from a request header: confirm the caller actually works there.
+      if (!(await isOrgStaff(userId, orgId))) {
+        throw new Error('Forbidden: you are not a member of this organisation');
+      }
       q = q.eq('organization_id', orgId);
     } else {
       q = q.eq('owner_id', userId);
@@ -305,6 +350,12 @@ export class PaymentSubmissionService {
 
     if (userProfile?.role === 'client') {
       throw new Error('Forbidden: Clients cannot confirm their own payment submissions');
+    }
+
+    const target = await loadForAccess(submissionId);
+    if (!target) throw new Error('Payment submission not found');
+    if (!(await canReview(staffId, target))) {
+      throw new Error('Forbidden: only staff of the invoice’s workspace can confirm this payment');
     }
 
     // Call atomic stored procedure
@@ -388,6 +439,12 @@ export class PaymentSubmissionService {
       throw new Error('Forbidden: Clients cannot reject payment submissions');
     }
 
+    const target = await loadForAccess(submissionId);
+    if (!target) throw new Error('Payment submission not found');
+    if (!(await canReview(staffId, target))) {
+      throw new Error('Forbidden: only staff of the invoice’s workspace can reject this payment');
+    }
+
     const { data, error } = await supabaseAdmin.rpc('reject_payment_submission', {
       p_submission_id: submissionId,
       p_staff_id: staffId,
@@ -456,7 +513,8 @@ export class PaymentSubmissionService {
       .eq('id', submissionId)
       .single();
 
-    if (error || !submission) {
+    // Same message whether it doesn't exist or isn't theirs, so IDs can't be probed.
+    if (error || !submission || !(await canView(userId, submission))) {
       throw new Error('Submission not found');
     }
 

@@ -2,6 +2,33 @@ import { Request, Response } from 'express';
 import { MeetingsService } from './meetings.service.js';
 import { LiveKitService } from './livekit.service.js';
 
+/**
+ * Same rule as joining: the host, an invited or admitted participant, or a member of the
+ * meeting's organisation. (These handlers use the service role, so RLS doesn't apply.)
+ */
+async function canAccessMeeting(meeting: any, userId: string): Promise<boolean> {
+  if (!meeting || !userId) return false;
+  if (meeting.host_id === userId) return true;
+  const db = MeetingsService.getSupabase();
+  const [inv, part] = await Promise.all([
+    db.from('meeting_invitations').select('id').eq('meeting_id', meeting.id).eq('user_id', userId).maybeSingle(),
+    db.from('meeting_participants').select('id').eq('meeting_id', meeting.id).eq('user_id', userId).maybeSingle(),
+  ]);
+  if (inv.data || part.data) return true;
+  if (!meeting.workspace_id) return false;
+  const { data: ws } = await db.from('workspaces').select('organization_id').eq('id', meeting.workspace_id).maybeSingle();
+  if (!ws?.organization_id) return false;
+  const { data: uo } = await db.from('user_organizations').select('id').eq('org_id', ws.organization_id).eq('user_id', userId).maybeSingle();
+  return !!uo;
+}
+
+/** Never send the password hash to the browser. */
+function publicMeeting(meeting: any) {
+  if (!meeting) return meeting;
+  const { hashed_password: _omit, ...rest } = meeting;
+  return rest;
+}
+
 export class MeetingsController {
   static async createMeeting(req: Request, res: Response) {
     try {
@@ -35,7 +62,7 @@ export class MeetingsController {
       const { id } = req.params;
       const meeting = await (MeetingsService.getMeetingById(id) as any);
       if (!meeting) return res.status(404).json({ error: 'Meeting not found' });
-      res.json({ meeting });
+      res.json({ meeting: publicMeeting(meeting) });
     } catch (error: any) {
       console.error('Error fetching meeting:', error);
       res.status(500).json({ error: 'Failed to fetch meeting' });
@@ -248,11 +275,15 @@ export class MeetingsController {
   static async getNotes(req: Request, res: Response) {
     try {
       const { id } = req.params;
+      const meeting = await (MeetingsService.getMeetingById(id) as any);
+      if (!meeting || !(await canAccessMeeting(meeting, (req as any).user?.id))) {
+        return res.status(404).json({ error: 'Meeting not found' });
+      }
       
       const { data, error } = await MeetingsService.getSupabase()
         .from('meeting_notes')
         .select('*')
-        .eq('meeting_id', id)
+        .eq('meeting_id', meeting.id)
         .maybeSingle();
 
       if (error && error.code !== 'PGRST116') {
@@ -271,12 +302,16 @@ export class MeetingsController {
       const { user } = req as any;
       const { id } = req.params;
       const { content } = req.body;
+      const meeting = await (MeetingsService.getMeetingById(id) as any);
+      if (!meeting || !(await canAccessMeeting(meeting, user?.id))) {
+        return res.status(404).json({ error: 'Meeting not found' });
+      }
 
       const { data, error } = await MeetingsService.getSupabase()
         .from('meeting_notes')
         .upsert(
           {
-            meeting_id: id,
+            meeting_id: meeting.id,
             content,
             updated_by: user.id,
             updated_at: new Date().toISOString(),

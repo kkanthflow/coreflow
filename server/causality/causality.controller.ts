@@ -1,5 +1,15 @@
 import { Request, Response } from 'express';
 import { CausalityService } from './causality.service';
+import { assertCanView, assertStaff, projectRole, projectIdOfChangeRequest, projectIdOfInvite, ForbiddenError } from './project-access';
+
+/** 403 for access failures; other errors keep their existing handling. */
+function denied(res: Response, error: unknown): boolean {
+  if (error instanceof ForbiddenError) {
+    res.status(403).json({ error: error.message });
+    return true;
+  }
+  return false;
+}
 
 export class CausalityController {
   static async getWhyDelivery(req: any, res: Response) {
@@ -7,9 +17,12 @@ export class CausalityController {
       const projectId = req.query.projectId as string;
       if (!projectId) return res.status(400).json({ error: 'projectId is required' });
 
+      await assertCanView(req.user.id, projectId);
+
       const data = await CausalityService.explainDelivery(projectId, req.user.id);
       res.json(data);
     } catch (error: any) {
+      if (denied(res, error)) return;
       res.status(500).json({ error: error.message || 'Failed to trace delivery causality' });
     }
   }
@@ -19,9 +32,12 @@ export class CausalityController {
       const projectId = req.query.projectId as string;
       if (!projectId) return res.status(400).json({ error: 'projectId is required' });
 
+      await assertCanView(req.user.id, projectId);
+
       const data = await CausalityService.explainCost(projectId, req.user.id);
       res.json(data);
     } catch (error: any) {
+      if (denied(res, error)) return;
       res.status(500).json({ error: error.message || 'Failed to trace cost causality' });
     }
   }
@@ -31,9 +47,12 @@ export class CausalityController {
       const projectId = req.query.projectId as string;
       if (!projectId) return res.status(400).json({ error: 'projectId is required' });
 
+      await assertCanView(req.user.id, projectId);
+
       const data = await CausalityService.explainProgress(projectId, req.user.id);
       res.json(data);
     } catch (error: any) {
+      if (denied(res, error)) return;
       res.status(500).json({ error: error.message || 'Failed to trace progress causality' });
     }
   }
@@ -43,9 +62,12 @@ export class CausalityController {
       const projectId = req.query.projectId as string;
       if (!projectId) return res.status(400).json({ error: 'projectId is required' });
 
+      await assertCanView(req.user.id, projectId);
+
       const data = await CausalityService.explainScope(projectId, req.user.id);
       res.json(data);
     } catch (error: any) {
+      if (denied(res, error)) return;
       res.status(500).json({ error: error.message || 'Failed to trace scope causality' });
     }
   }
@@ -55,9 +77,12 @@ export class CausalityController {
       const projectId = req.query.projectId as string;
       if (!projectId) return res.status(400).json({ error: 'projectId is required' });
 
+      await assertCanView(req.user.id, projectId);
+
       const data = await CausalityService.getProjectDNA(projectId, req.user.id);
       res.json(data);
     } catch (error: any) {
+      if (denied(res, error)) return;
       res.status(500).json({ error: error.message || 'Failed to fetch Project DNA graph' });
     }
   }
@@ -67,9 +92,12 @@ export class CausalityController {
       const projectId = req.query.projectId as string;
       if (!projectId) return res.status(400).json({ error: 'projectId is required' });
 
+      await assertCanView(req.user.id, projectId);
+
       const data = await CausalityService.getProjectProof(projectId, req.user.id);
       res.json(data);
     } catch (error: any) {
+      if (denied(res, error)) return;
       res.status(500).json({ error: error.message || 'Failed to fetch Proof data' });
     }
   }
@@ -79,9 +107,12 @@ export class CausalityController {
       const projectId = req.query.projectId as string;
       if (!projectId) return res.status(400).json({ error: 'projectId is required' });
 
+      await assertCanView(req.user.id, projectId);
+
       const data = await CausalityService.getCommitmentHistory(projectId, req.user.id);
       res.json(data);
     } catch (error: any) {
+      if (denied(res, error)) return;
       res.status(500).json({ error: error.message || 'Failed to fetch commitment history' });
     }
   }
@@ -89,9 +120,12 @@ export class CausalityController {
   static async createChangeRequest(req: any, res: Response) {
     try {
       const payload = req.body;
+      const role = await projectRole(req.user.id, payload?.projectId);
+      if (!(role.kind === 'staff' || (role.kind === 'client' && role.canRequestChanges))) throw new ForbiddenError();
       const data = await CausalityService.createChangeRequest(payload, req.user.id);
       res.json(data);
     } catch (error: any) {
+      if (denied(res, error)) return;
       res.status(500).json({ error: error.message || 'Failed to create change request' });
     }
   }
@@ -104,9 +138,14 @@ export class CausalityController {
         return res.status(400).json({ error: 'Invalid decision' });
       }
 
+      // Clients with approval rights accept or reject; the project's team can decide or withdraw.
+      const role = await projectRole(req.user.id, (await projectIdOfChangeRequest(id)) || '');
+      const allowed = role.kind === 'staff' || (role.kind === 'client' && role.canApprove && decision !== 'withdrawn');
+      if (!allowed) throw new ForbiddenError();
       const data = await CausalityService.decideChangeRequest(id, decision, notes, req.user.id);
       res.json(data);
     } catch (error: any) {
+      if (denied(res, error)) return;
       res.status(500).json({ error: error.message || 'Failed to decide change request' });
     }
   }
@@ -118,6 +157,7 @@ export class CausalityController {
       if (!data) return res.status(404).json({ error: 'Project receipt not found' });
       res.json(data);
     } catch (error: any) {
+      if (denied(res, error)) return;
       res.status(500).json({ error: error.message || 'Failed to fetch receipt' });
     }
   }
@@ -127,9 +167,12 @@ export class CausalityController {
       const projectId = req.query.projectId as string;
       if (!projectId) return res.status(400).json({ error: 'projectId is required' });
 
+      await assertCanView(req.user.id, projectId);
+
       const data = await CausalityService.getResponsibilityState(projectId, req.user.id);
       res.json(data);
     } catch (error: any) {
+      if (denied(res, error)) return;
       res.status(500).json({ error: error.message || 'Failed to fetch responsibility status' });
     }
   }
@@ -139,9 +182,12 @@ export class CausalityController {
       const { projectId, sealNotes } = req.body;
       if (!projectId) return res.status(400).json({ error: 'projectId is required' });
 
+      await assertStaff(req.user.id, projectId);
+
       const data = await CausalityService.sealProject(projectId, sealNotes, req.user.id);
       res.json(data);
     } catch (error: any) {
+      if (denied(res, error)) return;
       res.status(500).json({ error: error.message || 'Failed to seal project' });
     }
   }
@@ -154,9 +200,12 @@ export class CausalityController {
         return res.status(400).json({ error: 'projectId and targetDate are required' });
       }
 
+      await assertCanView(req.user.id, projectId);
+
       const data = await CausalityService.getPlaybackState(projectId, targetDate, req.user.id);
       res.json(data);
     } catch (error: any) {
+      if (denied(res, error)) return;
       res.status(500).json({ error: error.message || 'Failed to fetch historical playback state' });
     }
   }
@@ -170,27 +219,34 @@ export class CausalityController {
         return res.status(400).json({ error: 'projectId, dateA, and dateB are required' });
       }
 
+      await assertCanView(req.user.id, projectId);
+
       const data = await CausalityService.compareStates(projectId, dateA, dateB, req.user.id);
       res.json(data);
     } catch (error: any) {
+      if (denied(res, error)) return;
       res.status(500).json({ error: error.message || 'Failed to compare historical project states' });
     }
   }
 
   static async provisionClientUser(req: any, res: Response) {
     try {
+      await assertStaff(req.user.id, req.body?.projectId);
       const data = await CausalityService.provisionClientUser(req.body, req.user.id);
       res.json(data);
     } catch (error: any) {
+      if (denied(res, error)) return;
       res.status(500).json({ error: error.message || 'Failed to create client user account' });
     }
   }
 
   static async createProjectInvite(req: any, res: Response) {
     try {
+      await assertStaff(req.user.id, req.body?.projectId);
       const data = await CausalityService.createProjectInvite(req.body, req.user.id);
       res.json(data);
     } catch (error: any) {
+      if (denied(res, error)) return;
       res.status(400).json({ error: error.message || 'Failed to create project invitation' });
     }
   }
@@ -199,9 +255,11 @@ export class CausalityController {
     try {
       const { projectId } = req.query;
       if (!projectId) return res.status(400).json({ error: 'projectId is required' });
+      await assertStaff(req.user.id, projectId as string);
       const data = await CausalityService.listProjectInvites(projectId as string);
       res.json(data);
     } catch (error: any) {
+      if (denied(res, error)) return;
       res.status(500).json({ error: error.message || 'Failed to fetch project invites' });
     }
   }
@@ -212,6 +270,7 @@ export class CausalityController {
       const data = await CausalityService.getInviteDetails(token);
       res.json(data);
     } catch (error: any) {
+      if (denied(res, error)) return;
       res.status(400).json({ error: error.message || 'Failed to fetch invitation details' });
     }
   }
@@ -222,6 +281,7 @@ export class CausalityController {
       const data = await CausalityService.acceptProjectInvite(token, req.user.id, req.user.email);
       res.json(data);
     } catch (error: any) {
+      if (denied(res, error)) return;
       res.status(400).json({ error: error.message || 'Failed to accept invitation' });
     }
   }
@@ -229,9 +289,11 @@ export class CausalityController {
   static async resendProjectInvite(req: any, res: Response) {
     try {
       const { inviteId } = req.body;
+      await assertStaff(req.user.id, (await projectIdOfInvite(inviteId)) || '');
       const data = await CausalityService.resendProjectInvite(inviteId, req.user.id);
       res.json(data);
     } catch (error: any) {
+      if (denied(res, error)) return;
       res.status(400).json({ error: error.message || 'Failed to resend invitation' });
     }
   }
@@ -239,9 +301,11 @@ export class CausalityController {
   static async revokeProjectInvite(req: any, res: Response) {
     try {
       const { inviteId } = req.body;
+      await assertStaff(req.user.id, (await projectIdOfInvite(inviteId)) || '');
       const data = await CausalityService.revokeProjectInvite(inviteId, req.user.id);
       res.json(data);
     } catch (error: any) {
+      if (denied(res, error)) return;
       res.status(400).json({ error: error.message || 'Failed to revoke invitation' });
     }
   }
@@ -251,6 +315,7 @@ export class CausalityController {
       const data = await CausalityService.createProject(req.body, req.user.id);
       res.json(data);
     } catch (error: any) {
+      if (denied(res, error)) return;
       res.status(500).json({ error: error.message || 'Failed to initialize project' });
     }
   }

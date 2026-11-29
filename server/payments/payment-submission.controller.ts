@@ -29,7 +29,7 @@ export class PaymentSubmissionController {
       res.status(200).json(result);
     } catch (err: any) {
       console.error('[PaymentSubmissionController.listSubmissions] Error:', err);
-      res.status(500).json({
+      res.status(String(err?.message || '').startsWith('Forbidden') ? 403 : 500).json({
         success: false,
         error: err.message || 'Failed to list payment submissions'
       });

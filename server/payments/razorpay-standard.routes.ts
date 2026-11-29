@@ -1,6 +1,23 @@
 import { Router, Request, Response } from 'express';
 import crypto from 'crypto';
 import Razorpay from 'razorpay';
+import { supabaseAdmin } from '../_core/supabase';
+
+/** Only signed-in users may create gateway orders (it spends against the merchant account). */
+async function requireSignedIn(req: Request, res: Response, next: () => void) {
+  const header = String(req.headers.authorization || '');
+  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  if (!token) {
+    res.status(401).json({ error: 'Sign in to start a payment.' });
+    return;
+  }
+  const { data, error } = await supabaseAdmin.auth.getUser(token);
+  if (error || !data.user) {
+    res.status(401).json({ error: 'Your session has expired. Sign in again.' });
+    return;
+  }
+  next();
+}
 
 export const razorpayStandardRouter = Router();
 
@@ -22,7 +39,7 @@ function getRazorpayClient(): { client: any; keyId: string; keySecret: string } 
  * Request body: { amount (in paise, >= 100), currency?: string, receipt?: string, notes?: object }
  * Return: { order_id, amount, currency, key_id }
  */
-razorpayStandardRouter.post('/create-order', async (req: Request, res: Response) => {
+razorpayStandardRouter.post('/create-order', requireSignedIn, async (req: Request, res: Response) => {
   try {
     const { amount, currency = 'INR', receipt, notes } = req.body;
 

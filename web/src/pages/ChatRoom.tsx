@@ -550,16 +550,11 @@ export default function ChatRoom() {
       const fileExt = file.name.split('.').pop();
       const filePath = `chat/${channelId}/${Date.now()}_${Math.random().toString(36).substring(2, 8)}.${fileExt}`;
 
-      // Upload to supabase storage (avatars / chat bucket or fallback)
-      let uploadBucket = 'chat-attachments';
-      let uploadResult = await supabase.storage.from(uploadBucket).upload(filePath, file);
-
-      if (uploadResult.error) {
-        // Fallback to avatars bucket if chat-attachments does not exist
-        uploadBucket = 'avatars';
-        uploadResult = await supabase.storage.from(uploadBucket).upload(filePath, file);
-      }
-
+      // Chat files go only to the chat-attachments bucket. (The old fallback to the public
+      // avatars bucket was rejected by its per-user folder rule, and would have made private
+      // chat files public if it ever succeeded.)
+      const uploadBucket = 'chat-attachments';
+      const uploadResult = await supabase.storage.from(uploadBucket).upload(filePath, file);
       if (uploadResult.error) throw uploadResult.error;
 
       const { data: { publicUrl } } = supabase.storage.from(uploadBucket).getPublicUrl(filePath);

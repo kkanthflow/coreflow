@@ -567,10 +567,12 @@ workflowsRouter.get('/approvals/pending', async (req: Request, res: Response) =>
   }
 
   try {
+    // Only this account's approvals. (This runs with the service role, so RLS doesn't filter it.)
     const { data: approvals, error } = await supabaseAdmin
       .from('workflow_approvals')
-      .select('*, workflow:workflows(name, category)')
+      .select('*, workflow:workflows!inner(name, category, account_id)')
       .eq('status', 'pending')
+      .eq('workflow.account_id', auth.accountId)
       .order('created_at', { ascending: false });
 
     if (error) throw error;
@@ -597,6 +599,31 @@ workflowsRouter.post('/approvals/:id/decide', async (req: Request, res: Response
   }
 
   try {
+    // The approval must belong to this account, still be pending, and the caller must be allowed
+    // to decide it: its assigned approver, or an owner/administrator of the organisation.
+    const { data: approval } = await supabaseAdmin
+      .from('workflow_approvals')
+      .select('id, status, assigned_approver_id, workflow:workflows!inner(account_id)')
+      .eq('id', req.params.id)
+      .maybeSingle();
+    const ownerAccountId = (approval?.workflow as { account_id?: string } | null)?.account_id;
+    if (!approval || ownerAccountId !== auth.accountId) {
+      res.status(404).json({ error: 'Approval not found or access denied.' });
+      return;
+    }
+    if (approval.status !== 'pending') {
+      res.status(409).json({ error: `This approval was already ${approval.status}.` });
+      return;
+    }
+    const isAssignee = approval.assigned_approver_id === auth.userId;
+    const isOrgAdmin = auth.accountType === 'organization' && ['owner', 'administrator'].includes(auth.orgRole || '');
+    const isSoloOwner = auth.accountType === 'freelancer' && auth.accountId === auth.userId;
+    const unassignedManager = !approval.assigned_approver_id && ['owner', 'administrator', 'manager'].includes(auth.orgRole || '');
+    if (!isAssignee && !isOrgAdmin && !isSoloOwner && !unassignedManager) {
+      res.status(403).json({ error: 'Only the assigned approver or an organisation admin can decide this approval.' });
+      return;
+    }
+
     if (decision === 'approved') {
       const result = await WorkflowEngine.resumeApprovedExecution(req.params.id, auth.userId, notes);
       if (!result.success) {
@@ -612,7 +639,7 @@ workflowsRouter.post('/approvals/:id/decide', async (req: Request, res: Response
         decision_notes: notes || null,
         decided_at: nowIso,
         updated_at: nowIso,
-      }).eq('id', req.params.id);
+      }).eq('id', req.params.id).eq('status', 'pending');
 
       res.json({ success: true, status: 'rejected' });
     }
@@ -641,8 +668,10 @@ workflowsRouter.post('/webhook/:id', async (req: Request, res: Response) => {
 
     // Verify webhook secret if configured
     if (workflow.webhook_secret) {
-      const providedSecret = (req.headers['x-auvryn-secret'] as string) || req.query.secret;
-      if (providedSecret !== workflow.webhook_secret) {
+      const providedSecret = String((req.headers['x-auvryn-secret'] as string) || req.query.secret || '');
+      const given = Buffer.from(providedSecret);
+      const expected = Buffer.from(String(workflow.webhook_secret));
+      if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) {
         res.status(401).json({ error: 'Unauthorized webhook request. Secret mismatch.' });
         return;
       }
@@ -673,10 +702,16 @@ workflowsRouter.post('/webhook/:id', async (req: Request, res: Response) => {
 // 15. POST /api/workflows/cron — Scheduled Task Trigger Endpoint
 // ─────────────────────────────────────────────────────────────────────────────
 workflowsRouter.post('/cron', async (req: Request, res: Response) => {
-  const cronSecret = req.headers['x-cron-secret'] || req.query.secret;
-  const expectedSecret = process.env.CRON_SECRET || 'cf_internal_cron_secret_2026';
-
-  if (cronSecret !== expectedSecret && process.env.NODE_ENV === 'production') {
+  // No built-in fallback: the old default secret was committed to a public repository.
+  const expectedSecret = process.env.CRON_SECRET;
+  const provided = String(req.headers['x-cron-secret'] || req.query.secret || '');
+  if (!expectedSecret) {
+    res.status(503).json({ error: 'Scheduled runs are disabled: CRON_SECRET is not configured.' });
+    return;
+  }
+  const a = Buffer.from(provided);
+  const b = Buffer.from(expectedSecret);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
     res.status(401).json({ error: 'Unauthorized cron runner request.' });
     return;
   }
