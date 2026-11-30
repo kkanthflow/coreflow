@@ -14,11 +14,11 @@
           var p = location.pathname;
           var marketing = p === '/' || /^\/(landing|pricing|contact|privacy|privacy-policy|terms|terms-and-conditions|terms-of-service)\/?$/.test(p);
           if (!marketing) doc.setAttribute('data-zone', 'app');
-          // The homepage ships pre-built HTML. When the brand intro is about to play (the first page
+          // The public marketing pages ship pre-built HTML. When the brand intro is about to play (the first page
           // of a browser session, same rule as BrandIntro.tsx), cover that HTML until the intro
           // mounts, so visitors see the intro first rather than the page flashing beneath it.
           // BrandIntro removes the class; the timeout is a fallback if the app never starts.
-          var intro = p === '/' && !sessionStorage.getItem('auvryn_intro_session') &&
+          var intro = /^\/(pricing|contact|privacy|terms)?$/.test(p) && !sessionStorage.getItem('auvryn_intro_session') &&
             !/access_token|error_description|type=recovery/.test(location.hash + location.search);
           if (intro) {
             doc.classList.add('intro-pending');

@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom';
 import AuvrynLogo from '../components/AuvrynLogo';
 import { useAuth } from '../hooks/useAuth';
+import { usePageMeta } from '../lib/usePageMeta';
 
 export default function NotFound() {
+  // Unknown app paths still reach the app shell with a 200 (they could be client routes), so keep them out of search.
+  usePageMeta({ title: 'Page not found · Auvryn', index: false });
   const { session } = useAuth();
   const home = session?.user?.id ? '/dashboard' : '/';
 

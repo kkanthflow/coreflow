@@ -358,7 +358,7 @@ export default function Pricing() {
                 role="tab"
                 aria-selected={publicCategoryTab === cat}
                 onClick={() => setPublicCategoryTab(cat)}
-                className={`h-8 px-4 rounded-md text-sm font-medium transition-colors ${
+                className={`h-11 sm:h-8 px-4 rounded-md text-sm font-medium transition-colors ${
                   publicCategoryTab === cat ? 'bg-surface text-main shadow-xs' : 'text-muted hover:text-main'
                 }`}
               >

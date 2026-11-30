@@ -48,7 +48,8 @@ export function PublicHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          <ThemeToggle />
+          {/* 44px touch targets on phones and tablets; the compact size returns with the desktop nav */}
+          <ThemeToggle className="max-lg:h-11 max-lg:w-11" />
           {signedIn ? (
             <Link to="/dashboard" className="btn btn-primary btn-sm">Open workspace</Link>
           ) : (
@@ -59,7 +60,7 @@ export function PublicHeader() {
           )}
           <button
             type="button"
-            className="btn btn-ghost btn-icon lg:hidden"
+            className="btn btn-ghost btn-icon h-11 w-11 lg:hidden"
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
             aria-controls="public-mobile-nav"

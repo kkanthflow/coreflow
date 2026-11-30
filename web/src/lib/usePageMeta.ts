@@ -23,11 +23,21 @@ function setCanonical(href: string) {
   el.href = href;
 }
 
+export interface PageMeta { title: string; description?: string; path?: string; index?: boolean }
+
+/**
+ * Effects don't run during the build-time pre-render (src/prerender.tsx), so there the page's
+ * meta is recorded here and scripts/prerender.mjs writes it into the page's <head>.
+ * import.meta.env.SSR is false in the browser build, so this branch is removed from it.
+ */
+export const ssrMeta: { current: PageMeta | null } = { current: null };
+
 /**
  * Title, description, canonical URL and social tags for a public page. Pass `index: false` for
  * screens that shouldn't appear in search results.
  */
-export function usePageMeta({ title, description, path, index = true }: { title: string; description?: string; path?: string; index?: boolean }) {
+export function usePageMeta({ title, description, path, index = true }: PageMeta) {
+  if (import.meta.env.SSR) ssrMeta.current = { title, description, path, index };
   useEffect(() => {
     document.title = title;
     setMeta('name', 'robots', index ? 'index, follow' : 'noindex, nofollow');
