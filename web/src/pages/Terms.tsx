@@ -3,7 +3,7 @@ import { PublicHeader, PublicFooter } from '../components/landing/PublicChrome';
 import { usePageMeta } from '../lib/usePageMeta';
 
 export default function Terms() {
-  usePageMeta({ title: 'Terms of service · Auvryn', description: 'The terms for using Auvryn.', path: '/terms' });
+  usePageMeta({ title: 'Terms of service for the Auvryn workspace', description: 'The terms for using Auvryn: accounts, workspaces, acceptable use, your files and content, and client workspaces.', path: '/terms' });
   return (
     <div className="min-h-screen bg-app text-main font-sans selection:bg-accent/30 selection:text-main ">
       <PublicHeader />

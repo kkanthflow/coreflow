@@ -19,7 +19,7 @@ const CHANNELS = [
 ];
 
 export default function Contact() {
-  usePageMeta({ title: 'Contact · Auvryn', description: 'Email Auvryn support, or the privacy and legal team.', path: '/contact' });
+  usePageMeta({ title: 'Contact support and the legal team · Auvryn', description: 'Email Auvryn support, or the privacy and legal team.', path: '/contact' });
   return (
     <div className="min-h-screen bg-bg text-main flex flex-col">
       <PublicHeader />
@@ -38,7 +38,7 @@ export default function Contact() {
             alt=""
             width={FOX_THINKING.width}
             height={FOX_THINKING.height}
-            loading="lazy"
+            loading="eager"
             className="hidden lg:block mt-8 w-60 h-auto object-contain select-none"
             draggable={false}
           />

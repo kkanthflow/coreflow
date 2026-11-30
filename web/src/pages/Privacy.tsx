@@ -3,7 +3,7 @@ import { PublicHeader, PublicFooter } from '../components/landing/PublicChrome';
 import { usePageMeta } from '../lib/usePageMeta';
 
 export default function Privacy() {
-  usePageMeta({ title: 'Privacy policy · Auvryn', description: 'How Auvryn collects, uses and protects your data.', path: '/privacy' });
+  usePageMeta({ title: 'Privacy policy and data protection · Auvryn', description: 'How Auvryn collects, uses and protects your data.', path: '/privacy' });
   return (
     <div className="min-h-screen bg-app text-main font-sans selection:bg-accent/30 selection:text-main ">
       <PublicHeader />

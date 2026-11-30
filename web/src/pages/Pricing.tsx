@@ -22,7 +22,7 @@ export type { PlanCategory, PlanDetail };
 export { FREELANCER_PLANS, ORGANIZATION_PLANS };
 
 export default function Pricing() {
-  usePageMeta({ title: 'Plans and pricing · Auvryn', description: 'Freelancer and organisation plans priced in Indian rupees. Both start free.', path: '/pricing' });
+  usePageMeta({ title: 'Plans and pricing in Indian rupees · Auvryn', description: 'Freelancer and organisation plans priced in Indian rupees. Both start free.', path: '/pricing' });
   const navigate = useNavigate();
   const { session, user, accountType, loading: authLoading } = useAuth();
   const { orgId, orgName, membershipRole, canManageBilling, loading: workspaceLoading, refreshWorkspace } = useWorkspace();
