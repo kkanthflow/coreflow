@@ -168,7 +168,7 @@ export default function Privacy() {
 
           <section>
             <h2 className="text-main">31. Contact Information</h2>
-            <p>If you have any questions about this Privacy Policy, please contact us at auvryn.support@gmail.com or visit our <Link to="/contact" className="text-accent hover:underline">Contact page</Link>.</p>
+            <p>If you have any questions about this Privacy Policy, please contact us at contactauvryn@auvryn.in or visit our <Link to="/contact" className="text-accent hover:underline">Contact page</Link>.</p>
           </section>
         </article>
       </div>

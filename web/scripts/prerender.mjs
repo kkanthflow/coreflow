@@ -57,16 +57,26 @@ function headFor(html, url, meta) {
     // The homepage's organisation, site and plan data stay on the homepage; inner pages get a breadcrumb.
     const name = title.split(' · ')[0];
     const crumbs = {
-      '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Auvryn', item: `${ORIGIN}/` },
         { '@type': 'ListItem', position: 2, name, item: canonical },
       ],
     };
+    // The page itself, tied by @id to the organisation and product described on the homepage.
+    const page = {
+      '@type': url === '/contact' ? 'ContactPage' : 'WebPage',
+      '@id': `${canonical}#page`,
+      url: canonical,
+      name: title,
+      inLanguage: 'en-IN',
+      isPartOf: { '@id': `${ORIGIN}/#website` },
+      about: { '@id': url === '/pricing' ? `${ORIGIN}/#app` : `${ORIGIN}/#org` },
+    };
+    const ld = { '@context': 'https://schema.org', '@graph': [page, crumbs] };
     html = html
       .replace(/\s*<!-- Plans and prices mirror[^>]*-->/, '')
-      .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify(crumbs)}</script>`)
+      .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, () => `<script type="application/ld+json">${JSON.stringify(ld)}</script>`)
       // The hero fox only appears on the homepage.
       .replace(/\s*<!-- The brand intro and hero use this fox[^>]*-->\s*<link rel="preload" as="image"[^>]*>/, '');
   }

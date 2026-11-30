@@ -106,7 +106,7 @@ export default function Terms() {
 
           <section>
             <h2 className="text-main">19. Contact Information</h2>
-            <p>If you have any questions about these Terms, please contact us at auvryn.support@gmail.com or via our <Link to="/contact" className="text-accent hover:underline">Contact page</Link>.</p>
+            <p>If you have any questions about these Terms, please contact us at contactauvryn@auvryn.in or via our <Link to="/contact" className="text-accent hover:underline">Contact page</Link>.</p>
           </section>
         </article>
       </div>

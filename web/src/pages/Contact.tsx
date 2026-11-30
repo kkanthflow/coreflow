@@ -8,13 +8,13 @@ const CHANNELS = [
     icon: Mail,
     title: 'Support',
     body: 'Account access, billing questions and help using Auvryn.',
-    email: 'support@auvryn.com',
+    email: 'contactauvryn@auvryn.in',
   },
   {
     icon: Shield,
     title: 'Privacy and legal',
     body: 'Data requests, account deletion and questions about our policies.',
-    email: 'auvryn.support@gmail.com',
+    email: 'contactauvryn@auvryn.in',
   },
 ];
 
